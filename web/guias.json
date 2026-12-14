@@ -1,0 +1,697 @@
+[
+  {
+    "id": "BS423A",
+    "url": "https://sede.xunta.gal/es/detalle-procedemento?codtram=BS423A",
+    "glUrl": "https://sede.xunta.gal/gl/detalle-procedemento?codtram=BS423A",
+    "keywords": [
+      "familia numerosa",
+      "familias numerosas",
+      "carné familiar",
+      "carnet de familia numerosa",
+      "renovar el título de familia numerosa",
+      "renovar o título de familia numerosa",
+      "renovación familia numerosa",
+      "duplicado de familia numerosa",
+      "tarjeta de familia numerosa",
+      "tarxeta de familia numerosa",
+      "tres hijos",
+      "tres fillos",
+      "título numeroso"
+    ],
+    "es": {
+      "title": "Título de familia numerosa",
+      "summary": "Para solicitar o renovar el título usa el mismo formulario. También sirve para cambiar datos, pedir un duplicado o solicitar el carné familiar gallego.",
+      "steps": [
+        "Comprueba si la composición de tu familia cumple alguno de los supuestos de la ficha.",
+        "Marca en el anexo I si es la primera solicitud, una renovación u otra gestión.",
+        "Prepara el anexo II y revisa si necesitas también el III o el IV.",
+        "Reúne el libro de familia o las certificaciones de nacimiento y los justificantes que correspondan. Si ya los presentaste, indica cuándo y ante qué órgano."
+      ]
+    },
+    "gl": {
+      "title": "Título de familia numerosa",
+      "summary": "Para solicitar ou renovar o título usa o mesmo formulario. Tamén serve para cambiar datos, pedir un duplicado ou solicitar o carné familiar galego.",
+      "steps": [
+        "Comproba se a composición da túa familia cumpre algún dos supostos da ficha.",
+        "Marca no anexo I se é a primeira solicitude, unha renovación ou outra xestión.",
+        "Prepara o anexo II e revisa se precisas tamén o III ou o IV.",
+        "Reúne o libro de familia ou as certificacións de nacemento e os xustificantes que correspondan. Se xa os presentaches, indica cando e ante que órgano."
+      ]
+    }
+  },
+  {
+    "id": "BS210A",
+    "url": "https://sede.xunta.gal/es/detalle-procedemento?codtram=BS210A",
+    "glUrl": "https://sede.xunta.gal/gl/detalle-procedemento?codtram=BS210A",
+    "keywords": [
+      "grado de discapacidad",
+      "grao de discapacidade",
+      "reconocimiento de discapacidad",
+      "recoñecemento da discapacidade",
+      "valoración de la dependencia",
+      "valoración da dependencia",
+      "ley de dependencia",
+      "lei de dependencia",
+      "ayuda a la dependencia",
+      "axuda á dependencia",
+      "solicitar dependencia",
+      "pedir la dependencia",
+      "pedir a dependencia",
+      "persona dependiente",
+      "persoa dependente",
+      "discapacidad",
+      "discapacidade",
+      "dependencia",
+      "minusvalía"
+    ],
+    "es": {
+      "title": "Dependencia y grado de discapacidad",
+      "summary": "Puedes solicitar el reconocimiento de la dependencia, el grado de discapacidad o ambos con el mismo formulario. Los requisitos de residencia y los documentos varían según la opción.",
+      "steps": [
+        "Elige en el anexo I qué valoración solicitas y revisa los requisitos de residencia.",
+        "Comprueba si debes acreditar la representación o aportar el anexo II sobre convivencia.",
+        "Si solo pides dependencia, prepara el anexo III sobre tu unidad de apoyo.",
+        "Si solo pides discapacidad, el anexo IV es voluntario. Para menores, revisa qué informe psicopedagógico se requiere según la edad."
+      ]
+    },
+    "gl": {
+      "title": "Dependencia e grao de discapacidade",
+      "summary": "Podes solicitar o recoñecemento da dependencia, o grao de discapacidade ou ambos co mesmo formulario. Os requisitos de residencia e os documentos varían segundo a opción.",
+      "steps": [
+        "Escolle no anexo I que valoración solicitas e revisa os requisitos de residencia.",
+        "Comproba se debes acreditar a representación ou achegar o anexo II sobre convivencia.",
+        "Se só pides dependencia, prepara o anexo III sobre a túa unidade de apoio.",
+        "Se só pides discapacidade, o anexo IV é voluntario. Para menores, revisa que informe psicopedagóxico se require segundo a idade."
+      ]
+    }
+  },
+  {
+    "id": "MT806A",
+    "url": "https://sede.xunta.gal/es/detalle-procedemento?codtram=MT806A",
+    "glUrl": "https://sede.xunta.gal/gl/detalle-procedemento?codtram=MT806A",
+    "keywords": [
+      "licencia de pesca fluvial",
+      "licenza de pesca fluvial",
+      "pesca continental",
+      "pesca de río",
+      "pescar en el río",
+      "pescar no río",
+      "licencia para pescar en río",
+      "licenza para pescar no río",
+      "pesca en agua dulce",
+      "pesca en auga doce",
+      "renovar licencia de pesca fluvial",
+      "renovar licenza de pesca fluvial",
+      "pescar truchas",
+      "pescar troitas",
+      "permiso de pesca",
+      "permiso para pescar",
+      "licencia de pesca",
+      "licenza de pesca",
+      "pescar en el rio",
+      "pesca de trucha",
+      "pesca de troita"
+    ],
+    "es": {
+      "title": "Licencia de pesca fluvial",
+      "summary": "Sirve para obtener o renovar la licencia de pesca recreativa en aguas continentales. Si ya tienes licencia y superas los 65 años, su vigencia pasa a ser indefinida.",
+      "steps": [
+        "Comprueba si necesitas licencia. Hasta los 14 años inclusive puedes pescar sin ella si te acompaña una persona adulta con licencia de pesca continental.",
+        "Elige la clase de licencia y prepara la identificación. Para menores sin DNI ni NIE se piden foto reciente y copia del libro de familia.",
+        "Revisa si tienes exención de la tasa por minoría de edad, por superar los 65 años o por discapacidad igual o superior al 33 %.",
+        "Si debes pagar, adjunta el justificante de la tasa. Si otra administración reconoció la discapacidad, aporta su certificado."
+      ]
+    },
+    "gl": {
+      "title": "Licenza de pesca fluvial",
+      "summary": "Serve para obter ou renovar a licenza de pesca recreativa en augas continentais. Se xa tes licenza e superas os 65 anos, a súa vixencia pasa a ser indefinida.",
+      "steps": [
+        "Comproba se precisas licenza. Ata os 14 anos incluídos podes pescar sen ela se te acompaña unha persoa adulta con licenza de pesca continental.",
+        "Escolle a clase de licenza e prepara a identificación. Para menores sen DNI nin NIE pídense foto recente e copia do libro de familia.",
+        "Revisa se tes exención da taxa por ser menor de idade, por superar os 65 anos ou por discapacidade igual ou superior ao 33 %.",
+        "Se debes pagar, achega o xustificante da taxa. Se outra administración recoñeceu a discapacidade, achega o seu certificado."
+      ]
+    }
+  },
+  {
+    "id": "BS319A",
+    "url": "https://sede.xunta.gal/es/detalle-procedemento?codtram=BS319A",
+    "glUrl": "https://sede.xunta.gal/gl/detalle-procedemento?codtram=BS319A",
+    "keywords": [
+      "carné xove",
+      "carné joven",
+      "carnet joven",
+      "carnet xove",
+      "carné joven europeo",
+      "carné xove europeo",
+      "tarjeta joven",
+      "tarxeta xove",
+      "descuentos para jóvenes",
+      "descontos para a mocidade"
+    ],
+    "es": {
+      "title": "Carné Xove",
+      "summary": "Si tienes entre 12 y 30 años, ambos incluidos, puedes solicitar el Carné Xove para acceder a descuentos en establecimientos colaboradores.",
+      "steps": [
+        "Abre la ficha del Carné Joven y comprueba la convocatoria vigente.",
+        "Rellena la solicitud del anexo I.",
+        "Aporta una copia del DNI o NIE solo si no autorizas su consulta.",
+        "Firma y presenta la solicitud en la sede o, si puedes tramitar presencialmente, entrégala en un registro autorizado."
+      ]
+    },
+    "gl": {
+      "title": "Carné Xove",
+      "summary": "Se tes entre 12 e 30 anos, ambos incluídos, podes solicitar o Carné Xove para acceder a descontos nos establecementos colaboradores.",
+      "steps": [
+        "Abre a ficha do Carné Xove e comproba a convocatoria vixente.",
+        "Cubre a solicitude do anexo I.",
+        "Achega unha copia do DNI ou NIE só se non autorizas a súa consulta.",
+        "Asina e presenta a solicitude na sede ou, se podes tramitar presencialmente, entrégaa nun rexistro autorizado."
+      ]
+    }
+  },
+  {
+    "id": "BS403B",
+    "url": "https://sede.xunta.gal/es/detalle-procedemento?codtram=BS403B",
+    "glUrl": "https://sede.xunta.gal/gl/detalle-procedemento?codtram=BS403B",
+    "keywords": [
+      "tarxeta benvida",
+      "tarjeta benvida",
+      "tarjeta bienvenida",
+      "ayuda por nacimiento",
+      "axuda por nacemento",
+      "ayuda natalidad",
+      "axuda natalidade",
+      "ayuda por embarazo",
+      "axuda por embarazo",
+      "ayudas para bebés",
+      "axudas para bebés",
+      "cheque bebé",
+      "voy a tener un bebé",
+      "vou ter un bebé",
+      "acabo de tener un hijo",
+      "acabo de ter un fillo"
+    ],
+    "es": {
+      "title": "Tarxeta Benvida",
+      "summary": "La convocatoria de 2026 cubre determinados casos de embarazo, nacimiento, adopción, guarda con fines adoptivos y acogimiento permanente. El plazo individual puede terminar antes del cierre general.",
+      "steps": [
+        "Revisa la convocatoria de tu año y los requisitos de residencia y renta familiar.",
+        "En 2026, el plazo general es de dos meses desde el día siguiente al nacimiento o a la resolución. Consulta las reglas específicas para embarazo y retorno del extranjero.",
+        "Prepara el libro de familia o los certificados de nacimiento, según el caso. En gestación, revisa cómo acreditar la semana 21 si te atienden fuera del Sergas.",
+        "Presenta una sola solicitud con el anexo I. Si ya la presentaste durante el embarazo, evita repetirla al nacer el bebé."
+      ]
+    },
+    "gl": {
+      "title": "Tarxeta Benvida",
+      "summary": "A convocatoria de 2026 cobre determinados casos de embarazo, nacemento, adopción, garda con fins adoptivos e acollemento permanente. O prazo individual pode rematar antes do peche xeral.",
+      "steps": [
+        "Revisa a convocatoria do teu ano e os requisitos de residencia e renda familiar.",
+        "En 2026, o prazo xeral é de dous meses desde o día seguinte ao nacemento ou á resolución. Consulta as regras específicas para embarazo e retorno do estranxeiro.",
+        "Prepara o libro de familia ou os certificados de nacemento, segundo o caso. Na xestación, revisa como acreditar a semana 21 se te atenden fóra do Sergas.",
+        "Presenta unha soa solicitude co anexo I. Se xa a presentaches durante o embarazo, evita repetila ao nacer o bebé."
+      ]
+    }
+  },
+  {
+    "id": "PE405A",
+    "url": "https://sede.xunta.gal/es/detalle-procedemento?codtram=PE405A",
+    "glUrl": "https://sede.xunta.gal/gl/detalle-procedemento?codtram=PE405A",
+    "keywords": [
+      "licencia de pesca marítima",
+      "licenza de pesca marítima",
+      "pesca recreativa en el mar",
+      "pesca recreativa no mar",
+      "pesca marítima de recreo",
+      "licencia para pescar en el mar",
+      "licenza para pescar no mar",
+      "pescar en el mar",
+      "pescar no mar",
+      "pesca en el mar",
+      "pesca no mar",
+      "pesca en superficie",
+      "pesca submarina",
+      "pescar desde la costa",
+      "pescar desde a costa",
+      "pescar en la playa",
+      "pescar na praia",
+      "pesca marítima",
+      "licencia de pesca de mar",
+      "licenza de pesca de mar",
+      "permiso de pesca",
+      "permiso para pescar",
+      "licencia de pesca",
+      "licenza de pesca",
+      "pescar dende a costa",
+      "pescar no mar",
+      "pescar desde tierra",
+      "pesca desde la costa"
+    ],
+    "es": {
+      "title": "Licencia de pesca marítima de recreo",
+      "summary": "Puedes obtener o renovar la licencia para pescar en el mar. Si pescas en superficie y tienes menos de 16 años, estás exento y debes poder acreditar tu edad.",
+      "steps": [
+        "Elige la modalidad de superficie (anexo II) o submarina (anexo III) y revisa sus requisitos.",
+        "Prepara el DNI o pasaporte o autoriza la consulta. Para pesca submarina, revisa la documentación adicional, incluido el certificado médico y el seguro.",
+        "En la ficha oficial, pulsa «Tramitar en línea» para acceder al servicio de la Consellería do Mar.",
+        "Si tramitas la licencia de superficie por internet, paga la tasa desde el propio formulario con el botón «€». Conserva el justificante."
+      ]
+    },
+    "gl": {
+      "title": "Licenza de pesca marítima de recreo",
+      "summary": "Podes obter ou renovar a licenza para pescar no mar. Se pescas en superficie e tes menos de 16 anos, tes exención e debes poder acreditar a túa idade.",
+      "steps": [
+        "Escolle a modalidade de superficie (anexo II) ou submarina (anexo III) e revisa os seus requisitos.",
+        "Prepara o DNI ou o pasaporte ou autoriza a consulta. Para pesca submarina, revisa a documentación adicional, incluídos o certificado médico e o seguro.",
+        "Na ficha oficial, preme «Tramitar en liña» para acceder ao servizo da Consellería do Mar.",
+        "Se tramitas a licenza de superficie por internet, paga a taxa desde o propio formulario co botón «€». Garda o xustificante."
+      ]
+    }
+  },
+  {
+    "id": "PR001A",
+    "url": "https://sede.xunta.gal/es/detalle-procedemento?codtram=PR001A",
+    "glUrl": "https://sede.xunta.gal/gl/detalle-procedemento?codtram=PR001A",
+    "keywords": [
+      "chave365",
+      "chave 365",
+      "clave365",
+      "clave 365",
+      "alta en chave365",
+      "alta chave365",
+      "renovar chave365",
+      "renovación de chave365",
+      "conseguir chave365",
+      "activar chave365",
+      "darme de alta en chave365",
+      "darme de alta en chave 365",
+      "solicitar chave 365",
+      "obter chave365",
+      "rexistro en chave365",
+      "firma con chave365",
+      "asinar con chave365",
+      "chave",
+      "xabe",
+      "chave 365"
+    ],
+    "es": {
+      "title": "Alta o renovación de Chave365",
+      "summary": "Chave365 te permite identificarte y firmar en los trámites de la Xunta que lo admiten. Pueden darse de alta las personas mayores de edad y las menores emancipadas.",
+      "steps": [
+        "Para el alta por internet, accede al trámite con tu DNI electrónico o un certificado digital personal válido.",
+        "Si prefieres el alta presencial, acude personalmente a un punto de registro de Chave365 con el documento de identidad original que te corresponda.",
+        "Al darte de alta recibirás una clave provisional por SMS. Cámbiala en el servicio oficial y no la compartas.",
+        "Si ya tienes cuenta, consulta la renovación en «Mi sede», en XuntaEu o en un punto de registro. La validez máxima es de cuatro años."
+      ]
+    },
+    "gl": {
+      "title": "Alta ou renovación de Chave365",
+      "summary": "Chave365 permíteche identificarte e asinar nos trámites da Xunta que o admiten. Poden darse de alta as persoas maiores de idade e as menores emancipadas.",
+      "steps": [
+        "Para a alta por internet, accede ao trámite co teu DNI electrónico ou cun certificado dixital persoal válido.",
+        "Se prefires a alta presencial, acude persoalmente a un punto de rexistro de Chave365 co documento de identidade orixinal que che corresponda.",
+        "Ao darte de alta recibirás unha clave provisional por SMS. Cámbiaa no servizo oficial e non a compartas.",
+        "Se xa tes conta, consulta a renovación en «A miña sede», en XuntaEu ou nun punto de rexistro. A validez máxima é de catro anos."
+      ]
+    }
+  },
+  {
+    "id": "VI428C",
+    "url": "https://sede.xunta.gal/es/detalle-procedemento?codtram=VI428C",
+    "glUrl": "https://sede.xunta.gal/gl/detalle-procedemento?codtram=VI428C",
+    "keywords": [
+      "vivienda protegida",
+      "vivenda protexida",
+      "vivienda de protección oficial",
+      "vivenda de protección oficial",
+      "vpo",
+      "vpp",
+      "piso protegido",
+      "piso protexido",
+      "vivienda pública",
+      "vivenda pública",
+      "vivienda social",
+      "vivenda social",
+      "piso de protección oficial",
+      "registro de demandantes de vivienda",
+      "rexistro de demandantes de vivenda",
+      "registro único de demandantes",
+      "rexistro único de demandantes",
+      "inscribirme en vivienda protegida",
+      "anotarme en vivenda protexida",
+      "lista de vivienda protegida",
+      "lista de vivenda protexida",
+      "apuntarme a una vpo"
+    ],
+    "es": {
+      "title": "Registro de demandantes de vivienda protegida",
+      "summary": "Usa este trámite para inscribirte o renovar tu inscripción en el registro gallego de demandantes. Inscribirte no garantiza que te adjudiquen una vivienda.",
+      "steps": [
+        "Consulta el anexo de requisitos según el tipo de vivienda, el régimen de acceso y la situación económica de tu hogar.",
+        "Prepara la declaración responsable del anexo I y conserva los documentos que acreditan lo que declaras.",
+        "Si os inscribís dos o más personas, prepara el anexo II para el resto de la unidad familiar o de convivencia. Quien declara en el anexo I no figura ni firma en el II.",
+        "Tras presentar la declaración, comunica los cambios al IGVS. La inscripción dura tres años y se renueva en los tres meses anteriores al vencimiento."
+      ]
+    },
+    "gl": {
+      "title": "Rexistro de demandantes de vivenda protexida",
+      "summary": "Usa este trámite para inscribirte ou renovar a túa inscrición no rexistro galego de demandantes. Inscribirte non garante que che adxudiquen unha vivenda.",
+      "steps": [
+        "Consulta o anexo de requisitos segundo o tipo de vivenda, o réxime de acceso e a situación económica do teu fogar.",
+        "Prepara a declaración responsable do anexo I e conserva os documentos que acreditan o que declaras.",
+        "Se vos inscribides dúas ou máis persoas, prepara o anexo II para o resto da unidade familiar ou de convivencia. Quen declara no anexo I non figura nin asina no II.",
+        "Tras presentar a declaración, comunica os cambios ao IGVS. A inscrición dura tres anos e renóvase nos tres meses anteriores ao vencemento."
+      ]
+    }
+  },
+  {
+    "id": "ALQUILER",
+    "url": "https://igvs.xunta.gal/es/ayudas?categoria%5B1%5D=1&prazo=All",
+    "glUrl": "https://igvs.xunta.gal/gl/axudas?categoria%5B1%5D=1&prazo=All",
+    "keywords": [
+      "qué ayudas hay para el alquiler",
+      "que axudas hai para o alugueiro",
+      "ayudas al alquiler",
+      "ayuda al alquiler",
+      "ayudas para el alquiler",
+      "ayudas de alquiler",
+      "ayuda alquiler",
+      "axuda alugueiro",
+      "axudas ao alugueiro",
+      "axudas para o alugueiro",
+      "axudas ao alugamento",
+      "axuda para pagar o alugueiro",
+      "ayuda para pagar el alquiler",
+      "subvención del alquiler",
+      "subvención de alugueiro",
+      "bono alquiler joven",
+      "bono alugueiro mocidade",
+      "bono de alquiler social",
+      "bono de alugueiro social",
+      "bono alquiler",
+      "bono alugueiro",
+      "alquiler joven",
+      "alugueiro mozo",
+      "no puedo pagar el alquiler",
+      "non podo pagar o alugueiro",
+      "alquiler",
+      "alugueiro",
+      "alugamento"
+    ],
+    "es": {
+      "title": "Ayudas al alquiler",
+      "summary": "El Instituto Galego da Vivenda e Solo (IGVS) reúne programas como el bono de alquiler joven, el bono de alquiler social y las ayudas al alquiler de vivienda. Su listado incluye convocatorias cerradas.",
+      "steps": [
+        "En el listado del IGVS, selecciona «Plazo abierto» en el filtro «Estado» y pulsa «Buscar».",
+        "Si no hay resultados, consulta «Pendiente de apertura». Una convocatoria cerrada no admite nuevas solicitudes.",
+        "Comprueba si la convocatoria es para nuevas solicitudes o solo para renovaciones. Revisa los límites de ingresos, la renta mensual y los requisitos de residencia.",
+        "Si hay una convocatoria abierta que encaja contigo, comprueba los avisos y el plazo en la sede antes de presentar la solicitud con su código oficial."
+      ]
+    },
+    "gl": {
+      "title": "Axudas ao alugueiro",
+      "summary": "O Instituto Galego da Vivenda e Solo (IGVS) reúne programas como o bono alugueiro mocidade, o bono de alugueiro social e as axudas ao alugamento de vivenda. A súa listaxe inclúe convocatorias pechadas.",
+      "steps": [
+        "Na listaxe do IGVS, selecciona «Prazo aberto» no filtro «Estado» e preme «Buscar».",
+        "Se non hai resultados, consulta as convocatorias pendentes de apertura. Unha convocatoria pechada non admite novas solicitudes.",
+        "Comproba se a convocatoria é para novas solicitudes ou só para renovacións. Revisa os límites de ingresos, a renda mensual e os requisitos de residencia.",
+        "Se hai unha convocatoria aberta que encaixa contigo, comproba os avisos e o prazo na sede antes de presentar a solicitude co seu código oficial."
+      ]
+    }
+  },
+  {
+    "id": "PR004A",
+    "keywords": [
+      "instancia general",
+      "instancia genérica",
+      "escrito genérico",
+      "solicitud genérica",
+      "solicitude xenérica",
+      "escrito á xunta",
+      "escrito a la xunta",
+      "solicitud general",
+      "instancia xeral",
+      "escrito sin modelo",
+      "escrito sen modelo",
+      "registro general",
+      "rexistro xeral"
+    ],
+    "es": {
+      "title": "Solicitud electrónica genérica",
+      "summary": "Sirve para dirigir un escrito a la Xunta solo cuando no exista un procedimiento o modelo específico. Si tienes un expediente abierto, revisa antes las acciones disponibles en «Mi sede».",
+      "steps": [
+        "Busca primero el procedimiento en la guía oficial. Si tiene formulario propio, utiliza ese modelo.",
+        "Identifica el órgano de la Xunta al que va dirigido el escrito.",
+        "Redacta los hechos y la petición. Reúne, si procede, los documentos que la justifican.",
+        "Copia el texto en el formulario de la sede, adjunta los documentos y revisa el contenido antes de firmar."
+      ]
+    },
+    "gl": {
+      "title": "Solicitude electrónica xenérica",
+      "summary": "Serve para dirixir un escrito á Xunta só cando non exista un procedemento ou modelo específico. Se tes un expediente aberto, revisa antes as accións dispoñibles en «A miña sede».",
+      "steps": [
+        "Busca primeiro o procedemento na guía oficial. Se ten formulario propio, utiliza ese modelo.",
+        "Identifica o órgano da Xunta ao que vai dirixido o escrito.",
+        "Redacta os feitos e a petición. Reúne, se procede, os documentos que a xustifican.",
+        "Copia o texto no formulario da sede, achega os documentos e revisa o contido antes de asinar."
+      ]
+    }
+  },
+  {
+    "id": "PADRON",
+    "url": "https://administracion.gob.es/informacion/sedes-electronicas-y-portales-de-internet-publicos/portales/entidades-locales/ayuntamientos",
+    "keywords": [
+      "empadronarme",
+      "empadronar",
+      "empadronamiento",
+      "empadroamento",
+      "empadroarme",
+      "padrón",
+      "volante de padrón",
+      "certificado de residencia municipal",
+      "padrón municipal"
+    ],
+    "es": {
+      "title": "Padrón municipal",
+      "summary": "El alta, el cambio de domicilio y los certificados de empadronamiento se gestionan con tu ayuntamiento. Cada municipio tiene su propio canal.",
+      "steps": [
+        "Selecciona la provincia y localiza tu ayuntamiento en el directorio oficial.",
+        "Entra en la sede municipal y busca «Padrón». Elige entre alta, cambio de domicilio o certificado.",
+        "Consulta la documentación y comprueba si necesitas cita."
+      ]
+    },
+    "gl": {
+      "title": "Padrón municipal",
+      "summary": "A alta, o cambio de domicilio e os certificados de empadroamento xestiónanse no teu concello. Cada municipio ten a súa canle.",
+      "steps": [
+        "Escolle a provincia e localiza o teu concello no directorio oficial.",
+        "Entra na sede municipal e busca «Padrón». Escolle entre alta, cambio de domicilio ou certificado.",
+        "Consulta a documentación e comproba se precisas cita."
+      ]
+    }
+  },
+  {
+    "id": "EXPEDIENTES",
+    "url": "https://sede.xunta.gal/a-mina-sede",
+    "keywords": [
+      "mis expedientes",
+      "os meus expedientes",
+      "mi sede",
+      "a miña sede",
+      "consultar expediente",
+      "estado de mi solicitud",
+      "estado da miña solicitude",
+      "mi expediente",
+      "meu expediente",
+      "cómo va mi trámite",
+      "como vai o meu trámite",
+      "justificante de presentación",
+      "xustificante de presentación",
+      "ver mis solicitudes",
+      "descargar justificante",
+      "recuperar borrador",
+      "borradores",
+      "estado de un expediente",
+      "estado de mi expediente",
+      "estado do meu expediente",
+      "expediente",
+      "mis solicitudes"
+    ],
+    "es": {
+      "title": "Consultar un expediente",
+      "summary": "Consulta el estado de tus solicitudes y descarga los justificantes directamente en «Mi sede». Atallo no tiene acceso a esos datos.",
+      "steps": [
+        "Identifícate en la sede de la Xunta.",
+        "Abre «Expedientes» y selecciona la presentación que te interesa.",
+        "Revisa las acciones disponibles o descarga el justificante. Si todavía no firmaste, consulta «Borradores»."
+      ]
+    },
+    "gl": {
+      "title": "Consultar un expediente",
+      "summary": "Consulta o estado das túas solicitudes e descarga os xustificantes directamente en «A miña sede». Atallo non ten acceso a eses datos.",
+      "steps": [
+        "Identifícate na sede da Xunta.",
+        "Abre «Expedientes» e escolle a presentación que che interesa.",
+        "Revisa as accións dispoñibles ou descarga o xustificante. Se aínda non asinaches, consulta «Borradores»."
+      ]
+    }
+  },
+  {
+    "id": "NOTIFICA",
+    "url": "https://sede.xunta.gal/es/tramites-e-servizos/notificacions-electronicas",
+    "glUrl": "https://sede.xunta.gal/gl/tramites-e-servizos/notificacions-electronicas",
+    "keywords": [
+      "mis notificaciones",
+      "as miñas notificacións",
+      "notifica gal",
+      "notificación",
+      "notificaciones",
+      "notificacións",
+      "notifica",
+      "avisos de la xunta",
+      "avisos da xunta"
+    ],
+    "es": {
+      "title": "Notificaciones electrónicas",
+      "summary": "Puedes consultar las notificaciones de la Xunta en «Mi sede», Notifica.gal o XuntaEu.",
+      "steps": [
+        "Abre la página oficial y selecciona el servicio de notificaciones.",
+        "Identifícate allí y revisa el organismo emisor y la fecha de puesta a disposición.",
+        "Comprueba el contenido y los plazos que figuren en la comunicación."
+      ]
+    },
+    "gl": {
+      "title": "Notificacións electrónicas",
+      "summary": "Podes consultar as notificacións da Xunta en «A miña sede», Notifica.gal ou XuntaEu.",
+      "steps": [
+        "Abre a páxina oficial e selecciona o servizo de notificacións.",
+        "Identifícate alí e revisa o organismo emisor e a data de posta á disposición.",
+        "Comproba o contido e os prazos que figuren na comunicación."
+      ]
+    }
+  },
+  {
+    "id": "PRESENTAR",
+    "url": "https://sede.xunta.gal/es/como-podo/presentar-unha-solicitude",
+    "glUrl": "https://sede.xunta.gal/gl/como-podo/presentar-unha-solicitude",
+    "keywords": [
+      "presentar una solicitud",
+      "presentar unha solicitude",
+      "hacer un trámite",
+      "facer un trámite",
+      "firmar una solicitud",
+      "asinar unha solicitude",
+      "cómo funcionan los trámites",
+      "como funcionan os trámites",
+      "cómo se tramita",
+      "tramitar por internet",
+      "sede electrónica",
+      "trámites en galicia"
+    ],
+    "es": {
+      "title": "Cómo presentar una solicitud",
+      "summary": "Cada trámite tiene una ficha. Allí verás los requisitos, los plazos y cómo presentar la solicitud. Para completarla por internet, usa la sede oficial.",
+      "steps": [
+        "Revisa el plazo, las condiciones y la documentación de la ficha.",
+        "Pulsa «Tramitar en línea» si está disponible e identifícate con un método admitido.",
+        "Rellena el formulario, adjunta los documentos y firma en la sede.",
+        "Descarga el justificante y revisa «Mi sede» para ver el expediente."
+      ]
+    },
+    "gl": {
+      "title": "Como presentar unha solicitude",
+      "summary": "Cada trámite ten unha ficha. Alí verás os requisitos, os prazos e como presentar a solicitude. Para completala por internet, utiliza a sede oficial.",
+      "steps": [
+        "Revisa o prazo, as condicións e a documentación da ficha.",
+        "Preme «Tramitar en liña» se está dispoñible e identifícate cun método admitido.",
+        "Cubre o formulario, achega os documentos e asina na sede.",
+        "Descarga o xustificante e revisa «A miña sede» para ver o expediente."
+      ]
+    }
+  },
+  {
+    "id": "IDENTIDAD",
+    "url": "https://www.citapreviadnie.es/",
+    "keywords": [
+      "renovar dni",
+      "renovación del dni",
+      "renovar el dni",
+      "cita previa dni",
+      "cita dni",
+      "renovar o dni",
+      "sacar el dni",
+      "pasaporte",
+      "pedir cita para el dni",
+      "pedir cita para o dni",
+      "dni caducado"
+    ],
+    "es": {
+      "title": "Cita para DNI o pasaporte",
+      "summary": "La Policía Nacional gestiona el DNI y el pasaporte españoles.",
+      "steps": [
+        "Accede al portal de cita previa de la Policía.",
+        "Selecciona el documento y la oficina, revisa los requisitos y confirma la cita."
+      ]
+    },
+    "gl": {
+      "title": "Cita para DNI ou pasaporte",
+      "summary": "A Policía Nacional xestiona o DNI e o pasaporte españois.",
+      "steps": [
+        "Accede ao portal de cita previa da Policía.",
+        "Escolle o documento e a oficina, revisa os requisitos e confirma a cita."
+      ]
+    }
+  },
+  {
+    "id": "DGT",
+    "url": "https://sede.dgt.gob.es/es/permisos-de-conducir/obtencion-y-gestion-de-permisos/renovacion-de-permiso-proximo-a-caducar",
+    "keywords": [
+      "permiso de conducir",
+      "carné de conducir",
+      "carnet de conducir",
+      "carné de conducir caducado",
+      "carnet de coche",
+      "carné de conducir próximo a caducar"
+    ],
+    "es": {
+      "title": "Renovar el permiso de conducir",
+      "summary": "La renovación del permiso de conducir corresponde a la DGT.",
+      "steps": [
+        "Consulta en la DGT los supuestos de renovación y los centros de reconocimiento autorizados.",
+        "Revisa qué documentos necesitas y las tasas aplicables."
+      ]
+    },
+    "gl": {
+      "title": "Renovar o permiso de conducir",
+      "summary": "A renovación do permiso de conducir correspóndelle á DGT.",
+      "steps": [
+        "Consulta na DGT os supostos de renovación e os centros de recoñecemento autorizados.",
+        "Revisa que documentos precisas e as taxas aplicables."
+      ]
+    }
+  },
+  {
+    "id": "VIDA",
+    "url": "https://portal.seg-social.gob.es/wps/portal/importass/importass/Categorias/Vida%20laboral%20e%20informes/Informes%20sobre%20tu%20situacion%20laboral/Informe%20de%20tu%20vida%20laboral",
+    "keywords": [
+      "vida laboral",
+      "informe de cotizaciones"
+    ],
+    "es": {
+      "title": "Informe de vida laboral",
+      "summary": "La Tesorería General de la Seguridad Social ofrece este informe a través de Importass.",
+      "steps": [
+        "Entra en Importass y elige «Consultar vida laboral».",
+        "Identifícate en el portal y solicita el informe en PDF o revisa el envío al domicilio comunicado."
+      ]
+    },
+    "gl": {
+      "title": "Informe de vida laboral",
+      "summary": "A Tesouraría Xeral da Seguridade Social ofrece este informe a través de Importass.",
+      "steps": [
+        "Entra en Importass e escolle a consulta de vida laboral.",
+        "Identifícate no portal e solicita o informe en PDF ou revisa o envío ao domicilio comunicado."
+      ]
+    }
+  }
+]

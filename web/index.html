@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Atallo · Trámites en Galicia</title>
+  <meta name="description" content="Busca trámites de Galicia, prepara tu solicitud y continúa en la sede oficial. En español y galego.">
+  <link rel="icon" href="marca.svg">
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="preload" href="source.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="dm.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="module" src="app.js"></script>
+</head>
+<body class="home">
+<div class="page">
+  <header>
+    <button class="brand" id="home" aria-label="Atallo · Inicio"><img src="marca.svg" width="44" height="42" alt="">Atallo</button>
+    <nav>
+      <button class="navBtn" id="catalog"></button>
+      <button class="navBtn" id="cli"></button>
+      <div class="langs"><button id="es" lang="es" aria-label="Castellano">ES</button><button id="gl" lang="gl" aria-label="Galego">GL</button></div>
+    </nav>
+  </header>
+  <main>
+    <section class="search">
+      <h1 id="headline">¿Qué necesitas <em>tramitar?</em></h1>
+      <p id="subtitle"></p>
+      <form id="form" role="search" autocomplete="off">
+        <span id="magnify"></span>
+        <input id="q" type="search" maxlength="300" required autocomplete="off" placeholder="Escribe tu pregunta o el código del trámite" aria-label="Buscar trámites">
+        <button id="submit" class="primary">Buscar</button>
+      </form>
+      <div id="examples"></div>
+      <p id="alert" role="status"></p>
+    </section>
+    <div id="result" tabindex="-1"></div>
+  </main>
+  <img class="coast" src="costa.png" alt="">
+</div>
+<footer><span id="disclosure"></span><div><button id="about"></button><button id="sources"></button></div></footer>
+<dialog id="dialog" aria-labelledby="modalHeading"><button id="close" class="close"></button><div id="contents"></div></dialog>
+<noscript>Activa JavaScript para consultar las fichas de la Xunta de Galicia.</noscript>
+</body>
+</html>
