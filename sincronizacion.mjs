@@ -1,31 +1,13 @@
 import {spawn} from 'node:child_process'
-import {existsSync,readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {horaMadrid,horaValida} from './web/motor.mjs'
+import {lerDatos} from './consultas.mjs'
+export {lerDatos,lerInicial} from './consultas.mjs'
 
 const script = fileURLToPath(new URL('./actualizar.py',import.meta.url))
-const datos = new Set(['catalogo','servizos','documentos','cambios'])
 const madrid = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'})
 const isoUTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$/
 const minuto = 60_000
-
-export function lerInicial(nome,base=import.meta.url) {
-  if(!datos.has(nome)&&!['guias','arquivo'].includes(nome))throw Error('Datos')
-  return JSON.parse(readFileSync(new URL('./web/'+nome+'.json',base),'utf8'))
-}
-
-export function lerDatos(nome,base=import.meta.url) {
-  let file
-  if(datos.has(nome)&&existsSync(new URL('./.atallo/catalogo.json',base))){
-    const local=new URL('./.atallo/'+nome+'.json',base)
-    if(existsSync(new URL('./.actualizar.tmp/pendente',local))){
-      // Durante a curta substitución do conxunto, ler só a versión anterior.
-      const copia=new URL('./.actualizar.tmp/'+nome+'.json.bak',local)
-      if(existsSync(copia))file=copia
-    }else if(nome!=='documentos'||existsSync(local))file=local
-  }
-  return file?JSON.parse(readFileSync(file,'utf8')):lerInicial(nome,base)
-}
 
 function fresca(marca,ahora) {
   if (!marca) return false

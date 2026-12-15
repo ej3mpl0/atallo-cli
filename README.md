@@ -2,23 +2,30 @@
 
 Atallo helps you search the Xunta de Galicia’s public service catalogue, check deadlines and prepare forms in your browser or terminal. Both interfaces use the same rule-based search in **Galician** (default) and **Spanish**, with no AI model or API key.
 
-[Quick start](#quick-start) · [CLI reference](#cli-reference) · [Deadlines](#deadlines-and-history) · [Offline use](#offline-use) · [API and tests](#developer-reference) · [Wiki](https://github.com/ej3mpl0/atallo-cli/wiki)
+**[Open Atallo](https://atallo-cli.vercel.app/)** · [Download the CLI](https://github.com/ej3mpl0/atallo-cli/releases/latest) · [CLI reference](#cli-reference) · [Agent skill and MCP](#agent-skill-and-mcp) · [Deadlines](#deadlines-and-history) · [Offline use](#offline-use) · [Wiki](https://github.com/ej3mpl0/atallo-cli/wiki)
 
 > [!IMPORTANT]
 > Atallo is an independent guide. It never submits applications. Confirm the requirements and file through the official service or registry listed for your procedure.
 
 ## Quick start
 
-Use **Node.js 22 or 24** and a modern browser. There are no packages to install. Catalogue updates and live lookups of application requirements also need **Python 3.9+** and internet access.
+Try the [hosted app](https://atallo-cli.vercel.app/) in a modern browser. Search for **Quero pescar** (“I want to fish”) or enter a procedure code such as `PE405A`. You can check the [calendar](https://atallo-cli.vercel.app/?vista=calendario), browse [changes](https://atallo-cli.vercel.app/?vista=cambios) and work with supported PDFs using the [published snapshot](#static-hosting-on-vercel).
+
+For the CLI and local app, use **Node.js 22 or 24**. There are no packages to install. Automatic catalogue updates and live lookups of application requirements also need **Python 3.9+** and internet access.
+
+Extract the ZIP from the [latest release](https://github.com/ej3mpl0/atallo-cli/releases/latest) and open a terminal in the folder containing `atallo.mjs`, or clone the repository.
 
 ```sh
 git clone https://github.com/ej3mpl0/atallo-cli.git
 cd atallo-cli
+```
+
+Find the two fishing licences, then start the web app.
+
+```sh
 node atallo.mjs buscar "Quero pescar" --limite=2
 node atallo.mjs web --abrir
 ```
-
-The first `node` command lists two fishing licences. The second starts the web app. If you downloaded a ZIP, run both from the folder containing `atallo.mjs`.
 
 If the browser doesn’t open, follow the `127.0.0.1` link in the terminal. Press **Ctrl+C** to stop the server.
 
@@ -83,6 +90,41 @@ Official codes follow the pattern `AA000A`. Names such as `PADRON`, `ALQUILER`, 
 `web` picks a free port. To set one, use `node atallo.mjs web --puerto=8080`. The one-time link from `tramitar` expires in two minutes. Don’t share it. The terminal displays your progress for 20 minutes or until you close the session.
 
 </details>
+
+## Agent skill and MCP
+
+Open this checkout in Codex to use the [Atallo skill](.agents/skills/atallo/SKILL.md). It can run the offline CLI on its own or use the local [Model Context Protocol](https://modelcontextprotocol.io/) server. Try a question that needs a specific filing route.
+
+> $atallo I want to fish from the coast in Galicia. Which licence do I need, what can I prepare here and where do I submit it?
+
+To connect the optional MCP server, run the command for your shell from the repository root.
+
+**PowerShell**
+
+```powershell
+codex mcp add atallo -- node (Resolve-Path -LiteralPath .\mcp.mjs).Path
+```
+
+**macOS or Linux**
+
+```sh
+codex mcp add atallo -- node "$PWD/mcp.mjs"
+```
+
+Check the entry with `codex mcp get atallo`. For other clients, see the [stdio configuration and examples](https://github.com/ej3mpl0/atallo-cli/wiki/Agent-skill-and-MCP).
+
+| Tool | Example arguments | Result |
+| --- | --- | --- |
+| `atallo_search` | `{"query":"Quero pescar","limit":2}` | Matching procedures, including ambiguous results |
+| `atallo_procedure` | `{"code":"PE405A","lang":"es"}` | Steps, official links and available forms |
+| `atallo_prepare` | `{"code":"PR004A"}` | Blank checklist and draft for a general request |
+| `atallo_calendar` | `{"month":"2026-12","query":"IN425B"}` | Opening and closing dates in Madrid time |
+| `atallo_changes` | `{"limit":3}` | Individual additions, removals and revisions |
+| `atallo_archive` | `{"query":"formación","lang":"es"}` | Past listings for codes absent from the current guide |
+
+Use `lang` with `gl` (default) or `es`. Lists support `limit` (1–20, default 5) and a zero-based `offset`.
+
+The server reads local data over stdio. It opens no port and never contacts the Xunta, writes files or submits applications. Check `sourceDate` and `checkedAt` before relying on a result. After `node atallo.mjs actualizar` finishes, the next tool call uses the refreshed snapshot. Keep personal details and credentials out of prompts and tool arguments.
 
 ## Deadlines and history
 
@@ -192,7 +234,7 @@ node comparar.mjs
 python3 -B -m unittest discover -s scripts
 ```
 
-Tests cover search, sessions, PDFs, deadlines, iCalendar, updates and history. `comparar.mjs` compares search results with a title-and-code baseline using [synthetic queries](consultas.json). It measures ranking only.
+Tests cover search, sessions, PDFs, deadlines, iCalendar, updates, history, static hosting and MCP requests over stdio. `comparar.mjs` compares search results with a title-and-code baseline using [synthetic queries](consultas.json). It measures ranking only.
 
 </details>
 

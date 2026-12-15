@@ -1,0 +1,318 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {execFileSync,spawn,spawnSync} from 'node:child_process'
+import {once} from 'node:events'
+import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {dirname,join} from 'node:path'
+import {createInterface} from 'node:readline'
+import {fileURLToPath} from 'node:url'
+
+const server=fileURLToPath(new URL('../mcp.mjs',import.meta.url))
+const names=['atallo_search','atallo_procedure','atallo_prepare','atallo_calendar','atallo_changes','atallo_archive']
+const rpc=(id,method,params)=>({jsonrpc:'2.0',id,method,params})
+const initialize=(protocolVersion='2025-11-25')=>rpc(0,'initialize',{
+  protocolVersion,capabilities:{},clientInfo:{name:'Atallo test',version:'1'}
+})
+const initialized=rpc(undefined,'notifications/initialized')
+const meta=version=>({'io.modelcontextprotocol/protocolVersion':version,
+  'io.modelcontextprotocol/clientCapabilities':{}})
+const modern=(id,method,params={})=>rpc(id,method,{_meta:meta('2026-07-28'),...params})
+const call=(id,name,args)=>modern(id,'tools/call',{name:'atallo_'+name,arguments:args})
+const encode=m=>typeof m==='string'?m:JSON.stringify(m)
+const cli=(...args)=>JSON.parse(execFileSync(process.execPath,[join(dirname(server),'atallo.mjs'),...args,'--json'],{
+  env:{...process.env,ATALLO_OFFLINE:'1'},windowsHide:true,encoding:'utf8'
+}))
+
+// Use a foreign working directory. Deny writes and child processes even with
+// ATALLO_OFFLINE unset/false, and fail immediately on a network or server call.
+const noNetwork="import net from 'node:net';globalThis.fetch=net.Socket.prototype.connect=net.Server.prototype.listen=()=>process.exit(91)"
+const flags=process.allowedNodeEnvironmentFlags.has('--permission')?['--permission']:['--experimental-permission','--disable-warning=ExperimentalWarning']
+const launch=path=>[...flags,'--allow-fs-read='+dirname(path),'--import=data:text/javascript,'+encodeURIComponent(noNetwork),path]
+const options={cwd:tmpdir(),env:{...process.env,ATALLO_OFFLINE:'0'},windowsHide:true,timeout:15000}
+function run(messages,path=server){
+  const input=messages.map(encode).join('\r\n')+'\r\n'
+  const r=spawnSync(process.execPath,launch(path),{...options,input,encoding:'utf8',maxBuffer:2**21})
+  assert.equal(r.status,0,r.error?.message||r.stderr)
+  assert.equal(r.stderr,'')
+  if(!r.stdout)return []
+  assert.ok(r.stdout.endsWith('\n'))
+  return r.stdout.slice(0,-1).split('\n').map(line=>{
+    const reply=JSON.parse(line)
+    assert.equal(reply.jsonrpc,'2.0')
+    assert.notEqual('result' in reply,'error' in reply)
+    return reply
+  })
+}
+function data({result,error}){
+  assert.equal(error,undefined)
+  assert.equal(result.isError,false,result.content[0]?.text)
+  assert.equal(result.content.length,1)
+  const [{type,text}]=result.content
+  assert.equal(type,'text')
+  assert.ok(Buffer.byteLength(text)<=32*1024)
+  assert.deepEqual(result.structuredContent,JSON.parse(text))
+  return result.structuredContent
+}
+
+test('Legacy negotiation, readiness, notifications and ID correlation over stdio',()=>{
+  for(const version of ['2025-06-18','2025-11-25','2099-01-01']){
+    const replies=run([initialize(version),rpc('early','tools/list'),initialized,rpc(2,'ping'),
+      rpc(undefined,'notifications/cancelled',{requestId:2}),rpc(undefined,'notifications/unknown'),
+      rpc(3,'tools/list'),rpc('search','tools/call',{name:'atallo_search',arguments:{query:'BS423A'}})])
+    assert.deepEqual(replies.map(r=>r.id),[0,'early',2,3,'search'])
+    const [init,early,ping,list,search]=replies
+    assert.equal(init.result.protocolVersion,version==='2099-01-01'?'2025-11-25':version)
+    assert.deepEqual(init.result.capabilities,{tools:{}})
+    assert.equal(init.result.serverInfo.name,'atallo')
+    assert.equal(early.error.code,-32602)
+    assert.deepEqual(ping.result,{})
+    assert.deepEqual(list.result.tools.map(t=>t.name),names)
+    assert.equal(data(search).items[0].id,'BS423A')
+  }
+})
+
+test('Modern requests negotiate independently and support discovery without a handshake',()=>{
+  const replies=run([call(1,'search',{query:'BS423A'}),modern(2,'server/discover'),
+    modern(3,'tools/list',{_meta:meta('2099-01-01')}),rpc(4,'tools/list'),
+    modern(5,'tools/list',{_meta:{'io.modelcontextprotocol/protocolVersion':'2026-07-28'}}),
+    modern(6,'tools/list'),modern(7,'ping')])
+  assert.equal(data(replies[0]).lang,'gl')
+  const discovery=replies[1].result
+  assert.deepEqual(discovery.supportedVersions,['2026-07-28','2025-11-25','2025-06-18'])
+  assert.deepEqual(discovery.capabilities,{tools:{}})
+  assert.equal(replies[2].error.code,-32022)
+  assert.deepEqual(replies[2].error.data,{requested:'2099-01-01',supported:discovery.supportedVersions})
+  assert.equal(replies[3].error.code,-32602)
+  assert.equal(replies[4].error.code,-32602)
+  assert.equal(replies[6].error.code,-32601)
+  for(const result of [discovery,replies[5].result]){
+    assert.ok(Number.isInteger(result.ttlMs)&&result.ttlMs>=0)
+    assert.equal(result.cacheScope,'private')
+  }
+  for(const i of [0,1,5]){
+    assert.equal(replies[i].result.resultType,'complete')
+    assert.equal(replies[i].result._meta['io.modelcontextprotocol/serverInfo'].name,'atallo')
+  }
+})
+
+test('Protocol failures stay separate from tool errors and do not echo private input',()=>{
+  const invalid=run(['{','null','[]',rpc(null,'ping'),rpc(5,'initialize',{}),modern(6,'missing'),
+    modern(7,'tools/call',{name:'atallo_submit'}),modern(8,'tools/call',{name:'atallo_search',arguments:[]}),
+    modern(9,'tools/list',{cursor:'invalid'}),'x'.repeat(70_000),modern(10,'server/discover')])
+  assert.deepEqual(invalid.slice(0,-1).map(r=>r.error.code),
+    [-32700,-32600,-32600,-32600,-32602,-32601,-32602,-32602,-32602,-32600])
+  assert.equal(invalid.at(-1).result.resultType,'complete')
+  const bad=[['procedure',{}],['procedure',{code:'ZZ999Z'}],['procedure',{code:'../secret'}],
+    ['prepare',{code:'PR004A',fields:['secret']}],['prepare',{code:'PR004A',submit:true}],
+    ['calendar',{month:'0000-01'}],['calendar',{month:'2026-13'}],['calendar',{month:202601}],
+    ['changes',{lang:'en'}],['changes',{offset:-1}],['archive',{limit:'1'}],
+    ['search',{limit:0}],['search',{limit:21}],['search',{limit:1.5}],['search',{query:null}],
+    ['search',{query:'a'.repeat(201)}],['archive',{url:'https://example.org/secret'}],
+    ...['','   ','???','12345678X','secret@example.org','https://example.org','C:\\secret','/tmp/secret',
+      'clave:secret','BS423A\nsecret','foo; echo secret'].map(query=>['search',{query}])]
+  const replies=run(bad.map(([name,args],i)=>call(i,name,args)))
+  assert.equal(replies.length,bad.length)
+  for(const {result,id} of replies){
+    assert.equal(result.isError,true,JSON.stringify(bad[id]))
+    assert.equal(result.content[0].type,'text')
+    assert.ok(!result.structuredContent)
+  }
+  assert.doesNotMatch(JSON.stringify(replies),/secret|12345678X|example\.org/i)
+})
+
+test('Valid UTF-8 across chunks and replies before stdin closes', {timeout:20000},async t=>{
+  const proc=spawn(process.execPath,launch(server),options)
+  t.after(()=>proc.kill())
+  const closed=once(proc,'close')
+  const lines=createInterface({input:proc.stdout})[Symbol.asyncIterator]()
+  const bytes=Buffer.from(encode(call('á','search',{query:'¿Cómo renuevo el título de familia numerosa?',lang:'es'}))+'\n')
+  const split=bytes.indexOf('á')+1
+  proc.stdin.write(bytes.subarray(0,split))
+  proc.stdin.write(bytes.subarray(split))
+  const first=JSON.parse((await lines.next()).value)
+  assert.equal(first.id,'á')
+  assert.equal(data(first).items[0].id,'BS423A')
+  proc.stdin.end(encode(modern(2,'tools/list'))+'\n')
+  assert.equal(JSON.parse((await lines.next()).value).id,2)
+  assert.equal((await lines.next()).done,true)
+  assert.equal((await closed)[0],0)
+})
+
+test('Advertised schemas, annotations, bilingual results and CLI parity for all six tools',()=>{
+  const [discovery,...results]=run([modern(0,'tools/list'),
+    call(1,'search',{query:'Quero pescar',limit:2}),
+    call(2,'procedure',{code:'pe405a',lang:'es'}),
+    call(3,'prepare',{code:'PR004A'}),
+    call(4,'calendar',{month:'2026-12',lang:'es'}),
+    call(5,'changes',{limit:1}),
+    call(6,'archive',{query:'formación',lang:'es',limit:3})])
+  const {tools}=discovery.result
+  assert.deepEqual(tools.map(t=>t.name),names)
+  const values=results.map(data)
+  for(const [i,{inputSchema:input,outputSchema:output,annotations}] of tools.entries()){
+    assert.deepEqual(annotations,{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false})
+    assert.equal(input.type,'object')
+    assert.equal(input.additionalProperties,false)
+    assert.deepEqual(input.properties.lang.enum,['gl','es'])
+    assert.equal(input.properties.lang.default,'gl')
+    assert.deepEqual(input.required,i===1||i===2?['code']:[])
+    for(const spec of Object.values(input.properties)){
+      if(spec.pattern)new RegExp(spec.pattern,'u')
+    }
+    assert.equal(output.type,'object')
+    for(const field of output.required)assert.ok(Object.hasOwn(values[i],field),field)
+    if(values[i].items){
+      assert.equal(input.properties.limit.maximum,20)
+      assert.equal(output.properties.items.maxItems,20)
+      for(const row of values[i].items)for(const key of output.properties.items.items.required)
+        assert.ok(Object.hasOwn(row,key),key)
+    }
+    assert.equal(values[i].timeZone,'Europe/Madrid')
+    assert.match(values[i].sourceDate,/^\d{4}-\d\d-\d\d$/)
+    assert.match(values[i].notice,values[i].lang==='gl'?/Non se presentou/:/No se ha presentado/)
+  }
+  const [search,sea,prep,calendar,changes,archive]=values
+  assert.deepEqual(search.items.map(r=>r.id).sort(),['MT806A','PE405A'])
+  assert.ok(search.items.every(r=>!r.best&&!r.startUrl))
+  assert.equal(new URL(sea.startUrl).hostname,'sipmar.xunta.gal')
+  assert.equal(sea.paperListed,true)
+  assert.ok(sea.agency)
+  assert.equal(sea.end,null)
+  const expected=cli('ficha','PE405A','--es')
+  for(const key of ['url','startUrl','printUrl','formUrl','steps','finishSteps'])assert.deepEqual(sea[key],expected[key])
+  assert.equal(prep.text,cli('preparar','PR004A').text)
+  assert.match(prep.text,/Sen presentar/)
+  assert.match(prep.text,/Expoño\n_+/)
+  assert.deepEqual(calendar.items,cli('calendario','2026-12','--es','--limite=5').items)
+  assert.ok(changes.items.length<=1)
+  assert.deepEqual(archive.items,cli('archivo','formación','--es','--limite=3').items)
+})
+
+test('Paging, shortcuts, archive-only codes and the difference between forms and online filing',()=>{
+  const first=cli('arquivo','--limite=1').items[0]
+  const [all,next,shortcut,river,paper,old,blocked,missing]=run([
+    call(1,'search'),call(2,'search',{offset:1,limit:2}),call(3,'procedure',{code:'PADRON'}),
+    call(4,'procedure',{code:'MT806A'}),call(5,'procedure',{code:'BS401F'}),
+    call(6,'procedure',{code:first.id}),call(7,'prepare',{code:first.id}),
+    call(8,'search',{query:'ZZ999Z familia numerosa'})])
+  assert.equal(data(all).items.length,5)
+  assert.equal(data(all).total,data(next).total)
+  assert.deepEqual(data(next).items,data(all).items.slice(1,3))
+  assert.equal(data(shortcut).official,false)
+  assert.equal(data(shortcut).startUrl,null)
+  assert.equal(data(river).formUrl,null)
+  assert.match(data(river).printUrl,/^https:\/\/sede\.xunta\.gal\/presenta\/anonimo\//)
+  assert.equal(data(paper).startUrl,null)
+  assert.match(data(paper).formUrl,/^https:\/\/sede\.xunta\.gal\/doc-invia\//)
+  assert.equal(data(old).archived,true)
+  assert.equal(data(old).url,first.url)
+  assert.ok(!('startUrl' in data(old)))
+  assert.equal(blocked.result.isError,true)
+  assert.equal(data(missing).total,0)
+})
+
+test('All project search examples keep their ranking and ambiguities through MCP',()=>{
+  const examples=JSON.parse(readFileSync(new URL('../consultas.json',import.meta.url),'utf8'))
+  const answers=run(examples.map(({q,lang},i)=>call(i,'search',{query:q,lang,limit:2})))
+  assert.equal(answers.length,examples.length)
+  for(const [i,{q,expected}] of examples.entries()){
+    const {items}=data(answers[i])
+    assert.deepEqual(items.slice(0,Math.max(1,expected.length)).map(r=>r.id).sort(),[...expected].sort(),q)
+    if(expected.length>1)assert.equal(items[0].best,false,q)
+  }
+})
+
+function fixture(t){
+  const dir=mkdtempSync(join(tmpdir(),'atallo-mcp-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  for(const sub of ['web','.atallo'])mkdirSync(join(dir,sub))
+  for(const name of ['mcp','mcp-tools','consultas','web/motor','web/itinerario','web/documentos','web/calendario','web/arquivo'])
+    copyFileSync(new URL('../'+name+'.mjs',import.meta.url),join(dir,name+'.mjs'))
+  return dir
+}
+
+test('A running client switches snapshots only after the local writer finishes', {timeout:20000},async t=>{
+  const dir=fixture(t)
+  const item={id:'AA111A',year:'2001',pub:'1',gl:{title:'Proba'},es:{title:'Prueba'}}
+  for(const name of ['web','.atallo']){
+    writeFileSync(join(dir,name,'servizos.json'),JSON.stringify({[item.id]:item}))
+  }
+  writeFileSync(join(dir,'web','guias.json'),'[]')
+  const publish=(name,date)=>writeFileSync(join(dir,name,'catalogo.json'),JSON.stringify({date,items:[item]}))
+  publish('web','2001-02-01')
+  const proc=spawn(process.execPath,launch(join(dir,'mcp.mjs')),options)
+  t.after(()=>proc.kill())
+  const closed=once(proc,'close')
+  const responses=createInterface({input:proc.stdout})[Symbol.asyncIterator]()
+  async function ask(id){
+    proc.stdin.write(encode(call(id,'search',{query:item.id}))+'\n')
+    return data(JSON.parse((await responses.next()).value)).sourceDate
+  }
+  assert.equal(await ask(1),'2001-02-01')
+  publish('.atallo','2001-03-01')
+  assert.equal(await ask(2),'2001-03-01')
+  const stage=join(dir,'.atallo','.actualizar.tmp')
+  mkdirSync(stage)
+  writeFileSync(join(stage,'pendente'),'')
+  publish('.atallo/.actualizar.tmp','2001-04-01')
+  renameSync(join(stage,'catalogo.json'),join(dir,'.atallo','catalogo.json'))
+  assert.equal(await ask(3),'2001-03-01')
+  rmSync(join(stage,'pendente'))
+  assert.equal(await ask(4),'2001-04-01')
+  proc.stdin.end()
+  assert.equal((await closed)[0],0)
+})
+
+test('Only local data is read, including pending, closed, changed and removed editions and cache fallback',t=>{
+  const dir=fixture(t)
+  const path=join(dir,'mcp.mjs')
+  const info=title=>({title,topics:[],audience:[]})
+  const base={id:'AA111A',year:'2001',pub:'1',start:'2001-02-01',end:'2001-02-28',
+    direct:true,gl:info('Convocatoria anterior'),es:info('Edición anterior')}
+  const closed={...base,id:'BB111B'}
+  const removed={...base,id:'CC111C'}
+  const current={...base,pub:'2',end:'',pendingReview:true,gl:info('Edición nova'),es:info('Nueva edición')}
+  const history={version:1,since:'2001-02-01',entries:[{at:'2001-03-01T10:00:00Z',
+    added:[closed],removed:[removed],updated:[{before:base,after:current}]}]}
+  const put=(name,value)=>writeFileSync(join(dir,name+'.json'),JSON.stringify(value))
+  put('web/guias',[])
+  put('web/arquivo',{items:[base,removed]})
+  put('web/catalogo',{date:'2001-02-01',items:[base]})
+  put('web/servizos',{[base.id]:base})
+  put('.atallo/catalogo',{date:'2001-03-01',items:[current,closed]})
+  put('.atallo/servizos',{[current.id]:current,[closed.id]:closed})
+  put('.atallo/cambios',history)
+  const [pending,past,dates,changed,archive,deleted,all]=run([
+    call(1,'procedure',{code:current.id}),call(2,'procedure',{code:closed.id}),
+    call(3,'calendar',{month:'2001-02',query:current.id}),
+    call(4,'changes',{lang:'es',query:'anterior',offset:2}),
+    call(5,'archive'),call(6,'archive',{query:removed.id,lang:'es'}),call(7,'changes')
+  ],path).map(data)
+  assert.equal(pending.bundledFallback,false)
+  assert.equal(pending.sourceDate,'2001-03-01')
+  assert.ok(pending.unconfirmed)
+  assert.equal(pending.startUrl,null)
+  assert.equal(pending.paperListed,false)
+  assert.equal(past.startUrl,null)
+  assert.equal(past.end,closed.end)
+  assert.match(past.period,/Prazo pechado/)
+  assert.equal(dates.total,0) // An old opening without a known end is not a recurring event.
+  assert.deepEqual(all.items.map(r=>r.type),['added','removed','updated'])
+  assert.equal(changed.items[0].before.title,base.es.title)
+  assert.equal(changed.items[0].title,current.es.title)
+  assert.equal(changed.items[0].pub,'2')
+  assert.equal(archive.total,1)
+  assert.equal(deleted.items[0].status,'Baja en la guía local')
+  const broken=join(dir,'.atallo','catalogo.json')
+  writeFileSync(broken,'{')
+  const [fallback,noHistory]=run([call(1,'procedure',{code:base.id}),call(2,'changes')],path)
+  assert.equal(data(fallback).bundledFallback,true)
+  assert.equal(data(fallback).sourceDate,'2001-02-01')
+  assert.equal(noHistory.result.isError,true)
+  assert.equal(readFileSync(broken,'utf8'),'{')
+  writeFileSync(join(dir,'web','catalogo.json'),'{')
+  const [error]=run([call(1,'search')],path)
+  assert.equal(error.result.isError,true)
+  assert.ok(!JSON.stringify(error).includes(dir))
+})

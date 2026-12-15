@@ -1,0 +1,4 @@
+interface:
+  display_name: "Atallo"
+  short_description: "Find Xunta procedures and prepare a filing checklist"
+  default_prompt: "Use $atallo to find the right fishing licence in Galicia and explain how to apply."

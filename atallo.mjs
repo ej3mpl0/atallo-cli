@@ -2,12 +2,11 @@
 import {createInterface} from 'node:readline/promises'
 import {spawn,spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-import {motor,texto,guiaURL,situacion} from './web/motor.mjs'
-import {resolver,pasos,comoRematar} from './web/itinerario.mjs'
-import {conDocumentos} from './web/documentos.mjs'
-import {arquivo,buscarArquivo,fichaArquivo,datasArquivo} from './web/arquivo.mjs'
-import {prazos,hoxeMadrid,icalendar,horaEvento,axendaDatas} from './web/calendario.mjs'
-import {crearSincronizacion,lerDatos,lerInicial} from './sincronizacion.mjs'
+import {guiaURL} from './web/motor.mjs'
+import {buscarArquivo,fichaArquivo} from './web/arquivo.mjs'
+import {icalendar} from './web/calendario.mjs'
+import {crearSincronizacion} from './sincronizacion.mjs'
+import {lerCatalogo,lerDatos,lerInicial,calendario,evento,itinerario,remate,periodo,preparacion} from './consultas.mjs'
 import {crearAccesoModelos,crearAccesoRequisitos} from './modelos.mjs'
 import {servir} from './servidor.mjs'
 const args=process.argv.slice(2)
@@ -18,17 +17,6 @@ const lang=args.includes('--es')?'es':'gl', gl=lang==='gl', json=args.includes('
 const limit=Number(option('limite')||10)
 const output=console.log
 const print=o=>output(JSON.stringify(o,null,2))
-function lerCatalogo(read=lerDatos,data=read('catalogo')){
-  let documentos={},cambios=null
-  try {documentos=read('documentos')}catch{}
-  try {cambios=read('cambios')}catch{}
-  const servizos=read('servizos')
-  if(!Array.isArray(data.items)||!data.items.length||!Number.isFinite(Date.parse(data.date))||
-    (data.checkedAt!=null&&!Number.isFinite(Date.parse(data.checkedAt)))||
-    data.items.some(r=>servizos[r.id]?.year!==r.year||servizos[r.id]?.pub!==r.pub))throw Error('Catálogo')
-  return {data,inicial:read===lerInicial,engine:motor(data,read('guias')),registros:new Map(data.items.map(r=>[r.id,r])),
-    servizos:conDocumentos(servizos,documentos),publicos:{catalogo:data,servizos,documentos,cambios}}
-}
 const t=(es,galego)=>gl?galego:es
 const showHelp=()=>output(gl?`Atallo · Guía independente de trámites de Galicia
 
@@ -120,12 +108,7 @@ async function main(){
     if(estado.status==='error')console.error(t('Sin actualizar. Se usa la copia local.','Sen actualizar. Úsase a copia local.'))
   }
   actual??=lerCatalogo()
-  const {data,engine:{buscar,ficha}}=actual
-  const anteriores=()=>{
-    let indice
-    try {indice=lerInicial('arquivo')}catch{}
-    return arquivo(data,actual.publicos.cambios,indice)
-  }
+  const {data,anteriores,engine:{buscar,ficha}}=actual
   if(command==='archivo'||command==='arquivo'){
     const rows=buscarArquivo(anteriores(),q)
     const items=rows.slice(0,limit).map(r=>fichaArquivo(r,lang))
@@ -137,16 +120,9 @@ async function main(){
   }
   if(command==='calendario'){
     if(q&&!/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(q))throw Error(t('Usa AAAA-MM para indicar el mes.','Usa AAAA-MM para indicar o mes.'))
-    const hoy=hoxeMadrid()
-    const previas=q&&q<=hoy.slice(0,7)?datasArquivo(anteriores(),q,hoy):[]
-    const {datas}=prazos([...data.items,...previas],hoy)
-    const agenda=axendaDatas(datas,{mes:q},hoy)
-    const eventos=q?agenda.mes:agenda.proximas
+    const eventos=calendario(actual,q)
     if(args.includes('--ics'))return process.stdout.write(icalendar(eventos,lang))
-    const items=eventos.slice(0,limit).map(({dia,tipo,reg})=>({date:dia,time:horaEvento({reg,tipo})||null,
-      ...(situacion(reg).pendiente||reg.timeUnconfirmed?{unconfirmed:true}:{}),
-      type:tipo==='apertura'?'start':'end',id:reg.id,title:reg[lang].title,
-      url:reg.archived?fichaArquivo(reg,lang).url:ficha(reg.id,lang).url,...(reg.archived?{archived:true}:{})}))
+    const items=eventos.slice(0,limit).map(e=>evento(e,ficha,lang))
     if(json)return print({date:data.date,timeZone:'Europe/Madrid',total:eventos.length,items})
     for(const i of items)output(i.date+(i.time?' '+i.time+' (Madrid)':'')+'  '+(i.type==='start'?'Apertura':t('Cierre','Peche'))+' · '+i.id+'  '+i.title+(i.unconfirmed?t(' · Confirmar en la sede',' · Confirmar na sede'):''))
     if(!items.length)output(t('No hay fechas publicadas para este período.','Non hai datas publicadas para este período.'))
@@ -167,27 +143,6 @@ async function main(){
     if(!entries.length)output(t('Sin cambios detectados.','Sen cambios detectados.'))
     return
   }
-  const itinerario=f=>{
-    const reg=data.items.find(r=>r.id===f.id)
-    const c=resolver(f,reg,actual.servizos[f.id])
-    const steps=pasos(f,c,t)
-    const finishSteps=f.official?comoRematar(f,c,t).filter(s=>!steps.some(step=>step.includes(s))):[]
-    return {...f,steps,finishSteps,startUrl:c.ruta||null,formUrl:c.modelo||null,
-      printUrl:c.impreso||null,annexes:c.anexos}
-  }
-  const remate=(f,previo='')=>{
-    const lines=[]
-    if(f.finishSteps.length){
-      lines.push(t('Cómo terminar','Como rematar'),...f.finishSteps.map((s,i)=>'  '+(i+1)+'. '+s),'')
-    }
-    if(f.startUrl&&f.startUrl!==f.url&&!previo.includes(f.startUrl))lines.push(t('Servicio oficial','Servizo oficial')+' · '+f.startUrl)
-    if(f.formUrl&&f.formUrl!==f.url&&f.formUrl!==f.startUrl&&!previo.includes(f.formUrl))lines.push(t('Modelo en blanco','Modelo en branco')+' · '+f.formUrl)
-    if(f.printUrl)lines.push(t('Formulario para imprimir','Formulario para imprimir')+' · '+f.printUrl)
-    for(const a of f.annexes)lines.push([a.stage,a.title,a.url].filter(Boolean).join(' · '))
-    if(!previo.includes(f.url))lines.push((f.official?'Ficha oficial':t('Servicio oficial','Servizo oficial'))+' · '+f.url)
-    return lines.join('\n').trimEnd()
-  }
-  const periodo=f=>f.steps.some(s=>s.includes(f.period))?'':f.period
   const describe=f=>{
     output(f.id+'  '+f.title)
     if(f.guided||!f.official)output(f.summary)
@@ -219,7 +174,7 @@ async function main(){
         for(const r of previas.slice(0,limit))output(r.id+'  '+r[lang].title+'\n  '+fichaArquivo(r,lang).url)
       }else output((gl?'Sen resultados. Consulta ':'Sin resultados. Consulta ')+guiaURL(lang))
     }
-    else if(command==='buscar'&&(result[0].best||list.length===1))describe(itinerario(result[0]))
+    else if(command==='buscar'&&(result[0].best||list.length===1))describe(itinerario(actual,result[0]).ficha)
     else{
       output(list.length+' · '+data.date)
       for(const r of result)output(r.id.padEnd(13)+r.title)
@@ -260,10 +215,10 @@ async function main(){
   }
   if(!r)throw Error(t('Código no encontrado. Usa buscar y elige un resultado.','Non se atopou o código. Usa buscar e escolle un resultado.'))
   if(command==='abrir'&&!json){output(r.url);return openURL(r.url)}
-  r=itinerario(r)
+  r=itinerario(actual,r).ficha
   if(command==='tramitar'){if(json)return print(r);describe(r);return server(r)}
   if(command==='preparar'){
-    const base=texto({...r,period:periodo(r)}),extra=remate(r,base),text=extra?base+'\n'+extra+'\n':base
+    const text=preparacion(r)
     return json?print({...r,text}):process.stdout.write(text)
   }
   return json?print(r):describe(r)
