@@ -14,7 +14,7 @@ const today = () => {
 }
 const base = {
   es:['Confirma el plazo y a quién se dirige el trámite en la ficha oficial.','Revisa «Requisitos y documentación» y reúne los anexos y justificantes aplicables.','Comprueba el canal admitido. Si se tramita en línea, identifícate en el servicio oficial.','Revisa los datos antes de firmar y conserva el justificante de registro.'],
-  gl:['Confirma o prazo e a quen se dirixe o trámite na ficha oficial.','Revisa «Requisitos e documentación» e reúne os anexos e xustificantes aplicables.','Comproba a canle admitida. Se se tramita en liña, identifícate no servizo oficial.','Revisa os datos antes de asinar e conserva o xustificante de rexistro.']
+  gl:['Na ficha oficial, comproba a quen vai dirixido o trámite e cal é o prazo.','Revisa «Requisitos e documentación» e reúne os anexos e xustificantes aplicables.','Consulta como facer o trámite. Se o fas en liña, identifícate no servizo oficial.','Revisa os datos antes de asinar e conserva o xustificante de rexistro.']
 }
 const codePattern = /^[A-Z]{2}\d{3}[A-Z]$/
 export function motor(data, guides){
@@ -40,7 +40,7 @@ export function motor(data, guides){
     const startUrl=r.direct && !past && !future?'https://sede.xunta.gal/presenta/novo/'+r.id+'_'+r.year+'_'+r.pub:null
     const scope=(info.audience||[]).join(', ')
     const summary=guide?.summary || (scope?(gl?'Dirixido a ':'Dirigido a ')+scope+'. ':'')+
-     (gl?'Consulta na ficha oficial os requisitos e os documentos deste procedemento.':'Consulta en la ficha oficial los requisitos y documentos de este procedimiento.')
+     (gl?'Consulta na ficha oficial que requisitos debes cumprir e que documentos precisas.':'Consulta en la ficha oficial los requisitos y documentos de este procedimiento.')
     const period= !official?'':r.end?
       (past?(gl?'Fin do prazo publicado':'Fin del plazo publicado'):future?(gl?'Próxima apertura':'Próxima apertura'):(gl?'Prazo publicado':'Plazo publicado'))+' · '+dateES(r.start)+' – '+dateES(r.end):
       (gl?'Confirma o prazo na ficha oficial':'Confirma el plazo en la ficha oficial')
@@ -93,6 +93,8 @@ export function texto(f,checks=[],fields=[]){
     out.push('',gl?'Borrador para revisar e copiar na sede':'Borrador para revisar y copiar en la sede')
     labels.forEach((s,i)=>out.push('',s,fields[i]?.trim()||'________________________'))
   }
-  out.push('',f.url, '',gl?'Comproba na fonte oficial os prazos e requisitos. Este documento non acredita a presentación.':'Comprueba en la fuente oficial los plazos y requisitos. Este documento no acredita la presentación.')
+  out.push('',f.url)
+  if(f.startUrl&&f.startUrl!==f.url)out.push(f.startUrl)
+  out.push('',gl?'Comproba os prazos e os requisitos na fonte oficial. Este documento non acredita a presentación.':'Comprueba en la fuente oficial los plazos y requisitos. Este documento no acredita la presentación.')
   return out.join('\n')+'\n'
 }

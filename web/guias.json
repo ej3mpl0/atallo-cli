@@ -30,12 +30,12 @@
     },
     "gl": {
       "title": "Título de familia numerosa",
-      "summary": "Para solicitar ou renovar o título usa o mesmo formulario. Tamén serve para cambiar datos, pedir un duplicado ou solicitar o carné familiar galego.",
+      "summary": "Usa o mesmo formulario para solicitar ou renovar o título. Tamén serve para cambiar datos, pedir un duplicado ou solicitar o carné familiar galego.",
       "steps": [
-        "Comproba se a composición da túa familia cumpre algún dos supostos da ficha.",
+        "Comproba se a túa familia se atopa nalgún dos supostos que recolle a ficha.",
         "Marca no anexo I se é a primeira solicitude, unha renovación ou outra xestión.",
         "Prepara o anexo II e revisa se precisas tamén o III ou o IV.",
-        "Reúne o libro de familia ou as certificacións de nacemento e os xustificantes que correspondan. Se xa os presentaches, indica cando e ante que órgano."
+        "Prepara o libro de familia ou as certificacións de nacemento e reúne os xustificantes que correspondan. Se xa os presentaches, indica cando e ante que órgano."
       ]
     }
   },
@@ -76,12 +76,12 @@
     },
     "gl": {
       "title": "Dependencia e grao de discapacidade",
-      "summary": "Podes solicitar o recoñecemento da dependencia, o grao de discapacidade ou ambos co mesmo formulario. Os requisitos de residencia e os documentos varían segundo a opción.",
+      "summary": "Co mesmo formulario podes solicitar o recoñecemento da situación de dependencia, o do grao de discapacidade ou ambos. Os requisitos de residencia e os documentos varían segundo a opción.",
       "steps": [
         "Escolle no anexo I que valoración solicitas e revisa os requisitos de residencia.",
         "Comproba se debes acreditar a representación ou achegar o anexo II sobre convivencia.",
-        "Se só pides dependencia, prepara o anexo III sobre a túa unidade de apoio.",
-        "Se só pides discapacidade, o anexo IV é voluntario. Para menores, revisa que informe psicopedagóxico se require segundo a idade."
+        "Se só solicitas o recoñecemento da situación de dependencia, prepara o anexo III sobre a túa unidade de apoio.",
+        "Se só solicitas o recoñecemento do grao de discapacidade, o anexo IV é voluntario. Se a persoa é menor de idade, comproba que informe psicopedagóxico se require segundo a súa idade."
       ]
     }
   },
@@ -126,10 +126,10 @@
       "title": "Licenza de pesca fluvial",
       "summary": "Serve para obter ou renovar a licenza de pesca recreativa en augas continentais. Se xa tes licenza e superas os 65 anos, a súa vixencia pasa a ser indefinida.",
       "steps": [
-        "Comproba se precisas licenza. Ata os 14 anos incluídos podes pescar sen ela se te acompaña unha persoa adulta con licenza de pesca continental.",
-        "Escolle a clase de licenza e prepara a identificación. Para menores sen DNI nin NIE pídense foto recente e copia do libro de familia.",
-        "Revisa se tes exención da taxa por ser menor de idade, por superar os 65 anos ou por discapacidade igual ou superior ao 33 %.",
-        "Se debes pagar, achega o xustificante da taxa. Se outra administración recoñeceu a discapacidade, achega o seu certificado."
+        "Comproba se precisas licenza. Se tes 14 anos ou menos, podes pescar sen ela se te acompaña unha persoa adulta con licenza de pesca continental.",
+        "Escolle a clase de licenza e prepara o documento de identidade. No caso dos menores sen DNI nin NIE, pídense unha foto recente e unha copia do libro de familia.",
+        "Comproba se che corresponde a exención da taxa por seres menor de idade, por teres máis de 65 anos ou por teres unha discapacidade igual ou superior ao 33 %.",
+        "Se tes que pagar a taxa, achega o xustificante do pagamento. Se outra administración che recoñeceu a discapacidade, achega o certificado que emitiu."
       ]
     }
   },
@@ -165,8 +165,8 @@
       "steps": [
         "Abre a ficha do Carné Xove e comproba a convocatoria vixente.",
         "Cubre a solicitude do anexo I.",
-        "Achega unha copia do DNI ou NIE só se non autorizas a súa consulta.",
-        "Asina e presenta a solicitude na sede ou, se podes tramitar presencialmente, entrégaa nun rexistro autorizado."
+        "Achega unha copia do DNI ou do NIE só se non autorizas a súa consulta.",
+        "Asina e presenta a solicitude na sede ou, se podes facer o trámite en persoa, entrégaa nun rexistro autorizado."
       ]
     }
   },
@@ -204,12 +204,12 @@
     },
     "gl": {
       "title": "Tarxeta Benvida",
-      "summary": "A convocatoria de 2026 cobre determinados casos de embarazo, nacemento, adopción, garda con fins adoptivos e acollemento permanente. O prazo individual pode rematar antes do peche xeral.",
+      "summary": "A convocatoria de 2026 cobre determinados casos de embarazo, nacemento, adopción, garda con fins adoptivos e acollemento permanente. O teu prazo pode rematar antes de que peche a convocatoria.",
       "steps": [
-        "Revisa a convocatoria do teu ano e os requisitos de residencia e renda familiar.",
-        "En 2026, o prazo xeral é de dous meses desde o día seguinte ao nacemento ou á resolución. Consulta as regras específicas para embarazo e retorno do estranxeiro.",
-        "Prepara o libro de familia ou os certificados de nacemento, segundo o caso. Na xestación, revisa como acreditar a semana 21 se te atenden fóra do Sergas.",
-        "Presenta unha soa solicitude co anexo I. Se xa a presentaches durante o embarazo, evita repetila ao nacer o bebé."
+        "Revisa a convocatoria do ano que che corresponda e os requisitos de residencia e de renda familiar.",
+        "En 2026, o prazo xeral é de dous meses desde o día seguinte ao nacemento ou á resolución. Consulta as condicións específicas en caso de embarazo ou de retorno do estranxeiro.",
+        "Prepara o libro de familia ou os certificados de nacemento, segundo o caso. Se durante o embarazo te atenden fóra do Sergas, comproba como acreditar que chegaches á semana 21 de xestación.",
+        "Presenta unha soa solicitude co anexo I. Se xa a presentaches durante o embarazo, non a volvas presentar cando naza o bebé."
       ]
     }
   },
@@ -251,7 +251,7 @@
       "title": "Licencia de pesca marítima de recreo",
       "summary": "Puedes obtener o renovar la licencia para pescar en el mar. Si pescas en superficie y tienes menos de 16 años, estás exento y debes poder acreditar tu edad.",
       "steps": [
-        "Elige la modalidad de superficie (anexo II) o submarina (anexo III) y revisa sus requisitos.",
+        "Elige la modalidad de superficie o submarina y revisa sus requisitos.",
         "Prepara el DNI o pasaporte o autoriza la consulta. Para pesca submarina, revisa la documentación adicional, incluido el certificado médico y el seguro.",
         "En la ficha oficial, pulsa «Tramitar en línea» para acceder al servicio de la Consellería do Mar.",
         "Si tramitas la licencia de superficie por internet, paga la tasa desde el propio formulario con el botón «€». Conserva el justificante."
@@ -259,12 +259,12 @@
     },
     "gl": {
       "title": "Licenza de pesca marítima de recreo",
-      "summary": "Podes obter ou renovar a licenza para pescar no mar. Se pescas en superficie e tes menos de 16 anos, tes exención e debes poder acreditar a túa idade.",
+      "summary": "Podes obter ou renovar a licenza para pescar no mar. Se tes menos de 16 anos, podes pescar en superficie sen licenza. Debes poder acreditar a túa idade se cho piden.",
       "steps": [
-        "Escolle a modalidade de superficie (anexo II) ou submarina (anexo III) e revisa os seus requisitos.",
-        "Prepara o DNI ou o pasaporte ou autoriza a consulta. Para pesca submarina, revisa a documentación adicional, incluídos o certificado médico e o seguro.",
+        "Escolle entre a pesca en superficie e a pesca submarina e revisa os requisitos da modalidade elixida.",
+        "Prepara o DNI ou o pasaporte, ou ben autoriza a consulta dos teus datos de identidade. Para a pesca submarina, revisa a documentación adicional, incluídos o certificado médico e o seguro.",
         "Na ficha oficial, preme «Tramitar en liña» para acceder ao servizo da Consellería do Mar.",
-        "Se tramitas a licenza de superficie por internet, paga a taxa desde o propio formulario co botón «€». Garda o xustificante."
+        "Se tramitas a licenza de superficie por Internet, paga a taxa desde o propio formulario co botón «€». Garda o xustificante."
       ]
     }
   },
@@ -306,11 +306,11 @@
     },
     "gl": {
       "title": "Alta ou renovación de Chave365",
-      "summary": "Chave365 permíteche identificarte e asinar nos trámites da Xunta que o admiten. Poden darse de alta as persoas maiores de idade e as menores emancipadas.",
+      "summary": "Con Chave365 podes identificarte e asinar nos trámites da Xunta que admiten este sistema. Poden darse de alta as persoas maiores de idade e as menores emancipadas.",
       "steps": [
-        "Para a alta por internet, accede ao trámite co teu DNI electrónico ou cun certificado dixital persoal válido.",
-        "Se prefires a alta presencial, acude persoalmente a un punto de rexistro de Chave365 co documento de identidade orixinal que che corresponda.",
-        "Ao darte de alta recibirás unha clave provisional por SMS. Cámbiaa no servizo oficial e non a compartas.",
+        "Para darte de alta por Internet, accede ao trámite co teu DNI electrónico ou cun certificado dixital persoal válido.",
+        "Se prefires darte de alta en persoa, vai a un punto de rexistro de Chave365 co orixinal do documento de identidade que che corresponda.",
+        "Ao darte de alta, recibirás un contrasinal provisional por SMS. Cámbiao no servizo oficial e non o compartas.",
         "Se xa tes conta, consulta a renovación en «A miña sede», en XuntaEu ou nun punto de rexistro. A validez máxima é de catro anos."
       ]
     }
@@ -355,11 +355,11 @@
     },
     "gl": {
       "title": "Rexistro de demandantes de vivenda protexida",
-      "summary": "Usa este trámite para inscribirte ou renovar a túa inscrición no rexistro galego de demandantes. Inscribirte non garante que che adxudiquen unha vivenda.",
+      "summary": "Con este trámite podes inscribirte no rexistro galego de demandantes ou renovar a inscrición. A inscrición non garante que che adxudiquen unha vivenda.",
       "steps": [
         "Consulta o anexo de requisitos segundo o tipo de vivenda, o réxime de acceso e a situación económica do teu fogar.",
         "Prepara a declaración responsable do anexo I e conserva os documentos que acreditan o que declaras.",
-        "Se vos inscribides dúas ou máis persoas, prepara o anexo II para o resto da unidade familiar ou de convivencia. Quen declara no anexo I non figura nin asina no II.",
+        "Se a inscrición é para dúas ou máis persoas, prepara o anexo II para os demais membros da unidade familiar ou de convivencia. Quen declara no anexo I non figura no II nin o asina.",
         "Tras presentar a declaración, comunica os cambios ao IGVS. A inscrición dura tres anos e renóvase nos tres meses anteriores ao vencemento."
       ]
     }
@@ -415,7 +415,7 @@
         "Na listaxe do IGVS, selecciona «Prazo aberto» no filtro «Estado» e preme «Buscar».",
         "Se non hai resultados, consulta as convocatorias pendentes de apertura. Unha convocatoria pechada non admite novas solicitudes.",
         "Comproba se a convocatoria é para novas solicitudes ou só para renovacións. Revisa os límites de ingresos, a renda mensual e os requisitos de residencia.",
-        "Se hai unha convocatoria aberta que encaixa contigo, comproba os avisos e o prazo na sede antes de presentar a solicitude co seu código oficial."
+        "Se hai unha convocatoria aberta que se axusta á túa situación, comproba os avisos e o prazo na sede antes de presentar a solicitude co seu código oficial."
       ]
     }
   },
@@ -448,11 +448,11 @@
     },
     "gl": {
       "title": "Solicitude electrónica xenérica",
-      "summary": "Serve para dirixir un escrito á Xunta só cando non exista un procedemento ou modelo específico. Se tes un expediente aberto, revisa antes as accións dispoñibles en «A miña sede».",
+      "summary": "Usa esta solicitude para dirixir un escrito á Xunta só se non hai un procedemento ou un modelo específico. Se tes un expediente aberto, revisa antes as accións dispoñibles en «A miña sede».",
       "steps": [
         "Busca primeiro o procedemento na guía oficial. Se ten formulario propio, utiliza ese modelo.",
-        "Identifica o órgano da Xunta ao que vai dirixido o escrito.",
-        "Redacta os feitos e a petición. Reúne, se procede, os documentos que a xustifican.",
+        "Indica a que órgano da Xunta lle dirixes o escrito.",
+        "Expón os feitos e indica o que solicitas. Reúne, se procede, os documentos que xustifican a petición.",
         "Copia o texto no formulario da sede, achega os documentos e revisa o contido antes de asinar."
       ]
     }
@@ -485,7 +485,7 @@
       "summary": "A alta, o cambio de domicilio e os certificados de empadroamento xestiónanse no teu concello. Cada municipio ten a súa canle.",
       "steps": [
         "Escolle a provincia e localiza o teu concello no directorio oficial.",
-        "Entra na sede municipal e busca «Padrón». Escolle entre alta, cambio de domicilio ou certificado.",
+        "Entra na sede municipal e busca «Padrón». Escolle se queres darte de alta, cambiar o domicilio ou pedir un certificado.",
         "Consulta a documentación e comproba se precisas cita."
       ]
     }
@@ -565,7 +565,7 @@
       "summary": "Podes consultar as notificacións da Xunta en «A miña sede», Notifica.gal ou XuntaEu.",
       "steps": [
         "Abre a páxina oficial e selecciona o servizo de notificacións.",
-        "Identifícate alí e revisa o organismo emisor e a data de posta á disposición.",
+        "Identifícate e comproba que organismo enviou a notificación e en que data a puxo á túa disposición.",
         "Comproba o contido e os prazos que figuren na comunicación."
       ]
     }
@@ -600,12 +600,12 @@
     },
     "gl": {
       "title": "Como presentar unha solicitude",
-      "summary": "Cada trámite ten unha ficha. Alí verás os requisitos, os prazos e como presentar a solicitude. Para completala por internet, utiliza a sede oficial.",
+      "summary": "Na ficha de cada trámite verás os requisitos, os prazos e como presentar a solicitude. Se queres presentala por Internet, utiliza a sede oficial.",
       "steps": [
         "Revisa o prazo, as condicións e a documentación da ficha.",
         "Preme «Tramitar en liña» se está dispoñible e identifícate cun método admitido.",
         "Cubre o formulario, achega os documentos e asina na sede.",
-        "Descarga o xustificante e revisa «A miña sede» para ver o expediente."
+        "Descarga o xustificante. Podes consultar o expediente en «A miña sede»."
       ]
     }
   },
@@ -634,7 +634,7 @@
       ]
     },
     "gl": {
-      "title": "Cita para DNI ou pasaporte",
+      "title": "Cita para o DNI ou o pasaporte",
       "summary": "A Policía Nacional xestiona o DNI e o pasaporte españois.",
       "steps": [
         "Accede ao portal de cita previa da Policía.",
@@ -665,8 +665,8 @@
       "title": "Renovar o permiso de conducir",
       "summary": "A renovación do permiso de conducir correspóndelle á DGT.",
       "steps": [
-        "Consulta na DGT os supostos de renovación e os centros de recoñecemento autorizados.",
-        "Revisa que documentos precisas e as taxas aplicables."
+        "Consulta na DGT en que casos podes renovar o permiso e cales son os centros de recoñecemento autorizados.",
+        "Comproba que documentos precisas e que taxas che corresponden."
       ]
     }
   },
@@ -689,8 +689,8 @@
       "title": "Informe de vida laboral",
       "summary": "A Tesouraría Xeral da Seguridade Social ofrece este informe a través de Importass.",
       "steps": [
-        "Entra en Importass e escolle a consulta de vida laboral.",
-        "Identifícate no portal e solicita o informe en PDF ou revisa o envío ao domicilio comunicado."
+        "Entra en Importass e escolle a opción de consultar a túa vida laboral.",
+        "Identifícate no portal e pide o informe en PDF ou consulta a opción de envío ao domicilio que comunicaches."
       ]
     }
   }

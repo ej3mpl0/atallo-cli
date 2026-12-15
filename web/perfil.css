@@ -1,0 +1,30 @@
+.perfilForm{min-width:0}
+.perfilForm .perfilIntro{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;border-radius:12px;background:var(--faint);font-size:.92rem;line-height:1.45;margin:0 0 16px}
+.perfilIntro svg{margin-top:2px;color:var(--blue)}
+.perfilGrupo{margin:0;padding:0;min-width:0;border:0}
+.perfilGrupo legend{font-weight:650;font-size:1.03rem;letter-spacing:-.02em;margin:0 0 9px;padding:0}
+.perfilGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px 12px}
+.perfilGrid label{display:block;color:var(--ink);font-weight:530;font-size:.885rem;line-height:1.35;min-width:0}
+.perfilCol2{grid-column:span 2}
+.perfilCol3{grid-column:span 3}
+.perfilCol4{grid-column:span 4}
+.perfilCol6{grid-column:span 6}
+.perfilGrid input{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid #b7c8e4;border-radius:10px;background:white;font-size:1rem;line-height:1.4;font-weight:420;min-width:0}
+.perfilGrid input:focus{border-color:var(--blue);outline:0;box-shadow:0 0 0 3px #2456ce1b}
+.perfilGrid [aria-invalid=true]{border-color:#a93924}
+.perfilError:not(:empty){display:block;font-size:.83rem;color:#963710;margin:4px 0 0}
+.perfilDireccion{margin:10px 0 0}
+.perfilDireccion summary{font-size:.92rem;font-weight:590;padding:10px 0}
+.perfilDireccion legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.perfilForm .perfilPrivado{margin:7px 0;color:var(--gray);font-size:.87rem;line-height:1.45}
+.perfilAcciones{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px}
+.perfilAcciones .perfilBorrar{margin-inline-start:auto;min-height:44px;color:#963710}
+@media(max-width:510px){
+ .perfilGrid{gap:10px 8px}
+ .perfilGrid label{font-size:.85rem}
+ .perfilGrid input{padding:9px}
+ .perfilGrupo:first-of-type :is(.perfilCol4,.perfilCol2){grid-column:span 6}
+ .perfilAcciones :is(.primary,.secondary){flex:auto;padding-inline:12px;font-size:.94rem}
+ .perfilAcciones .perfilBorrar{justify-content:center;flex-basis:100%}
+}
+@media(max-width:360px){.perfilGrid .perfilCol3{grid-column:span 6}}

@@ -2,6 +2,7 @@
 from datetime import datetime, timezone, date
 from pathlib import Path
 from urllib.request import urlopen
+import os
 import json
 import re
 import sys
@@ -66,6 +67,6 @@ def main(es=None,gl=None):
     tmp=OUTPUT.with_suffix('.tmp')
     tmp.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     tmp.replace(OUTPUT)
-    print(len(rows),'fichas,',sum(1 for r in rows if r['direct']),'enlaces directos al inicio oficial.')
+    print(len(rows),'fichas,',sum(1 for r in rows if r['direct']),'enlaces directos al inicio oficial.' if os.environ.get('ATALLO_LANG')=='es' else 'ligazóns directas ao inicio oficial.')
 if __name__=='__main__':
     main(*sys.argv[1:])

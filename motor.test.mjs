@@ -1,6 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
 import {motor,texto} from './web/motor.mjs'
 import {servir} from './servidor.mjs'
 const read=f=>JSON.parse(readFileSync(new URL(f+'.json',import.meta.url)))
@@ -75,4 +77,28 @@ test('Sesión de preparación de extremo a extremo desde un servidor real',async
   assert.match(events[0],/1\/4/)
   assert.equal((await post('cerrar',{})).status,200)
   assert.equal((await post('estado',{})).status,401)
+})
+
+const cli=(...args)=>execFileSync(process.execPath,[fileURLToPath(new URL('./atallo.mjs',import.meta.url)),...args],{encoding:'utf8',timeout:10000})
+test('tramitar --json explica como rematar sen iniciar o servidor',()=>{
+  const pesca=JSON.parse(cli('tramitar','PE405A','--json'))
+  assert.equal(pesca.lang,'gl')
+  assert.equal(new URL(pesca.startUrl).hostname,'sipmar.xunta.gal')
+  assert.ok(pesca.finishSteps.some(s=>s.includes('sipmar.xunta.gal')))
+  const xenerica=JSON.parse(cli('tramitar','PR004A','--es','--json'))
+  assert.match(xenerica.startUrl,/^https:\/\/sede\.xunta\.gal\/presenta\/novo\/PR004A_/)
+  assert.match(xenerica.finishSteps.join(' '),/identifícate|Identifícate/)
+  assert.match(xenerica.finishSteps.join(' '),/justificante/)
+})
+test('A preparación conserva as ligazóns e os pasos sen repetilos nin inventar un inicio',()=>{
+  const r=JSON.parse(cli('preparar','BS401F','--json'))
+  assert.equal(r.startUrl,null)
+  assert.equal(new URL(r.formUrl).hostname,'sede.xunta.gal')
+  assert.equal(r.text.split(r.formUrl).length,2)
+  assert.equal(r.text.split(r.url).length,2)
+  assert.match(r.text,/modelo (?:oficial )?en branco/i)
+  for(const s of r.finishSteps)assert.equal(r.text.split(s).length,2)
+  assert.equal(r.text.split(r.steps[2].split('.')[0]).length,2)
+  const pesca=JSON.parse(cli('preparar','PE405A','--json'))
+  assert.equal(pesca.text.split(pesca.startUrl).length,2)
 })

@@ -83,7 +83,7 @@ test('Un solo canje, progreso limitado al caso y cierre irreversible',async t=>{
   assert.equal((await post('progreso',track,cookie,{origin:'https://example.org'})).status,403)
   assert.deepEqual(await (await post('progreso',track,cookie)).json(),{...initial,...track})
   assert.deepEqual(await (await post('estado',{},cookie)).json(),{...initial,...track})
-  assert.deepEqual(logs,['Preparación local, pasos marcados 1/2'])
+  assert.deepEqual(logs,['Preparación local, pasos sinalados 1/2'])
   const end = await post('cerrar',{},cookie)
   assert.equal(end.status,200)
   assert.match(end.headers.get('set-cookie'),/Max-Age=0/)
@@ -113,4 +113,40 @@ test('La actividad no prolonga los veinte minutos de sesión',async t=>{
   assert.equal((await post('estado',{},cookie)).status,200)
   now+=20000
   assert.equal((await post('estado',{},cookie)).status,401)
+})
+
+test('Serve a web local, o chat e o editor de PDF e conserva a lista pechada',async t=>{
+  const {recursos}=await import('./servidor.mjs')
+  const {origin}=await setup(t,{caso:null})
+  for(const path of ['/','/?chat=pesca','/?chat=BS423A','/?simular=PE405A']){
+    const res=await fetch(origin+path)
+    assert.equal(res.status,200)
+    assert.match(res.headers.get('content-security-policy'),/worker-src 'self'/)
+    assert.match(await res.text(),/<html lang="gl">/)
+  }
+  for(const name of recursos){
+    const res=await fetch(origin+'/'+name,{method:'HEAD'})
+    assert.equal(res.status,200,name)
+    assert.ok(Number(res.headers.get('content-length'))>0)
+    if(name.endsWith('mjs'))assert.match(res.headers.get('content-type'),/^text\/javascript/)
+  }
+  for(const name of ['Atallo.zip','check-page.html','motor.test.mjs','servidor.test.mjs','?chat=BS423A&dato=1'])
+    assert.equal((await fetch(origin+'/'+name)).status,404)
+  const {url}=await setup(t,{caso:null,lang:'es'})
+  assert.equal(new URL(url).hash,'#es')
+})
+test('O galego é o idioma predeterminado do servidor e do CLI',async t=>{
+  const {server,url}=await servir({caso,buscar:()=>[]})
+  t.after(()=>server.close())
+  const {origin,hash}=new URL(url)
+  const code=new URLSearchParams(hash.slice(1)).get('enlace')
+  const res=await fetch(origin+'/api/vincular',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({code})})
+  assert.equal((await res.json()).lang,'gl')
+  const {execFileSync}=await import('node:child_process')
+  const {fileURLToPath}=await import('node:url')
+  const cli=fileURLToPath(new URL('./atallo.mjs',import.meta.url))
+  for(const [args,expected] of [[[],'gl'],[['--gl'],'gl'],[['--es'],'es']]){
+    const result=execFileSync(process.execPath,[cli,'ficha','BS423A','--json',...args],{encoding:'utf8'})
+    assert.equal(JSON.parse(result).lang,expected)
+  }
 })

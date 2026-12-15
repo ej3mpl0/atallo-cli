@@ -1,75 +1,89 @@
 # Atallo · Trámites en Galicia
 
-Consulta procedimientos en castellano o gallego y prepara los pasos para continuar en la sede competente. Es un prototipo independiente. Utiliza reglas de búsqueda y una copia local del catálogo, sin claves de API ni cuenta propia. No envía solicitudes, firma documentos ni accede a expedientes.
+Atallo é un proxecto independente que axuda a buscar e preparar trámites. A web local e o terminal usan regras de busca, os datos públicos da Xunta e guías de preparación. Funcionan sen modelos de intelixencia artificial e sen chaves de API.
 
-## Primer uso
+## Primeiros pasos
 
-Necesitas Node.js 20 o posterior y acceso al repositorio privado. No hay que instalar dependencias. Si [descargas el ZIP](https://github.com/ej3mpl0/atallo-cli/archive/refs/heads/main.zip), descomprímelo y abre en la terminal la carpeta que contiene `atallo.mjs`. También puedes clonar el proyecto con Git.
+Precisas Node.js 22 ou 24 para desenvolver e executar as probas. Non tes que instalar paquetes. Se xa tes o repositorio, executa `git pull --ff-only` no seu cartafol. Para comezar desde cero, abre o terminal e executa estas ordes.
 
 ```sh
 git clone https://github.com/ej3mpl0/atallo-cli.git
 cd atallo-cli
-```
-
-Comprueba que Node está disponible con `node --version`. Prueba la búsqueda y el vínculo con la web local con estos comandos.
-
-```sh
-node atallo.mjs buscar "Quero renovar o título de familia numerosa" --gl
-node atallo.mjs tramitar BS423A --abrir
-```
-
-La segunda orden inicia una web privada en tu equipo e intenta abrirla en tu navegador. Si no se abre, usa la URL de la terminal antes de dos minutos. Marca pasos para ver el contador en la terminal. **Iniciar en la sede** lleva al servicio de la Xunta. Revisa allí los requisitos, completa el formulario y, si procede, identifícate, firma y guarda el justificante. Vuelve a la terminal y pulsa Ctrl+C para apagar la web local.
-
-## Más ejemplos
-
-```sh
+node --version
+node atallo.mjs buscar "Como renovo o título de familia numerosa?"
 node atallo.mjs web --abrir
-node atallo.mjs web --puerto=8080
-node atallo.mjs buscar "Licencia de pesca" --limite=5
-node atallo.mjs buscar "axudas ao alugueiro" --gl --json
+```
+
+Se o navegador non se abre, copia o enderezo local que aparece no terminal e pégao na barra de enderezos do navegador. Escribe «Quero pescar» ou entra en **Catálogo**. Para parar o servidor local, volve ao terminal e preme Ctrl+C.
+
+O idioma predeterminado é o galego. Podes indicalo tamén con `--gl`. Para usar o castelán, engade `--es` ou preme **ES** na web.
+
+## Exemplos
+
+```sh
+node atallo.mjs --help
+node atallo.mjs buscar "Licencia de pesca" --es --limite=5
 node atallo.mjs ficha MT806A
 node atallo.mjs preparar PR004A > borrador.txt
+node atallo.mjs tramitar BS423A --abrir
+node atallo.mjs tramitar PE405A --json
+node atallo.mjs tramitar "Quero unha licenza de pesca" --gl --abrir
+node atallo.mjs web --es --puerto=8080
 node atallo.mjs abrir BS423A
 node atallo.mjs catalogo --limite=2000 --json
+```
+
+- **buscar** amosa os resultados da busca. **ficha** permite consultar un trámite polo seu código e **preparar** xera unha lista de pasos en formato de texto. Os códigos oficiais teñen seis caracteres. ALQUILER, PADRON, EXPEDIENTES e VIDA son accesos informativos de Atallo.
+- **web** inicia o servidor local en 127.0.0.1. Usa o servidor incluído para que funcionen os módulos, os PDF e a conexión co terminal.
+- **tramitar** permite escoller entre varias opcións cando hai dúbidas. Amosa os pasos para rematar pola canle indicada na ficha e, cando están dispoñibles, as ligazóns ao servizo oficial e ao modelo en branco. Xera unha ligazón privada dun só uso para que vexas no terminal cantos pasos da lista marcaches. Tes dous minutos para abrila. Non a compartas. A sesión dura vinte minutos e podes pechala antes. Con `--abrir` ábrese só a web local. Con `--json` só se consultan datos e opcións, sen iniciar o servidor. Se indicas un código, `finishSteps` recolle as instrucións adicionais, `startUrl` contén a ligazón ao servizo e `formUrl` contén a ligazón ao modelo en branco. Se falta unha ligazón, o seu valor é `null`.
+- **abrir** leva á ficha oficial. Para iniciar unha solicitude, utiliza a ligazón da web ao servizo responsable e comproba alí o prazo, os requisitos e o modelo vixente.
+
+## Conversa e documentos
+
+Podes preguntar polo prazo, pola documentación ou por como presentar a solicitude. En cada procedemento podes organizar os teus datos e obter unha folla de preparación. As guías específicas cobren unha selección de trámites. Para os demais, Atallo adapta os pasos xerais á información publicada. O procedemento PR004A serve para escritos dirixidos á Xunta cando non existe unha canle ou modelo específico.
+
+Para a pesca marítima de recreo en superficie podes preparar un borrador do modelo PE405A. Para a pesca fluvial podes obter unha ficha de apoio nalgúns dos supostos do procedemento MT806A. Se queres facer unha proba, escolle os datos de exemplo. Para outros trámites tamén podes abrir un PDF local con campos de texto AcroForm compatibles. O editor non admite ficheiros asinados, cifrados ou con campos XFA. Conserva o orixinal e usa o modelo oficial cando corresponda.
+
+**Revisa que o PDF estea ben.** Comproba en todas as páxinas os nomes, as datas, os enderezos, os campos baleiros, as opcións marcadas, os anexos e as declaracións. As follas de apoio e os borradores carecen de validez administrativa. Non os presentes como se fosen a solicitude oficial.
+
+A identificación, o pagamento, a sinatura e o rexistro fanse no servizo oficial. Garda o xustificante da presentación. Atallo non ten acceso á túa sesión de Chave365 nin recupera datos da túa conta da Xunta.
+
+## Privacidade
+
+Evita incluír datos persoais nas buscas ou nas ordes porque poden quedar no historial do terminal. Non escribas contrasinais nin códigos SMS en Atallo. O perfil é opcional. Podes reutilizar os datos na mesma lapela do navegador ata que borres o perfil, recargues a páxina ou saias dela. O navegador tamén che pode ofrecer a opción de cubrir os campos automaticamente.
+
+Os PDF prepáranse no teu dispositivo. Os ficheiros que gardes e os datos que copies no portapapeis poden quedar no dispositivo mesmo despois de saíres de Atallo.
+
+O servidor está pensado para unha soa persoa nun equipo de confianza. Non o expoñas á rede. Recibe as buscas locais e, cando vinculas a web co terminal, tamén recibe o código do trámite e os pasos que marcaches. A sesión usa unha cookie HttpOnly con SameSite=Strict. Os datos do perfil e os documentos seleccionados non se envían á API local. Ao abrir unha ligazón externa, pasarás ao servizo de destino.
+
+### API local
+
+Envía as peticións POST en formato JSON desde a mesma orixe, co mesmo protocolo, o mesmo nome de servidor e o mesmo porto.
+
+| Ruta | Corpo | Resultado |
+| --- | --- | --- |
+| `/api/buscar` | `{"q":"licenza de pesca","lang":"gl"}` | Resultados ou catálogo se a consulta está baleira |
+| `/api/vincular` | `{"code":"…"}` | Uso único da ligazón |
+| `/api/estado` | `{}` | Código, idioma e marcas da sesión |
+| `/api/progreso` | `{"id":"BS423A","checks":[true,false,false,false]}` | Estado actualizado |
+| `/api/cerrar` | `{}` | Revogación da sesión |
+
+## Actualización e probas
+
+```sh
 node atallo.mjs actualizar
+python3 scripts/servizos.py --catalog web/catalogo.json --output web/servizos.json
 node --test
 node comparar.mjs
 ```
 
-- **web** arranca el buscador y su API local. **tramitar** añade el vínculo de progreso para una sola lista. **abrir** abre la ficha de información sin iniciar sesión. No uses un servidor de archivos ni abras el HTML directamente.
-- **buscar** devuelve las coincidencias mejor clasificadas. Si hay una inequívoca, muestra el detalle. **ficha** y **preparar** toman un código. Los identificadores como ALQUILER, PADRON, EXPEDIENTES y VIDA son accesos informativos de Atallo. Los códigos de la Xunta tienen seis caracteres, como BS423A.
-- **PR004A** solo procede para escritos dirigidos a la Xunta sin modelo o cauce específico. La web permite redactar el texto para copiarlo luego en la sede. Al salir de la ficha se borra. La descarga es una nota de preparación, sin efecto registral.
-- **actualizar** requiere Python 3.9 o posterior y conexión a internet. Descarga los RDF oficiales en ambos idiomas, valida códigos y enlaces y reemplaza la copia local si ambas versiones son consistentes. Reinicia el servidor para leerla. Las guías redactadas en `web/guias.json` y la edición alojada se actualizan por separado. Tras cambiar de convocatoria, revisa las guías particulares antes de difundirlas.
-- **Pruebas**. `node --test` ejecuta pruebas funcionales y de sesión. `node comparar.mjs` mide las dos búsquedas en la muestra sintética de `consultas.json`. La prueba evalúa códigos sugeridos, no elegibilidad, vigencia o presentación. La muestra se usó para ajustar el motor y no es una validación independiente final.
+A actualización require Python 3.9 ou posterior e conexión a Internet. Descarga o ficheiro RDF da Xunta nos dous idiomas e comproba a coherencia das edicións antes de substituír `web/catalogo.json`. Reinicia o servidor para aplicar os cambios. A segunda orde actualiza as ligazóns e os datos complementarios. As guías e os modelos revísanse por separado. A web usa a información complementaria só cando coinciden o código, o ano e a publicación. Comproba sempre as condicións na ficha oficial.
 
-## Qué se comparte
+As probas cobren o buscador, a selección do idioma, os recursos da web e a sesión local. A comparación usa a mostra sintética de `consultas.json` para comprobar os códigos suxeridos.
 
-La web alojada hace la búsqueda en el navegador. El botón Terminal permite descargar la edición local. El CLI y ambas webs usan el mismo motor. El servidor de `tramitar` solo escucha en 127.0.0.1. El enlace contiene un secreto de un solo uso, válido dos minutos. No lo compartas. El navegador lo canjea y borra el fragmento. La sesión local usa una cookie HttpOnly, SameSite=Strict, dura 20 minutos y se puede desvincular. Guarda en memoria el código y los pasos marcados. No recibe el texto del borrador. El proceso acepta consultas al buscador local. El navegador solo sale a otros servicios al seguir un enlace.
+## Fontes e licenzas
 
-Evita escribir datos personales en las búsquedas o la terminal, que puede conservar el historial. No introduzcas DNI, claves, SMS ni documentos. Las credenciales y la sesión oficial pertenecen al servicio de destino. El enlace de Atallo no concede derechos de representación. Si el servicio de destino devuelve un error, abre **Ficha oficial** y comprueba la convocatoria y el canal disponibles.
-
-El servidor local usa HTTP de bucle local para un solo usuario en un equipo de confianza. No lo expongas en red. No incluye un servidor multiusuario, gestión de identidades de la Xunta ni delegación. Para integrar una operación de terceros haría falta una interfaz autorizada por el organismo y un entorno de pruebas.
-
-## Contrato de la API local
-
-Usa peticiones POST JSON desde el origen del servidor local, con el mismo host y puerto. La interfaz nunca ejecuta comandos de sistema enviados por el cliente.
-
-| Ruta | Cuerpo | Resultado |
-| --- | --- | --- |
-| `/api/buscar` | `{"q":"licencia de pesca","lang":"es"}` | Resultados. Con q vacío, catálogo de la Xunta |
-| `/api/vincular` | `{"code":"…"}` | Canje único y sesión limitada a la lista |
-| `/api/estado` | `{}` | Código, idioma y casillas de la sesión |
-| `/api/progreso` | `{"id":"BS423A","checks":[true,false,false,false]}` | Estado actualizado |
-| `/api/cerrar` | `{}` | Revocación de la sesión |
-
-## Cobertura y atribución
-
-Copia de **14/12/2026** con 1.071 fichas y 962 enlaces de inicio identificados en el RDF por código, año y publicación. La presencia de un enlace no prueba que exista plazo abierto, que el usuario cumpla las condiciones o que el destino siga operativo. Si el catálogo incluye una fecha de fin ya pasada, se oculta el enlace de inicio. Hay pasos específicos en una selección de fichas y una lista de preparación general para el resto. El catálogo no contiene todos los servicios de ayuntamientos y del Estado. Las derivaciones externas son orientativas.
-
-- [Xunta de Galicia · Guía de procedimientos y servicios](https://abertos.xunta.gal/catalogo/administracion-publica/-/dataset/0035/guia-procedementos-servizos-xunta-galicia). RDF en [gallego](https://www.xunta.gal/eservizos/-/rdf/) y [castellano](https://www.xunta.gal/es/eservizos/-/rdf/). Se han seleccionado, combinado y normalizado los datos para JSON. Los datos adaptados se distribuyen bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- [Presentación oficial](https://sede.xunta.gal/es/como-podo/presentar-unha-solicitude) y [autorizaciones de Mi sede](https://sede.xunta.gal/es/como-podo/crear-autorizacion). Cada guía enlaza su fuente.
-- DM Sans y Source Serif 4 bajo SIL Open Font License. Consulta los dos ficheros OFL del directorio web.
-
-## Desde una pregunta
-
-También puedes usar `node atallo.mjs tramitar "Quiero una licencia de pesca" --abrir`. La terminal te preguntará si te interesa río o mar antes de vincular la web. Con `--json` solo se consultan datos y opciones, sin abrir el navegador.
+- [Xunta de Galicia · Guía de procedementos e servizos](https://abertos.xunta.gal/catalogo/administracion-publica/-/dataset/0035/guia-procedementos-servizos-xunta-galicia). RDF en [galego](https://www.xunta.gal/eservizos/-/rdf/) e [castelán](https://www.xunta.gal/es/eservizos/-/rdf/). Seleccionáronse, combináronse e normalizáronse os datos para JSON. Os datos adaptados distribúense baixo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [Ficha PE405A](https://sede.xunta.gal/gl/detalle-procedemento?codtram=PE405A), [ficha MT806A](https://sede.xunta.gal/gl/detalle-procedemento?codtram=MT806A) e [presentación na sede](https://sede.xunta.gal/gl/como-podo/presentar-unha-solicitude).
+- DM Sans e Source Serif 4 baixo SIL Open Font License. Consulta [OFL-DMSans.txt](web/OFL-DMSans.txt) e [OFL-SourceSerif.txt](web/OFL-SourceSerif.txt).
+- pdf-lib e as súas dependencias inclúen os seus avisos de autoría e licenzas en [pdf-lib-licenses.txt](web/pdf-lib-licenses.txt).

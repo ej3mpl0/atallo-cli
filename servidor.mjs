@@ -7,21 +7,27 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto'
 
-const files = new Map([
-  ['/index.html', 'text/html; charset=utf-8'],
-  ['/app.js', 'text/javascript; charset=utf-8'],
-  ['/motor.mjs', 'text/javascript; charset=utf-8'],
-  ['/estilo.css', 'text/css; charset=utf-8'],
-  ['/catalogo.json', 'application/json; charset=utf-8'],
-  ['/guias.json', 'application/json; charset=utf-8'],
-  ['/costa.png', 'image/png'],
-  ['/dm.woff2', 'font/woff2'],
-  ['/source.woff2', 'font/woff2'],
-  ['/italic.woff2', 'font/woff2'],
-  ['/marca.svg', 'image/svg+xml'],
-  ['/OFL-DMSans.txt', 'text/plain; charset=utf-8'],
-  ['/OFL-SourceSerif.txt', 'text/plain; charset=utf-8']
-])
+// Lista pechada de recursos públicos do navegador, compartida co empaquetador.
+const tipos = {
+  'text/html; charset=utf-8': ['index.html'],
+  'text/javascript; charset=utf-8': [
+    'app.js', 'motor.mjs', 'chat.mjs', 'itinerario.mjs', 'folla.mjs', 'perfil.mjs',
+    'pesca.mjs', 'pesca-pdf.mjs', 'rio-pdf.mjs', 'gl-pesca-pdf.mjs', 'gl-rio-pdf.mjs',
+    'simulacion.mjs', 'modelo.mjs', 'modelo-core.mjs', 'modelo-worker.mjs', 'pdf-lib.mjs'
+  ],
+  'text/css; charset=utf-8': ['estilo.css', 'conversa.css', 'perfil.css'],
+  'application/json; charset=utf-8': ['catalogo.json', 'guias.json', 'servizos.json'],
+  'application/octet-stream': [
+    'pesca-base.bin', 'rio-base.bin', 'gl-pesca-base.bin', 'gl-rio-base.bin', 'pe405a-demo.bin'
+  ],
+  'image/png': ['costa.png'],
+  'image/svg+xml': ['marca.svg'],
+  'font/woff2': ['dm.woff2', 'source.woff2', 'italic.woff2'],
+  'text/plain; charset=utf-8': ['OFL-DMSans.txt', 'OFL-SourceSerif.txt', 'pdf-lib-licenses.txt']
+}
+export const recursos = Object.freeze(Object.values(tipos).flat())
+const files = new Map(Object.entries(tipos).flatMap(([mime,names])=>names.map(name=>['/'+name,mime])))
+const entrada = /^\/(?:index\.html)?(?:\?(?:chat=(?:pesca|[A-Z]{2}\d{3}[A-Z]|[A-Z]{3,30})|simular=PE405A))?$/
 const routes = new Set(['/api/buscar', '/api/vincular', '/api/estado', '/api/progreso', '/api/cerrar'])
 const languages = new Set(['es', 'gl'])
 const fresh = () => randomBytes(32).toString('base64url')
@@ -46,11 +52,12 @@ async function parseBody(req) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : null
 }
 
-export async function servir({buscar, caso=null, lang='es', port=0, log=console.log}) {
+export async function servir({buscar, caso=null, lang='gl', port=0, log=console.log}) {
+  const t=(es,gl)=>lang==='gl'?gl:es
   if (typeof buscar !== 'function' || !languages.has(lang) || !Number.isInteger(port) || port < 0 || port > 65535)
     throw new TypeError('Configuración local incorrecta')
   if (caso && (typeof caso.id !== 'string' || !caso.id || !Array.isArray(caso.steps)))
-    throw new TypeError('Faltan el código o la lista de pasos del trámite')
+    throw new TypeError(t('Faltan el código o la lista de pasos del trámite','Falta o código ou a lista de pasos do trámite'))
 
   const state = caso ? {id:caso.id, lang, checks: Array(caso.steps.length).fill(false)} : null
   let host, origin, cookieName, linkHash, sessionHash, timer
@@ -74,24 +81,24 @@ export async function servir({buscar, caso=null, lang='es', port=0, log=console.
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'no-referrer')
     res.setHeader('Cross-Origin-Resource-Policy','same-origin')
-    res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
     if (req.headers.host !== host || req.headersDistinct.host?.length !== 1)
       return fail(403, 'Host incorrecto')
     if (req.method === 'GET' || req.method === 'HEAD') {
-      const file = path === '/' ? '/index.html' : path
-      if (!files.has(file)) return fail(404, 'Recurso desconocido')
+      const file = entrada.test(path) ? '/index.html' : path
+      if (!files.has(file)) return fail(404, t('Recurso desconocido','Recurso descoñecido'))
       let data = await readFile(new URL('./web'+file,import.meta.url))
       if(file==='/index.html')data=Buffer.from(data.toString('utf8').replace('<head>','<head><meta name="atallo-local" content="1">'))
       res.writeHead(200, {'Content-Type':files.get(file),'Content-Length':data.length})
       return res.end(req.method === 'HEAD' ? undefined : data)
     }
-    if (req.method !== 'POST') return fail(405,'Método no admitido')
+    if (req.method !== 'POST') return fail(405,t('Método no admitido','Método non admitido'))
     if (req.headers.origin !== origin || req.headersDistinct.origin?.length !== 1)
-      return fail(403,'Origen incorrecto')
-    if (!routes.has(path)) return fail(404,'Recurso desconocido')
+      return fail(403,t('Origen incorrecto','Orixe incorrecta'))
+    if (!routes.has(path)) return fail(404,t('Recurso desconocido','Recurso descoñecido'))
     if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] || ''))
-      return fail(415,'Se requiere JSON')
-    if (Number(req.headers['content-length']) > 16384) return fail(413,'Solicitud demasiado grande')
+      return fail(415,t('Se requiere JSON','Requírese JSON'))
+    if (Number(req.headers['content-length']) > 16384) return fail(413,t('Solicitud demasiado grande','Solicitude demasiado grande'))
     const body = await parseBody(req).catch(() => null)
     if (!body) return fail(400,'JSON incorrecto')
 
@@ -107,7 +114,7 @@ export async function servir({buscar, caso=null, lang='es', port=0, log=console.
     const cookie = (value, seconds) => res.setHeader('Set-Cookie',
       cookieName+'='+value+'; Path=/api/; Max-Age='+seconds+'; HttpOnly; SameSite=Strict')
     if (path === '/api/vincular') {
-      if (!fields(body,'code') || !valid(body.code,linkHash)) return fail(401,'Enlace inválido o caducado')
+      if (!fields(body,'code') || !valid(body.code,linkHash)) return fail(401,t('Enlace inválido o caducado','Ligazón non válida ou caducada'))
       linkHash = null
       const token = fresh()
       sessionHash = digest(token)
@@ -116,17 +123,17 @@ export async function servir({buscar, caso=null, lang='es', port=0, log=console.
       return json(res,200,state)
     }
     const token = (req.headers.cookie || '').split(/;\s*/).find(c => c.startsWith(cookieName+'='))?.slice(cookieName.length+1)
-    if (!valid(token,sessionHash)) return fail(401,'Sesión local no disponible')
+    if (!valid(token,sessionHash)) return fail(401,t('Sesión local no disponible','Sesión local non dispoñible'))
     if (path === '/api/progreso') {
       if (!fields(body,'id','checks') || body.id !== state.id || !Array.isArray(body.checks)
           || body.checks.length !== state.checks.length || !body.checks.every(v => typeof v === 'boolean'))
         return fail(400,'Lista incorrecta')
       state.checks = body.checks
-      log('Preparación local, pasos marcados '
+      log((lang==='gl'?'Preparación local, pasos sinalados ':'Preparación local, pasos marcados ')
         +state.checks.filter(Boolean).length+'/'+state.checks.length)
       return json(res,200,state)
     }
-    if (!fields(body)) return fail(400,'Se esperaba un objeto vacío')
+    if (!fields(body)) return fail(400,t('Se esperaba un objeto vacío','Agardábase un obxecto baleiro'))
     if (path === '/api/cerrar') {
       revoke()
       cookie('',0)
@@ -137,7 +144,7 @@ export async function servir({buscar, caso=null, lang='es', port=0, log=console.
   const server = createServer({requestTimeout:10000,headersTimeout:8000},(req,res) => {
     handle(req,res).catch(err => {
       if (res.headersSent) return res.destroy()
-      json(res,err.code === 'ENOENT' ? 404 : 500,{error:'No se pudo completar la operación local'})
+      json(res,err.code === 'ENOENT' ? 404 : 500,{error:t('No se pudo completar la operación local','Non se puido completar a operación local')})
     })
   })
   server.once('close',revoke)
@@ -151,7 +158,7 @@ export async function servir({buscar, caso=null, lang='es', port=0, log=console.
   host = '127.0.0.1:'+server.address().port
   origin = 'http://'+host
   cookieName = 'atallo_'+server.address().port
-  let url = origin+'/'
+  let url = origin+'/' + (!state && lang==='es'?'#es':'')
   if (state) {
     const code = fresh()
     linkHash = digest(code)
