@@ -6,3 +6,8 @@ __pycache__/
 .env.*
 /borrador.txt
 /Atallo.zip
+/web/.actualizar.lock
+/web/.actualizar.tmp/
+/web/documentos.json.tmp
+/web/arquivo.json.tmp
+/.atallo/

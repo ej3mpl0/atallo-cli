@@ -66,6 +66,75 @@ test('El modo web sirve recursos públicos y sólo busca por POST JSON local',as
   assert.deepEqual(logs,[])
 })
 
+test('La vista local usa la revisión vigente y comparte las actualizaciones manuales',async t=>{
+  let actual={catalogo:{items:['antes']},servizos:{a:1},documentos:{b:2},cambios:{entries:[]}}
+  let inicio=0,comprobaciones=0,detenido=false
+  const sincronizacion={
+    iniciar(){inicio++}, detener(){detenido=true},
+    comprobar({forzar}){assert.equal(forzar,true);comprobaciones++},
+    estado:()=>({status:'checking',checkedAt:null})
+  }
+  const {origin,post,server}=await setup(t,{caso:null,sincronizacion,publicos:()=>actual})
+  assert.equal(inicio,1)
+  for(const name of Object.keys(actual))assert.deepEqual(await(await fetch(origin+'/'+name+'.json')).json(),actual[name])
+  actual={...actual,catalogo:{items:['después']}}
+  assert.deepEqual(await(await fetch(origin+'/catalogo.json')).json(),actual.catalogo)
+  for(const path of ['/?vista=calendario','/?vista=cambios','/?chat=pesca']){
+    assert.equal((await fetch(origin+path)).status,200)
+  }
+  assert.equal((await fetch(origin+'/.atallo/catalogo.json')).status,404)
+  assert.equal((await fetch(origin+'/?vista=privado')).status,404)
+  for(const ruta of ['sincronizacion','actualizar']){
+    assert.equal((await post(ruta,{q:'no aceptado'})).status,400)
+    assert.equal((await post(ruta,{},'',{origin:'https://example.org'})).status,403)
+  }
+  assert.equal((await(await post('sincronizacion')).json()).manualAt,null)
+  assert.equal(comprobaciones,0)
+  const estado=await(await post('actualizar')).json()
+  assert.equal(estado.status,'checking')
+  assert.ok(estado.manualAt>Date.now())
+  await post('actualizar')
+  assert.equal(comprobaciones,1)
+  await new Promise(resolve=>server.close(resolve))
+  assert.equal(detenido,true)
+})
+
+test('El servidor de modelos acepta solo identificadores, nunca las respuestas de la persona',async t=>{
+  let solicitudes=0
+  const query={id:'AA111X',year:'2026',pub:'1',lang:'es',number:'1111234'}
+  const {origin,post,logs}=await setup(t,{modelo:data=>{
+    solicitudes++
+    assert.deepEqual(data,query)
+    return {status:200,bytes:Buffer.from('%PDF-1.6')}
+  }})
+  assert.equal((await fetch(origin+'/api/modelo')).status,404)
+  for(const obj of [{},{...query,nombre:'test'},{...query,url:'https://example.org/'}]){
+    assert.equal((await post('modelo',obj)).status,400)
+  }
+  assert.equal((await post('modelo',query,'',{origin:'https://example.org'})).status,403)
+  const response=await post('modelo',query)
+  assert.equal(response.status,200)
+  assert.equal(response.headers.get('cache-control'),'no-store')
+  assert.equal(response.headers.get('content-type'),'application/octet-stream')
+  assert.match(response.headers.get('content-disposition'),/^attachment/)
+  assert.equal(await response.text(),'%PDF-1.6')
+  assert.equal(solicitudes,1)
+  assert.deepEqual(logs,[])
+})
+
+test('Los requisitos se consultan por edición sin enviar campos de la solicitud',async t=>{
+  const llamadas=[]
+  const ficha={id:'PE405A',year:'2009',pub:'1',lang:'es'}
+  const data={documents:['Texto de la ficha']}
+  const {post,logs}=await setup(t,{requisitos:ref=>{llamadas.push(ref);return {status:200,data}}})
+  assert.equal((await post('requisitos',{...ficha,nombre:'Ejemplo'})).status,400)
+  assert.equal((await post('requisitos',{...ficha,pub:undefined})).status,400)
+  assert.equal((await post('requisitos',ficha,'',{origin:'https://example.org'})).status,403)
+  assert.deepEqual(await(await post('requisitos',ficha)).json(),data)
+  assert.deepEqual(llamadas,[ficha])
+  assert.deepEqual(logs,[])
+})
+
 test('Un solo canje, progreso limitado al caso y cierre irreversible',async t=>{
   const {post,link,code,logs} = await setup(t)
   assert.ok(code?.length >= 40)
@@ -146,7 +215,7 @@ test('O galego é o idioma predeterminado do servidor e do CLI',async t=>{
   const {fileURLToPath}=await import('node:url')
   const cli=fileURLToPath(new URL('./atallo.mjs',import.meta.url))
   for(const [args,expected] of [[[],'gl'],[['--gl'],'gl'],[['--es'],'es']]){
-    const result=execFileSync(process.execPath,[cli,'ficha','BS423A','--json',...args],{encoding:'utf8'})
+    const result=execFileSync(process.execPath,[cli,'ficha','BS423A','--json',...args],{encoding:'utf8',env:{...process.env,ATALLO_OFFLINE:'1'}})
     assert.equal(JSON.parse(result).lang,expected)
   }
 })

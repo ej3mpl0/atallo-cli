@@ -30,7 +30,7 @@ function clave(texto){
 }
 
 const prohibidas=new Set(('AA A OpenAction JS JavaScript Launch XFA EmbeddedFiles EmbeddedFile Filespec FileAttachment EF AF RichMedia RichMediaContent RichMediaSettings Sound Movie 3D 3DD Screen Rendition URI GoToR GoToE SubmitForm ImportData ResetForm Hide SetOCGState Trans Transforms ByteRange Sig SigFlags DocMDP FieldMDP Perms Encrypt Collection AcroFormData XRefStm Ref OPI').split(' '))
-function validar(doc){
+export function validar(doc){
   if(doc.isEncrypted||doc.context.trailerInfo.Encrypt)throw Error('locked')
   const objetos=doc.context.enumerateIndirectObjects()
   if(objetos.length>40000)throw Error('size')

@@ -8,10 +8,22 @@ const terms = s => normal(s).split(' ').filter(x=>x.length>1&&!ignore.has(x))
 const plural = s => s.length>4?s.replace(/s$/,''):s
 const dateES = d=>d?.split('-').reverse().join('/')
 export const guiaURL = lang=>'https://sede.xunta.gal/'+lang+'/guia-de-procedementos-e-servizos'
-const today = () => {
-  const d = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
-  return d
+const madrid = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'})
+const reloxo = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hourCycle:'h23',hour:'2-digit',minute:'2-digit'})
+export const hoxeMadrid = (agora=new Date()) => madrid.format(agora)
+export const horaMadrid = (agora=new Date()) => reloxo.format(agora)
+export const horaValida = s => typeof s==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s)
+export function situacion(reg,hoxe=hoxeMadrid(),hora=horaMadrid()){
+  const {start,end,startTime,endTime}=reg||{}
+  const pasado=!!end&&(end<hoxe||(end===hoxe&&horaValida(endTime)&&endTime<hora))
+  const futuro=!!start&&(start>hoxe||(start===hoxe&&horaValida(startTime)&&startTime>hora))
+  // Pasar a hora anunciada non confirma que a sede activase a solicitude.
+  const anuncio=reg?.openingPending||(reg?.origin==='sede'&&
+    (reg.verified<start||(reg.verified===start&&horaValida(startTime)&&(reg.verifiedTime||'')<startTime)))
+  const pendiente=!!(reg?.pendingReview||(anuncio&&!futuro&&!pasado))
+  return {pasado,futuro,pendiente}
 }
+export const dataConHora=(dia,hora)=>dateES(dia)+(horaValida(hora)?' '+hora:'')
 const base = {
   es:['Confirma el plazo y a quién se dirige el trámite en la ficha oficial.','Revisa «Requisitos y documentación» y reúne los anexos y justificantes aplicables.','Comprueba el canal admitido. Si se tramita en línea, identifícate en el servicio oficial.','Revisa los datos antes de firmar y conserva el justificante de registro.'],
   gl:['Na ficha oficial, comproba a quen vai dirixido o trámite e cal é o prazo.','Revisa «Requisitos e documentación» e reúne os anexos e xustificantes aplicables.','Consulta como facer o trámite. Se o fas en liña, identifícate no servizo oficial.','Revisa os datos antes de asinar e conserva o xustificante de rexistro.']
@@ -20,7 +32,6 @@ const codePattern = /^[A-Z]{2}\d{3}[A-Z]$/
 export function motor(data, guides){
   const cards = new Map(guides.map(x=>[x.id,x]))
   const lookup = new Map()
-  const now=today()
   const records = [...data.items,...guides.filter(x=>!codePattern.test(x.id))]
   for (const r of records){
     const c=cards.get(r.id)
@@ -30,21 +41,25 @@ export function motor(data, guides){
     const tags = new Set(terms([r.es.topics,r.gl.topics,r.es.audience,r.gl.audience].flat().filter(Boolean).join(' ')).map(plural))
     lookup.set(r.id,{r,c,keys,titles,words,tags})
   }
-  function ficha(id,lang='es'){
+  function ficha(id,lang='es',now=hoxeMadrid(),hour=horaMadrid()){
     const found=lookup.get(String(id).toUpperCase())
     if(!found)return null
     const {r,c}=found, info=r[lang], gl=lang==='gl', guide=c?.[lang], official=!!r.year
     const url=official?'https://sede.xunta.gal/'+lang+'/detalle-procedemento?codtram='+r.id+'&ano='+r.year+'&numPubAno='+r.pub:
       (gl&&c.glUrl?c.glUrl:c.url)
-    const past=!!(r.end && now>r.end), future=!!(r.start && now<r.start)
-    const startUrl=r.direct && !past && !future?'https://sede.xunta.gal/presenta/novo/'+r.id+'_'+r.year+'_'+r.pub:null
+    const {pasado:past,futuro:future,pendiente}=situacion(r,now,hour)
+    const startUrl=r.direct && !past && !future && !pendiente?'https://sede.xunta.gal/presenta/novo/'+r.id+'_'+r.year+'_'+r.pub:null
     const scope=(info.audience||[]).join(', ')
     const summary=guide?.summary || (scope?(gl?'Dirixido a ':'Dirigido a ')+scope+'. ':'')+
      (gl?'Consulta na ficha oficial que requisitos debes cumprir e que documentos precisas.':'Consulta en la ficha oficial los requisitos y documentos de este procedimiento.')
-    const period= !official?'':r.end?
-      (past?(gl?'Fin do prazo publicado':'Fin del plazo publicado'):future?(gl?'Próxima apertura':'Próxima apertura'):(gl?'Prazo publicado':'Plazo publicado'))+' · '+dateES(r.start)+' – '+dateES(r.end):
-      (gl?'Confirma o prazo na ficha oficial':'Confirma el plazo en la ficha oficial')
-    return {id:r.id,official,title:guide?.title||info.title,officialTitle:official?info.title:'',category:info.topics?.[0]||(gl?'Orientación':'Orientación'),
+    const aviso=pendiente?(gl?'Convocatoria pendente de verificación. Consulta a sede. ':'Convocatoria pendiente de verificación. Consulta la sede. '):
+      r.timeUnconfirmed?(gl?'Horario sen confirmar. Consulta a sede. ':'Horario sin confirmar. Consulta la sede. '):''
+    const period= !official?'':aviso+(r.end?
+      (past?(gl?'Prazo pechado':'Plazo cerrado'):future?'Próxima apertura':(gl?'Prazo publicado':'Plazo publicado'))+' · '+(r.start?dataConHora(r.start,r.startTime)+' – ':'')+dataConHora(r.end,r.endTime):
+      future?'Apertura prevista · '+dataConHora(r.start,r.startTime):
+      (r.start?(gl?'Desde o ':'Desde el ')+dataConHora(r.start,r.startTime)+' · ':'')+
+      (gl?'Sen data de peche publicada. Confirma o prazo na ficha oficial.':'Sin fecha de cierre publicada. Confirma el plazo en la ficha oficial.'))
+    return {id:r.id,official,title:guide?.title||info.title,officialTitle:official?info.title:'',category:info.topics?.[0]||(r.origin==='sede'?'Convocatoria':'Orientación'),
       audience:info.audience||[],summary,steps:guide?.steps||base[lang],guided:!!guide,period,url,startUrl,lang,sourceDate:data.date}
   }
   function buscar(q,lang='es'){
@@ -80,7 +95,8 @@ export function motor(data, guides){
     }
     const cmp=new Intl.Collator(lang)
     ranked.sort((a,b)=>b[1]-a[1]||cmp.compare(lookup.get(a[0]).r[lang].title,lookup.get(b[0]).r[lang].title))
-    return ranked.map(([id,score])=>({...ficha(id,lang),best:score>=100&&score===ranked[0][1]&&score!==ranked[1]?.[1]}))
+    const now=hoxeMadrid(),hour=horaMadrid()
+    return ranked.map(([id,score])=>({...ficha(id,lang,now,hour),best:score>=100&&score===ranked[0][1]&&score!==ranked[1]?.[1]}))
   }
   return {buscar,ficha}
 }

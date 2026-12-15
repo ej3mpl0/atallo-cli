@@ -1,89 +1,207 @@
-# Atallo · Trámites en Galicia
+# <img src="web/marca.svg" width="38" alt=""> Atallo
 
-Atallo é un proxecto independente que axuda a buscar e preparar trámites. A web local e o terminal usan regras de busca, os datos públicos da Xunta e guías de preparación. Funcionan sen modelos de intelixencia artificial e sen chaves de API.
+Atallo is a CLI and local web app for searching the Xunta de Galicia’s public service catalogue, checking deadlines and preparing forms. Both interfaces use the same rule-based search in **Galician** (default) and **Spanish**, with no AI model or API key.
 
-## Primeiros pasos
+[Quick start](#quick-start) · [CLI reference](#cli-reference) · [Deadlines](#deadlines-and-history) · [Offline use](#offline-use) · [API and tests](#developer-reference) · [Wiki](https://github.com/ej3mpl0/atallo-cli/wiki)
 
-Precisas Node.js 22 ou 24 para desenvolver e executar as probas. Non tes que instalar paquetes. Se xa tes o repositorio, executa `git pull --ff-only` no seu cartafol. Para comezar desde cero, abre o terminal e executa estas ordes.
+> [!IMPORTANT]
+> Atallo is an independent guide. It never submits applications. Confirm the requirements and file through the official service or registry listed for your procedure.
+
+## Quick start
+
+Use **Node.js 22 or 24** and a modern browser. There are no packages to install. Catalogue updates and live lookups of application requirements also need **Python 3.9+** and internet access.
 
 ```sh
 git clone https://github.com/ej3mpl0/atallo-cli.git
 cd atallo-cli
-node --version
-node atallo.mjs buscar "Como renovo o título de familia numerosa?"
+node atallo.mjs buscar "Quero pescar" --limite=2
 node atallo.mjs web --abrir
 ```
 
-Se o navegador non se abre, copia o enderezo local que aparece no terminal e pégao na barra de enderezos do navegador. Escribe «Quero pescar» ou entra en **Catálogo**. Para parar o servidor local, volve ao terminal e preme Ctrl+C.
+The first `node` command lists two fishing licences. The second starts the web app. If you downloaded a ZIP, run both from the folder containing `atallo.mjs`.
 
-O idioma predeterminado é o galego. Podes indicalo tamén con `--gl`. Para usar o castelán, engade `--es` ou preme **ES** na web.
+If the browser doesn’t open, follow the `127.0.0.1` link in the terminal. Press **Ctrl+C** to stop the server.
 
-## Exemplos
+![Atallo home page in Galician with the procedure search box, a fishing licence shortcut and links to the catalogue, calendar and changes](docs/atallo-gl.jpg)
+
+## Which fishing licence do I need?
+
+Type **Quero pescar** (“I want to fish”) in the web app, or run this in another terminal.
 
 ```sh
-node atallo.mjs --help
-node atallo.mjs buscar "Licencia de pesca" --es --limite=5
-node atallo.mjs ficha MT806A
-node atallo.mjs preparar PR004A > borrador.txt
-node atallo.mjs tramitar BS423A --abrir
-node atallo.mjs tramitar PE405A --json
-node atallo.mjs tramitar "Quero unha licenza de pesca" --gl --abrir
-node atallo.mjs web --es --puerto=8080
-node atallo.mjs abrir BS423A
-node atallo.mjs catalogo --limite=2000 --json
+node atallo.mjs tramitar "Quero pescar"
 ```
 
-- **buscar** amosa os resultados da busca. **ficha** permite consultar un trámite polo seu código e **preparar** xera unha lista de pasos en formato de texto. Os códigos oficiais teñen seis caracteres. ALQUILER, PADRON, EXPEDIENTES e VIDA son accesos informativos de Atallo.
-- **web** inicia o servidor local en 127.0.0.1. Usa o servidor incluído para que funcionen os módulos, os PDF e a conexión co terminal.
-- **tramitar** permite escoller entre varias opcións cando hai dúbidas. Amosa os pasos para rematar pola canle indicada na ficha e, cando están dispoñibles, as ligazóns ao servizo oficial e ao modelo en branco. Xera unha ligazón privada dun só uso para que vexas no terminal cantos pasos da lista marcaches. Tes dous minutos para abrila. Non a compartas. A sesión dura vinte minutos e podes pechala antes. Con `--abrir` ábrese só a web local. Con `--json` só se consultan datos e opcións, sen iniciar o servidor. Se indicas un código, `finishSteps` recolle as instrucións adicionais, `startUrl` contén a ligazón ao servizo e `formUrl` contén a ligazón ao modelo en branco. Se falta unha ligazón, o seu valor é `null`.
-- **abrir** leva á ficha oficial. Para iniciar unha solicitude, utiliza a ligazón da web ao servizo responsable e comproba alí o prazo, os requisitos e o modelo vixente.
+```text
+Onde queres pescar?
+  1. Licenza de pesca fluvial · MT806A
+  2. Licenza de pesca marítima de recreo · PE405A
+```
 
-## Conversa e documentos
+Atallo asks where you plan to fish. In an interactive terminal, enter a number or code. Open the private link to your checklist and select **Abrir a conversa** for guided help.
 
-Podes preguntar polo prazo, pola documentación ou por como presentar a solicitude. En cada procedemento podes organizar os teus datos e obter unha folla de preparación. As guías específicas cobren unha selección de trámites. Para os demais, Atallo adapta os pasos xerais á información publicada. O procedemento PR004A serve para escritos dirixidos á Xunta cando non existe unha canle ou modelo específico.
+| Where | What to expect |
+| --- | --- |
+| River or reservoir · [MT806A](https://sede.xunta.gal/gl/detalle-procedemento?codtram=MT806A) | Open the Xunta’s online application or printable form. For some types of rod fishing, Atallo can prepare a reference sheet to help you fill it in. |
+| Sea · [PE405A](https://sede.xunta.gal/gl/detalle-procedemento?codtram=PE405A) | For surface fishing, review your answers and select **Completar solicitude en PDF**. If the PDF and official page show different annex numbers, confirm the correct form with the Xunta. To apply online, complete the [SIPMAR](https://sipmar.xunta.gal/sipmar/publico/formulario/PE405A) form, pay via **€**, then sign and submit there. |
 
-Para a pesca marítima de recreo en superficie podes preparar un borrador do modelo PE405A. Para a pesca fluvial podes obter unha ficha de apoio nalgúns dos supostos do procedemento MT806A. Se queres facer unha proba, escolle os datos de exemplo. Para outros trámites tamén podes abrir un PDF local con campos de texto AcroForm compatibles. O editor non admite ficheiros asinados, cifrados ou con campos XFA. Conserva o orixinal e usa o modelo oficial cando corresponda.
+> [!TIP]
+> When asked for your name, choose **Probar con datos de exemplo** to use sample data. The PDF is marked as a simulation.
 
-**Revisa que o PDF estea ben.** Comproba en todas as páxinas os nomes, as datas, os enderezos, os campos baleiros, as opcións marcadas, os anexos e as declaracións. As follas de apoio e os borradores carecen de validez administrativa. Non os presentes como se fosen a solicitude oficial.
+## CLI reference
 
-A identificación, o pagamento, a sinatura e o rexistro fanse no servizo oficial. Garda o xustificante da presentación. Atallo non ten acceso á túa sesión de Chave365 nin recupera datos da túa conta da Xunta.
+Select **ES** or **GL** in the app, or pass `--es` or `--gl` on the command line.
 
-## Privacidade
+| Task | Command |
+| --- | --- |
+| Search in Spanish | `node atallo.mjs buscar "Licencia de pesca" --es` |
+| Inspect a procedure and its official links | `node atallo.mjs ficha MT806A` |
+| Print a checklist and a draft letter to stdout | `node atallo.mjs preparar PR004A` |
+| Open a linked checklist in the local web app | `node atallo.mjs tramitar PE405A --abrir` |
+| Open the official page in your browser | `node atallo.mjs abrir PE405A` |
+| List catalogue entries as JSON | `node atallo.mjs catalogo --limite=5 --json` |
+| Show all commands and flags | `node atallo.mjs --help` |
 
-Evita incluír datos persoais nas buscas ou nas ordes porque poden quedar no historial do terminal. Non escribas contrasinais nin códigos SMS en Atallo. O perfil é opcional. Podes reutilizar os datos na mesma lapela do navegador ata que borres o perfil, recargues a páxina ou saias dela. O navegador tamén che pode ofrecer a opción de cubrir os campos automaticamente.
-
-Os PDF prepáranse no teu dispositivo. Os ficheiros que gardes e os datos que copies no portapapeis poden quedar no dispositivo mesmo despois de saíres de Atallo.
-
-O servidor está pensado para unha soa persoa nun equipo de confianza. Non o expoñas á rede. Recibe as buscas locais e, cando vinculas a web co terminal, tamén recibe o código do trámite e os pasos que marcaches. A sesión usa unha cookie HttpOnly con SameSite=Strict. Os datos do perfil e os documentos seleccionados non se envían á API local. Ao abrir unha ligazón externa, pasarás ao servizo de destino.
-
-### API local
-
-Envía as peticións POST en formato JSON desde a mesma orixe, co mesmo protocolo, o mesmo nome de servidor e o mesmo porto.
-
-| Ruta | Corpo | Resultado |
-| --- | --- | --- |
-| `/api/buscar` | `{"q":"licenza de pesca","lang":"gl"}` | Resultados ou catálogo se a consulta está baleira |
-| `/api/vincular` | `{"code":"…"}` | Uso único da ligazón |
-| `/api/estado` | `{}` | Código, idioma e marcas da sesión |
-| `/api/progreso` | `{"id":"BS423A","checks":[true,false,false,false]}` | Estado actualizado |
-| `/api/cerrar` | `{}` | Revogación da sesión |
-
-## Actualización e probas
+<details>
+<summary>JSON fields, procedure codes and linked sessions</summary>
 
 ```sh
-node atallo.mjs actualizar
-python3 scripts/servizos.py --catalog web/catalogo.json --output web/servizos.json
+node atallo.mjs tramitar PE405A --json
+node atallo.mjs ficha MT806A --json
+```
+
+`tramitar --json` skips the server and returns `question` and `items` for ambiguous searches. For a current code, both commands return `steps`, `finishSteps`, `url` (official page) and `annexes`. Missing links are `null`.
+
+| Field | PE405A | MT806A |
+| --- | --- | --- |
+| `startUrl` | SIPMAR | Xunta online application |
+| `formUrl` | Blank PDF | `null` |
+| `printUrl` | `null` | Xunta form for printing |
+
+Official codes follow the pattern `AA000A`. Names such as `PADRON`, `ALQUILER`, `EXPEDIENTES` and `VIDA` are Atallo shortcuts. Use `PR004A` for a general request only when there is no dedicated procedure or form.
+
+`web` picks a free port. To set one, use `node atallo.mjs web --puerto=8080`. The one-time link from `tramitar` expires in two minutes. Don’t share it. The terminal displays your progress for 20 minutes or until you close the session.
+
+</details>
+
+## Deadlines and history
+
+| Command | Result |
+| --- | --- |
+| `node atallo.mjs calendario` | Upcoming opening and closing dates in Madrid time |
+| `node atallo.mjs calendario 2026-12 --json` | One month (`YYYY-MM`), with known times and official links |
+| `node atallo.mjs calendario --ics` | All upcoming dates in iCalendar format on stdout |
+| `node atallo.mjs cambios --json` | Detected changes, including before and after records for revisions |
+| `node atallo.mjs arquivo "formación"` | Past listings matching a title or code |
+
+In **Calendario**, filter by date, title or code. **Descargar .ics** exports a snapshot of the selection. Download it again if dates change. If you see **Sen data de peche** (no published closing date), check whether applications are still open.
+
+<details>
+<summary>Interpreting dates, changes and archived entries</summary>
+
+- **En prazo hoxe** covers procedures with known start and end dates. An old opening date never repeats automatically. Past months can include archived entries.
+- **Gardar datas .ics** exports one procedure’s dates. The CLI’s `--ics` ignores `--limite`. Times are exported in UTC. Dates without a reliable time become all-day events.
+- **Cambios** records when Atallo detected an addition, revision or removal. A removal means the code disappeared from the guide. It doesn’t establish a closing date. History starts with the first snapshot and can miss changes between checks.
+- **Catálogo → Anteriores** shows the last known closed or removed entry for each code absent from the current guide. `archivo` is an alias for `arquivo`. Historical entries are read-only (`archived: true`). A current listing always takes priority.
+
+</details>
+
+## Forms and PDFs
+
+1. Filter **Catálogo** by topic, applicant or submission method. Check **Requisitos e documentación da Xunta** for requirements and **Anexos e documentos** for attachments by stage.
+2. For compatible forms, select **Cubrir solicitude**, fill in the fields and choose **Descargar PDF**. Review every page and declaration. **Cubrir para imprimir na Xunta** opens the Xunta’s printable form.
+3. To apply online, sign in, complete the form and submit it on the official site. If paper filing is allowed, take the signed form and required attachments to the designated registry. Keep your receipt.
+
+**A printable PDF cannot replace the online form.** Drafts, simulations and reference sheets are for preparation only.
+
+<details>
+<summary>Editing, resuming and checking PDF compatibility</summary>
+
+- Add text where there are no fields. Reposition it with **Mover** or **Alt + arrow keys**. The saved copy preserves supported fields but drops scripts, calculations, automatic validation and special Adobe Reader features. Use the official service for dynamic forms, display issues or when the original is required.
+- To resume, open the same form and choose **Retomar un PDF gardado**. Select the unsigned copy saved by Atallo. The editor checks the edition, language and blank template fingerprint before restoring fields and added text. Flattened or externally edited copies may fail.
+- After saving or resuming, use **Copiar datos para o formulario** to copy individual values into the official form. You can save a draft under **Borradores** on the Xunta portal.
+- A saved blank template can be opened offline when the catalogue has its SHA-256 fingerprint. The separate **Abrir un PDF propio** option only supports compatible AcroForm text fields. It rejects signed or encrypted files, XFA forms and PDFs with actions. Keep the original.
+- Before a procedure opens, Atallo can show initial attachments that match the announced dates. Recheck requirements and forms when the application window opens.
+
+</details>
+
+## Privacy
+
+- The web app searches in your browser tab. It keeps answers, profile data and selected PDFs out of the local API. Closing or reloading the tab clears the optional profile. **Downloads, clipboard contents and shell history can persist.**
+- To fetch requirements or blank forms, the local server uses public procedure and edition IDs, language and, where needed, a document number. Linking the terminal shares the procedure code and checked steps.
+- Use a trusted device and don’t expose the server to the network. Avoid personal details in searches and commands. Atallo cannot access your Xunta account or Chave365 session. Enter passwords and SMS codes only on the official service.
+
+### Offline use
+
+`ATALLO_OFFLINE=1` disables updates, live lookups and blank form downloads. Search and the calendar use local data. External links still open their destinations.
+
+- **macOS or Linux** — `ATALLO_OFFLINE=1 node atallo.mjs web`
+- **PowerShell** — run `$env:ATALLO_OFFLINE='1'` before `node atallo.mjs web`. After stopping the server, run `Remove-Item Env:ATALLO_OFFLINE` to restore online access.
+
+## Catalogue updates
+
+Atallo starts with the catalogue in `web/` and saves updates in `.atallo/`, which Git ignores. Short queries can return the previous snapshot during a background refresh. Select **Actualizar agora** to refresh from the web app. Run `node atallo.mjs actualizar` to wait for the result in the terminal.
+
+<details>
+<summary>Refresh schedule and data quality checks</summary>
+
+- At startup, Atallo checks whether a refresh is due. The running server checks again after six hours, at midnight in Madrid and as published opening and closing times pass. No permanent service is installed.
+- The updater rejects failed downloads, mismatched codes, editions or dates across languages, feeds below 500 entries and losses above 10% of the previous catalogue. It allows one writer at a time and can recover interrupted updates. An unreadable local catalogue falls back to the bundled copy.
+- The official portal supplements the daily RDF feeds with forms, times and upcoming openings. Atallo checks the first two pages and rotates through three more. Listings and attachments may lag. `node atallo.mjs actualizar --completo` checks all pages of open and upcoming procedures.
+- If published times conflict, Atallo shows only the date. If an announcement disappears while the application period may still be open, Atallo flags it for verification. Check the official page.
+
+</details>
+
+## Developer reference
+
+<details>
+<summary>Local HTTP API</summary>
+
+Send `POST` requests with `Content-Type: application/json` from the same origin (scheme, host and port). Linked sessions use an `HttpOnly` cookie with `SameSite=Strict`.
+
+| Endpoint | Example JSON body | Result |
+| --- | --- | --- |
+| `/api/buscar` | `{"q":"licenza de pesca","lang":"gl"}` | Matches, or the catalogue for an empty query |
+| `/api/vincular` | `{"code":"…"}` | Redeem a one-time link |
+| `/api/estado` | `{}` | Linked code, language and checked steps |
+| `/api/progreso` | `{"id":"BS423A","checks":[true,false,false,false]}` | Updated checklist |
+| `/api/cerrar` | `{}` | End the linked session |
+| `/api/sincronizacion` | `{}` | Status and last check time |
+| `/api/actualizar` | `{}` | Request a background refresh |
+| `/api/requisitos` | `{"id":"BS423A","year":"2015","pub":"1","lang":"gl"}` | Public requirements as text |
+| `/api/modelo` | `{"id":"BS423A","year":"2015","pub":"1","lang":"gl","number":"13252707"}` | Blank PDF for the selected edition and language |
+
+</details>
+
+<details>
+<summary>Tests and search quality</summary>
+
+Run from the repository root. On Windows, use `python` in place of `python3`.
+
+```sh
 node --test
 node comparar.mjs
+python3 -B -m unittest discover -s scripts
 ```
 
-A actualización require Python 3.9 ou posterior e conexión a Internet. Descarga o ficheiro RDF da Xunta nos dous idiomas e comproba a coherencia das edicións antes de substituír `web/catalogo.json`. Reinicia o servidor para aplicar os cambios. A segunda orde actualiza as ligazóns e os datos complementarios. As guías e os modelos revísanse por separado. A web usa a información complementaria só cando coinciden o código, o ano e a publicación. Comproba sempre as condicións na ficha oficial.
+Tests cover search, sessions, PDFs, deadlines, iCalendar, updates and history. `comparar.mjs` compares search results with a title-and-code baseline using [synthetic queries](consultas.json). It measures ranking only.
 
-As probas cobren o buscador, a selección do idioma, os recursos da web e a sesión local. A comparación usa a mostra sintética de `consultas.json` para comprobar os códigos suxeridos.
+</details>
 
-## Fontes e licenzas
+<details>
+<summary>Maintaining the bundled data</summary>
 
-- [Xunta de Galicia · Guía de procedementos e servizos](https://abertos.xunta.gal/catalogo/administracion-publica/-/dataset/0035/guia-procedementos-servizos-xunta-galicia). RDF en [galego](https://www.xunta.gal/eservizos/-/rdf/) e [castelán](https://www.xunta.gal/es/eservizos/-/rdf/). Seleccionáronse, combináronse e normalizáronse os datos para JSON. Os datos adaptados distribúense baixo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- [Ficha PE405A](https://sede.xunta.gal/gl/detalle-procedemento?codtram=PE405A), [ficha MT806A](https://sede.xunta.gal/gl/detalle-procedemento?codtram=MT806A) e [presentación na sede](https://sede.xunta.gal/gl/como-podo/presentar-unha-solicitude).
-- DM Sans e Source Serif 4 baixo SIL Open Font License. Consulta [OFL-DMSans.txt](web/OFL-DMSans.txt) e [OFL-SourceSerif.txt](web/OFL-SourceSerif.txt).
-- pdf-lib e as súas dependencias inclúen os seus avisos de autoría e licenzas en [pdf-lib-licenses.txt](web/pdf-lib-licenses.txt).
+Update a Git checkout with `git pull --ff-only`. The following maintenance commands write to `web/` and can take several minutes.
+
+- `python3 actualizar.py` refreshes the bundled guide. To use local feeds, run `python3 actualizar.py es.xml gl.xml` (Spanish first).
+- `python3 -m scripts.arquivo` rebuilds the initial index of closed procedures.
+- `python3 scripts/documentos.py --completo` rebuilds the bilingual document index. Use `--carpeta` for `CODE-lang.html.gz` pages and `--modelos` for blank `CODE-lang.pdf` originals when computing fingerprints. Keep completed forms out of these directories.
+
+</details>
+
+## Sources and credits
+
+- [Xunta de Galicia open data](https://abertos.xunta.gal/catalogo/administracion-publica/-/dataset/0035/guia-procedementos-servizos-xunta-galicia). Atallo combines and normalises selected records from the [Galician](https://www.xunta.gal/eservizos/-/rdf/) and [Spanish](https://www.xunta.gal/es/eservizos/-/rdf/) RDF feeds into JSON. The adapted data is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- The [official guide](https://sede.xunta.gal/gl/guia-de-procedementos-e-servizos) supplies times, forms and service links. See [how to submit an application](https://sede.xunta.gal/gl/como-podo/presentar-unha-solicitude) and the [SIPMAR guide (PDF)](https://ficheiros-web.xunta.gal/sede/procedementos/PE405A/SIPMAR-guia-rapida-gal.pdf).
+- Atallo uses [PDF.js](https://github.com/mozilla/pdf.js) (`pdfjs-dist`, [Apache 2.0](web/pdfjs-LICENSE.txt)) to render forms. See the [pdf-lib and dependency notices](web/pdf-lib-licenses.txt).
+- [DM Sans](web/OFL-DMSans.txt) and [Source Serif 4](web/OFL-SourceSerif.txt) use the SIL Open Font License.

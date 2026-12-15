@@ -1,4 +1,5 @@
 import {copiarCampos,resposta} from './itinerario.mjs'
+import {avisoAnexoMar} from './documentos.mjs'
 import * as marGL from './gl-pesca-pdf.mjs'
 import * as rioGL from './gl-rio-pdf.mjs'
 import {entender,grupos,ejemplo,formato,limpiarTexto} from './pesca.mjs'
@@ -6,11 +7,9 @@ import {normal} from './motor.mjs'
 import * as marPDF from './pesca-pdf.mjs'
 import * as rioPDF from './rio-pdf.mjs'
 
-const sipmar='https://sipmar.xunta.gal/sipmar/publico/formulario/PE405A'
 const guia='https://ficheiros-web.xunta.gal/sede/procedementos/PE405A/SIPMAR-guia-rapida-cas.pdf'
-const modelo='https://sede.xunta.gal/doc-invia/rest/anexos/21214966/Documento%20de%20solicitud.pdf'
 
-export function conversacion({el,button,link,t,icon,result,ficha,home,detail,query,perfil,avisoPDF}) {
+export function conversacion({el,button,link,t,icon,result,ficha,home,detail,query,perfil,avisoPDF,canal,impresos,volverLista}) {
   const d=entender(query)
   const personal={}, borrador={}, completado=new Set()
   let editar='',url='',pendiente=false,turno=0,terminado=false,demo=false,errorPDF=false
@@ -29,9 +28,20 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
     editar=''
     dibujar()
   }
-  const continuar=()=>rio()
-    ?link(t('Abrir la solicitud MT806A','Abrir a solicitude MT806A'),ficha(id()).startUrl||ficha(id()).url,'primary')
-    :link(t('Continuar en SIPMAR','Continuar en SIPMAR'),sipmar,'primary')
+  const continuar=(css='primary')=>{
+    const ruta=canal(id()).ruta
+    const label=rio()?t('Abrir la solicitud MT806A','Abrir a solicitude MT806A'):t('Continuar en SIPMAR','Continuar en SIPMAR')
+    return link(ruta?label:'Ficha oficial',ruta||ficha(id()).url,css,'next')
+  }
+  const impreso=(clase='primary',revisado=false)=>demo?null:impresos.principal(ficha(id()),canal(id()),{
+    datos:revisado?{...personal}:{},pesca:{...d},clase
+  })
+  const anexos=nodo=>{
+    const info=impresos.requisitos(ficha(id()))
+    if(info)nodo.append(info)
+    const docs=impresos.anexos(ficha(id()),canal(id()))
+    if(docs)nodo.append(docs)
+  }
   const eleccion=()=>[rio()?t('Pesca fluvial','Pesca fluvial'):t('Superficie','Superficie'),
      d.renovacion?'Renovación':rio()?t('Primera licencia','Primeira licenza'):'Concesión',
      rio()?({'15 días':'15 días · A1','1 año':t('1 año · A','1 ano · A'),'2 años':t('2 años · A2','2 anos · A2')})[d.duracion]:d.mensual?'Mensual':'Anual',
@@ -47,10 +57,14 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
     url=''
     terminado=pendiente=errorPDF=false
   }
-  function cerrar(){
-    limpiarPDF()
+  function borrarRespuestas(){
     for(const origen of [borrador,personal])for(const k of Object.keys(origen))delete origen[k]
     completado.clear()
+    demo=false
+  }
+  function cerrar(){
+    limpiarPDF()
+    borrarRespuestas()
     result.replaceChildren()
   }
   function preguntas(){
@@ -66,7 +80,7 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
     } else {
       lista.push(['tipo',t('¿Cómo vas a pescar en el mar?','Como vas pescar no mar?'),[
         ['superficie',t('En superficie','En superficie')],['sub',t('Pesca submarina','Pesca submarina')],['especial',t('Embarcación de 6.ª lista','Embarcación da sexta lista')]
-      ],t('Si vas con caña desde la costa, elige superficie. Para esa modalidad puedo rellenar tu borrador.','Se vas pescar con cana desde a costa, escolle «En superficie». Para esa modalidade podo prepararche o borrador.')])
+      ],t('Si vas con caña desde la costa, elige superficie. Puedes completar el modelo PE405A aquí o entrar en SIPMAR para presentarlo en línea.','Se vas pescar con cana desde a costa, escolle «En superficie». Podes cubrir o modelo PE405A aquí ou entrar en SIPMAR para presentalo en liña.')])
     }
     lista.push(['renovacion',t('¿Es la primera vez que la solicitas?','É a primeira vez que a solicitas?'),[
       [false,t('Sí, es la primera','Si, é a primeira')],[true,t('Quiero renovarla','Quero renovala')]
@@ -83,7 +97,7 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
     return lista.concat([
       ['nombre',t('¿Cómo te llamas?','Como te chamas?'),null,t('Solo el nombre de pila. Puedes usar el autorrelleno del navegador. La identificación con Chave365 se hace después en la web de la Xunta.','Só o nome de pía. Podes deixar que o navegador cubra este campo. Máis adiante poderás identificarte con Chave365 na web da Xunta.')],
       ['apellidos',t('¿Y tus apellidos?','E os teus apelidos?'),null,t('Puedes dejar el documento de identidad en blanco y completarlo en la web oficial.','Podes deixar en branco o número do documento de identidade e escribilo despois na web oficial.')],
-      ['domicilio',t('¿Cuál es tu domicilio?','Cal é o teu domicilio?'),null,!rio()&&d.postal?t('Usaremos esta misma dirección para el correo postal.','Usaremos este mesmo enderezo para o correo postal.'):t('Rellena lo que quieras incluir en el PDF.','Cubre o que queiras incluír no PDF.')],
+      ['domicilio',t('¿Cuál es tu domicilio?','Cal é o teu domicilio?'),null,!rio()&&d.postal?t('Si prefieres recibir las cartas en otra dirección, añade esa dirección en el apartado de notificaciones del modelo.','Se prefires recibir as cartas noutro enderezo, engádeo no apartado de notificacións do modelo.'):t('Rellena lo que quieras incluir en el PDF.','Cubre o que queiras incluír no PDF.')],
       ['contacto',t('¿Dónde te pueden avisar?','Como queres que te avisen?'),null,rio()?t('Puedes anotar tus datos de contacto en la ficha.','Podes anotar os teus datos de contacto na ficha.'):t('El correo y el móvil español se incluirán también en el apartado de avisos del borrador.','O enderezo de correo electrónico e o número de móbil español tamén figurarán na sección de avisos do borrador.')]
     ])
   }
@@ -107,14 +121,18 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
     dibujar()
   }
   function elegir(k,v,extra={}){
-    limpiarPDF()
-    if(k==='agua'&&d.agua&&v!==d.agua){
+    if(['agua','tipo','perfil'].includes(k)&&d[k]!==undefined&&v!==d[k]){
+      if(!demo&&[...Object.values(personal),...Object.values(borrador)].some(Boolean)&&
+        !window.confirm(t('Al cambiar de licencia se borrarán las respuestas de esta solicitud. Podrás volver a usar tu perfil. ¿Continuar?','Ao mudar de licenza borraranse as respostas desta solicitude. Poderás volver usar o perfil. Continuar?')))return
+      borrarRespuestas()
+      delete d.renovacion
       delete d.duracion
       delete d.postal
       delete d.tipo
       delete d.perfil
       delete d.mensual
     }
+    limpiarPDF()
     d[k]=v
     for(const [key,val] of Object.entries(extra))if(d[key]===undefined)d[key]=val
     editar=''
@@ -300,9 +318,18 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
     const baleiros=['nombre','apellido1','nif','via','cp','municipio','provincia','email','telefono'].filter(key=>!personal[key]).map(key=>etiquetas()[key])
     if(baleiros.length)nodo.append(el('p','small pendentes',t('Quedan en blanco · ','Quedan en branco · ')+baleiros.join(', ')+t('. Comprueba cuáles debes completar en el formulario oficial.','. Comproba cales debes completar no formulario oficial.')))
     if(errorPDF)nodo.append(el('p','chatError',t('No se pudo crear el PDF. Revisa los datos o vuelve a intentarlo.','Non se puido crear o PDF. Revisa os datos ou téntao de novo.')))
-    const generarBtn=button(pendiente?t('Preparando…','Preparando…'):t('Crear mi PDF','Crear o meu PDF'),generar,'primary','file')
+    const generarBtn=button(pendiente?t('Preparando…','Preparando…'):demo?t('Crear mi PDF','Crear o meu PDF'):rio()?t('Crear ficha de apoyo','Crear ficha de apoio'):t('Crear borrador','Crear borrador'),generar,demo||rio()?'primary':'secondary','file')
     generarBtn.disabled=pendiente
-    nodo.append(acciones(generarBtn,button(t('Borrar datos','Borrar datos'),home,'textLink')))
+    if(!demo)nodo.append(h(rio()
+      ?t('La Xunta genera el impreso MT806A en su web. Puedes usar tu ficha como referencia.','A Xunta xera o impreso MT806A na súa web. Podes usar a ficha como referencia.')
+      :t('Para imprimir, completa el modelo con estos datos. Para presentar en línea, rellena el formulario de SIPMAR. No se transfieren tus respuestas.','Para imprimir, completa o modelo con estes datos. Para presentar en liña, cubre o formulario de SIPMAR. Non se transfiren as túas respostas.')))
+    nodo.append(acciones(!demo&&!rio()?impreso('primary',true):null,generarBtn,button(t('Borrar datos','Borrar datos'),home,'textLink')))
+    if(!demo){
+      nodo.append(acciones(continuar('secondary'),rio()?impreso('textLink'):null))
+      const campos=Object.values(grupos).flat().filter(k=>personal[k]).map(k=>({nombre:etiquetas()[k],valor:personal[k]}))
+      if(campos.length)nodo.append(copiarCampos({el,button,t},campos))
+      anexos(nodo)
+    }
   }
   function pasos(nodo){
     const ver=el('a','primary',t('Ver PDF','Ver PDF'))
@@ -327,13 +354,16 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
     const pasos=el(demo?'details':'section','handoff',el(demo?'summary':'h3','',demo?t('¿Cómo se haría de verdad?','Como presento a solicitude?'):t('Cómo terminar en la Xunta','Como rematar o trámite na Xunta')))
     pasos.append(el('p','testNote',eleccion()),h(t('Atallo no transfiere tus datos. Usa el PDF como guía, sin adjuntarlo.','Atallo non transfire os teus datos. Usa o PDF como guía, sen achegalo.')),el('ol','',...instruccion.map(s=>el('li','',s))))
     if(!demo){
-      pasos.append(acciones(continuar(),rio()?oficial():link(t('Guía de la Xunta','Guía da Xunta'),t(guia,'https://ficheiros-web.xunta.gal/sede/procedementos/PE405A/SIPMAR-guia-rapida-gal.pdf'),'textLink')))
+      pasos.append(acciones(continuar(),impreso('secondary',true),rio()?oficial():link(t('Guía de la Xunta','Guía da Xunta'),t(guia,'https://ficheiros-web.xunta.gal/sede/procedementos/PE405A/SIPMAR-guia-rapida-gal.pdf'),'textLink')))
       const papel=el('details','paper',el('summary','',t('Prefiero hacerlo en papel','Prefiro facelo en papel')))
+      const notaMar=!rio()&&avisoAnexoMar(canal(id()).hash,t)
+      if(notaMar)papel.append(h(notaMar))
       if(rio())papel.append(h(t('Abre «Tramitar presencialmente» en la ficha. Completa el modelo, descarga el PDF para impresión, fírmalo y preséntalo con los documentos que indique la Xunta.','Na ficha, escolle «Tramitar presencialmente». Cubre o modelo, descarga o PDF e imprímeo. Asina o impreso e preséntao cos documentos que indique a Xunta.')),oficial())
-      else papel.append(h(t('Si puedes tramitar en papel, completa y firma el modelo oficial. Preséntalo en un registro con el justificante de la tasa y el DNI o pasaporte, o autoriza la consulta de identidad.','Se podes facer o trámite en papel, cubre e asina o modelo oficial. Preséntao nun rexistro co xustificante do pagamento da taxa. Leva o DNI ou o pasaporte ou autoriza a consulta dos teus datos de identidade.')),acciones(link(t('Modelo en blanco','Modelo en branco'),t(modelo,'https://sede.xunta.gal/doc-invia/rest/anexos/23214966/Documento%20de%20solicitude.pdf'),'textLink'),link(t('Buscar oficina','Buscar oficina'),'https://012.xunta.gal/servizos-destacados/oficinas-de-atencion','textLink'),oficial()))
+      else papel.append(h(t('Si puedes tramitar en papel, completa y firma el modelo oficial. Preséntalo en un registro con el justificante de la tasa y los documentos que indique la ficha.','Se podes facer o trámite en papel, cubre e asina o modelo oficial. Preséntao nun rexistro co xustificante do pagamento da taxa e os documentos que indique a ficha.')),acciones(canal(id()).modelo?link(t('Modelo en blanco','Modelo en branco'),canal(id()).modelo,'textLink'):null,link(t('Buscar oficina','Buscar oficina'),'https://012.xunta.gal/servizos-destacados/oficinas-de-atencion','textLink'),oficial()))
       const campos=Object.values(grupos).flat().filter(k=>personal[k]).map(k=>({nombre:etiquetas()[k],valor:personal[k]}))
       if(campos.length)pasos.append(copiarCampos({el,button,t},campos))
       pasos.append(papel)
+      anexos(pasos)
     }
     nodo.append(pasos,acciones(button(t('Borrar y terminar','Borrar e rematar'),home,'secondary')))
   }
@@ -347,6 +377,7 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
     const menor=!editar&&d.agua==='mar'&&d.edad<16&&d.tipo
     const titulo=el('div','chatTop',el('span','chatTopic',icon('fish',21),t('Licencia de pesca','Licenza de pesca')),volver())
     const chat=el('article','chatThread',titulo)
+    if(volverLista)chat.append(button(t('Volver a resultados','Volver aos resultados'),volverLista,'textLink','list'))
     if(!terminado&&actual&&!menor&&!fuera){
       const linea=el('div','chatProgress',el('span'))
       linea.firstChild.style.width=Math.round(100*(previas.length+1)/(d.agua?lista.length+1:10))+'%'
@@ -377,6 +408,10 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
       const exento=menor&&d.tipo==='superficie'
       encabezado.textContent=exento?t('No necesitas esta licencia.','Non precisas esta licenza.'):menor&&d.tipo==='sub'?t('La edad mínima es de 16 años.','A idade mínima é de 16 anos.'):t('Vamos a tu trámite.','Imos ao teu trámite.')
       panel.append(h(exento?t('Para pescar en superficie en el mar, si tienes menos de 16 años basta con poder acreditar tu edad cuando te lo pidan.','Se tes menos de 16 anos e vas pescar en superficie no mar, abonda con que poidas acreditar a túa idade cando cho pidan.'):menor&&d.tipo==='sub'?t('La licencia de pesca submarina exige haber cumplido 16 años.','Para pedir a licenza de pesca submarina tes que ter feitos os 16 anos.'):t('Esta modalidad tiene otros requisitos. Puedes consultarlos antes de introducir datos personales.','Esta modalidade ten outros requisitos. Podes consultalos antes de introducir datos persoais.')))
+      if(!menor&&!demo){
+        panel.append(acciones(impreso(),continuar('secondary')))
+        anexos(panel)
+      }
       panel.append(acciones(oficial(),abrirFicha(),button(t('Cambiar respuesta','Cambiar resposta'),()=>{delete d.edad;corregir(rio()?'perfil':'tipo')},'secondary')))
     }else if(terminado){
       encabezado.textContent=demo?t('Tu ejemplo está listo.','O teu exemplo está listo.'):rio()?t('Tu ficha está lista.','A túa ficha está lista.'):t('Tu borrador está listo.','O teu borrador está listo.')
@@ -389,6 +424,11 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
       if(nota)panel.append(h(nota))
       if(opts)opciones(panel,actual)
       else datos(panel,k)
+      if(!demo&&d.agua&&opts&&k!=='agua'&&!(d.edad<16)){
+        panel.append(acciones(impreso('secondary'),continuar('textLink')))
+        const info=impresos.requisitos(ficha(id()),'audience')
+        if(info)panel.append(info)
+      }
     }
     chat.append(panel)
     if(!terminado)chat.append(el('p','localNote',icon('lock',16),t('Atallo prepara el PDF en este navegador. No escribas contraseñas ni códigos SMS.','Atallo prepara o PDF neste navegador. Non escribas contrasinais nin códigos SMS.')))

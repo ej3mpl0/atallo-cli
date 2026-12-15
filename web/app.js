@@ -5,7 +5,13 @@ import { conversaTramite, sensible, resolver, pasos, comoRematar } from './itine
 import { ejemplo } from './pesca.mjs'
 import { rellenar as cubrirGL } from './gl-pesca-pdf.mjs'
 import { rellenar as cubrirES } from './pesca-pdf.mjs'
-import { motor, texto, guiaURL, normal } from './motor.mjs'
+import { motor, texto, guiaURL, normal, horaMadrid, situacion } from './motor.mjs'
+import { calendario, hoxeMadrid, botonPrazos } from './calendario.mjs'
+import { cambios } from './cambios.mjs'
+import { arquivo, buscarArquivo, fichaArquivo } from './arquivo.mjs'
+import { conDocumentos, idModelo } from './documentos.mjs'
+import { crearImpresos } from './impresos.mjs'
+import { pescaVixente } from './impreso-campos.mjs'
 
 const $ = id => document.getElementById(id)
 const loopback = location.hostname === '127.0.0.1' && location.protocol === 'http:' && !!document.querySelector('meta[name=atallo-local]')
@@ -14,6 +20,8 @@ const t = (es, gl) => lang === 'gl' ? gl : es
 const format = n => new Intl.NumberFormat('de-DE').format(n)
 const small = matchMedia('(max-width: 550px)')
 const paths = {
+  history:'M3 11a9 9 0 1 1 2.5 7.3M3 5v6h6m3-4v5l3 2',
+  refresh:'M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5M21 14a9 9 0 0 1-15 5l-3-3m0 5v-5h5',
   chevron:'M6 9l6 6 6-6',
   tick:'M5 12.5l4.5 4.5L19 7',
   user:'M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM4 21a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6',
@@ -62,19 +70,30 @@ function link(label, href, cls = '', symbol) {
   a.href = href
   a.target = '_blank'
   a.rel = 'noopener noreferrer'
+  if(newData&&revisarTramite())protexerEnlace(a)
   return a
 }
 const p = (...children) => el('p','',...children)
 const title = name => el('h2',name.length>60 ? 'long' : '', name)
 const alert = text => { $('alert').textContent = text }
 const placeholder = () => {
+  if(view&&!view.section){
+    $('q').placeholder=small.matches?t('Título o código','Título ou código'):t('Buscar por título o código','Buscar por título ou código')
+    return
+  }
   $('q').placeholder = small.matches ? t('Quiero pescar…','Quero pescar…') : t('Por ejemplo, quiero sacar la licencia de pesca','Por exemplo, quero sacar a licenza de pesca')
 }
 small.addEventListener('change',placeholder)
 
-let engine, data, servizos, rexistros, session, view = null, request = 0, pending = Promise.resolve()
+let engine, data, servizos, rexistros, session, view = null, pending = Promise.resolve()
+let historial, anteriores=[], syncState, updating=false, syncTimer, franxa, newData
+const sections={calendar:calendario,history:cambios}
+const areas={calendar:'calendario',history:'cambios'}
+const estadoArea={calendar:{},history:{}}
 const checks = new Map()
 const perfil=crearPerfil({el,button,icon,t,modal})
+const impresos=crearImpresos({el,button,link,t,icon,local:()=>loopback&&syncState?.status!=='idle',
+  registro:id=>rexistros.get(id)})
 function avisoPDF(){
   return el('aside','avisoPDF',icon('info',20),el('div','',
     el('strong','',t('Revisa que el PDF esté bien.','Revisa que o PDF estea ben.')),
@@ -89,6 +108,132 @@ async function post(name, body = {}) {
   const res = await fetch('/api/'+name, {method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error'})
   if (!res.ok) throw Error(res.status)
   return res.json()
+}
+async function cargarCatalogo() {
+  const get=async name=>{
+    const response=await fetch('./'+name+'.json',{cache:'no-store',mode:'same-origin',redirect:'error'})
+    if(!response.ok)throw Error(response.status)
+    return response.json()
+  }
+  const [catalog,guides,extras,docs,log,indice]=await Promise.all([
+    get('catalogo'),get('guias'),get('servizos').catch(()=>({})),
+    get('documentos').catch(()=>({})),get('cambios').catch(()=>null),get('arquivo').catch(()=>null)
+  ])
+  return {catalog,guides,extras,docs,log,indice}
+}
+function prazosActuais(catalog){
+  const hoxe=hoxeMadrid(),hora=horaMadrid()
+  const cambios=catalog.items.filter(r=>r.start===hoxe||r.end===hoxe).map(r=>{
+    const situ=situacion(r,hoxe,hora)
+    return r.id+(situ.futuro?'-':situ.pasado?'+':'=')
+  })
+  return [hoxe,...cambios].join(' ')
+}
+function instalar({catalog,guides,extras,docs,log,indice}){
+  const siguiente=motor(catalog,guides)
+  data=catalog
+  engine=siguiente
+  servizos=conDocumentos(extras,docs)
+  historial=log
+  anteriores=arquivo(catalog,log,indice)
+  rexistros=new Map(catalog.items.map(r=>[r.id,r]))
+  franxa=prazosActuais(catalog)
+}
+const tramiteActual=()=>(typeof chat?.id==='function'?chat.id():chat?.id)||view?.id
+function revisarTramite(){
+  const id=tramiteActual()
+  const anterior=rexistros.get(id)
+  if(!newData||!anterior)return ''
+  const actual=newData.catalog.items.find(r=>r.id===id)
+  if(!actual)return t('Esta ficha ya no figura en la guía actual. Conserva tus datos y consulta la sede antes de continuar.','Esta ficha xa non figura na guía actual. Conserva os datos e consulta a sede antes de continuar.')
+  if(situacion(actual).pendiente||actual.timeUnconfirmed)return t('No se pudo confirmar el plazo. Guarda tu trabajo y consulta la ficha oficial.','Non se puido confirmar o prazo. Garda o teu traballo e consulta a ficha oficial.')
+  if(actual.year!==anterior.year||actual.pub!==anterior.pub)
+    return t('Hay una nueva convocatoria. Guarda tu trabajo y revisa el modelo vigente antes de continuar.','Hai unha nova convocatoria. Garda o teu traballo e revisa o modelo vixente antes de continuar.')
+  if(situacion(actual).pasado)return t('El plazo indicado ha terminado. Puedes guardar tu trabajo y consultar la ficha oficial.','O prazo indicado rematou. Podes gardar o traballo e consultar a ficha oficial.')
+  const previo=servizos[id]?.[lang],novo=newData.extras[id]?.[lang]
+  if(['start','end','startTime','endTime','direct'].some(k=>actual[k]!==anterior[k])
+    ||previo?.formUrl!==novo?.formUrl||previo?.serviceUrl!==novo?.serviceUrl)
+    return t('Han cambiado el plazo o la vía de presentación. Guarda tu trabajo y consulta la ficha actual.','Cambiou o prazo ou a vía de presentación. Garda o traballo e consulta a ficha actual.')
+  return ''
+}
+function protexerEnlace(a){
+  const id=tramiteActual(),url=servizos[id]?.[lang]?.serviceUrl
+  if(!id||(!a.href.startsWith('https://sede.xunta.gal/presenta/')&&(!url||a.href!==new URL(url).href)))return
+  a.href='https://sede.xunta.gal/'+lang+'/detalle-procedemento?codtram='+id
+  a.replaceChildren(icon('next'),t('Consultar en la sede','Consultar na sede'))
+}
+function protexerTramite(mensaje){
+  // Conservar o traballo da persoa e substituír só os accesos de inicio.
+  for(const a of document.querySelectorAll('#result a[href],.impreso a[href]'))protexerEnlace(a)
+  const nota=document.querySelector('.impreso .pdfRevision')
+  if(nota)nota.textContent=mensaje
+}
+function avisoSync(){
+  const estado=syncState?.status
+  const aviso=$('refresh')
+  const recargar=!!newData
+  aviso.hidden=!recargar&&(estado!=='error'||!!view?.section)
+  const cambio=revisarTramite()
+  if(cambio)protexerTramite(cambio)
+  aviso.textContent=aviso.hidden?'':cambio?cambio
+    :recargar?t('Catálogo actualizado. Al salir del trámite verás la nueva versión.','Actualizouse o catálogo. Ao saíres do trámite verás a nova versión.')
+    :t('No se pudo actualizar. Usamos la copia del ','Non se puido actualizar. Usamos a copia do ')+snapshot()+'.'
+  const host=$('syncInfo')
+  if(!host)return
+  const stamp=data.checkedAt?new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}).format(new Date(data.checkedAt)):snapshot()
+  const fecha=t('Última comprobación · ','Última comprobación · ')+stamp
+  const parcial=data.aperturas?.pending?.length||data.aperturas?.checked&&data.aperturas.checked!==data.date
+  const msg=estado==='checking'?t('Comprobando la guía de la Xunta…','Comprobando a guía da Xunta…')
+    :estado==='error'?t('No se pudo actualizar. ','Non se puido actualizar. ')+fecha
+    :estado==='idle'||!loopback?t('Copia local · ','Copia local · ')+stamp
+    :parcial?t('Aperturas pendientes de revisión. ','Aperturas pendentes de revisión. ')+fecha:fecha
+  host.dataset.status=estado||''
+  host.querySelector('span').textContent=msg
+  const btn=host.querySelector('button')
+  const espera=syncState?.manualAt>Date.now()&&estado!=='checking'
+  btn.disabled=estado==='checking'||updating||espera
+  btn.title=espera?t('Espera unos segundos antes de volver a comprobar.','Agarda uns segundos antes de volver comprobar.'):
+    t('Buscar cambios en la guía de la Xunta','Buscar cambios na guía da Xunta')
+  btn.hidden=!loopback||estado==='idle'
+}
+function indicador(){
+  const mensaje=el('span')
+  mensaje.setAttribute('role','status')
+  const n=el('div','syncInfo',mensaje,button(t('Actualizar ahora','Actualizar agora'),()=>comprobar(true),'textLink','refresh'))
+  n.id='syncInfo'
+  return n
+}
+function aplicarPendiente(){
+  if(!newData||chat||view?.id)return
+  instalar(newData)
+  newData=null
+  if(view){
+    view.rows=engine.buscar(view.q,lang)
+    view.page=0
+    render(false)
+  }
+  drawLabels()
+}
+async function comprobar(manual=false){
+  if(updating)return
+  clearTimeout(syncTimer)
+  updating=true
+  if(manual){syncState={status:'checking'};avisoSync()}
+  try{
+    syncState=loopback?await post(manual?'actualizar':'sincronizacion'):{status:'idle'}
+    const actual=newData?.catalog||data
+    if((syncState.checkedAt&&syncState.checkedAt!==actual.checkedAt)||franxa!==prazosActuais(actual)){
+      newData=await cargarCatalogo()
+      franxa=prazosActuais(newData.catalog)
+      aplicarPendiente()
+    }
+  }catch{syncState={status:'error'}}
+  finally{
+    updating=false
+    avisoSync()
+    const espera=syncState.manualAt-Date.now()
+    syncTimer=setTimeout(()=>comprobar(),syncState.status==='checking'?1500:espera>0?Math.min(espera+100,60000):60000)
+  }
 }
 function drawSession() {
   sessionBox.replaceChildren()
@@ -119,7 +264,8 @@ function sync(id, flags) {
 function drawLabels() {
   document.documentElement.lang = lang
   for (const id of ['es','gl']) $(id).setAttribute('aria-pressed',String(lang === id))
-  for (const [id,label] of [['catalog','Catálogo'],['cli','Terminal']]) {
+  $('tools').setAttribute('aria-label',t('Herramientas e idioma','Ferramentas e idioma'))
+  for (const [id,label] of [['catalog','Catálogo'],['calendar','Calendario'],['history','Cambios'],['cli','Terminal']]) {
     $(id).replaceChildren(icon(id,20),el('span','',label))
     $(id).setAttribute('aria-label',label)
     $(id).title = label
@@ -130,8 +276,8 @@ function drawLabels() {
   $('perfil').title=perfLabel
   $('headline').replaceChildren(t('¿Qué necesitas ','Que precisas '),el('em','','tramitar?'))
   const n = format(data.items.length)
-  $('subtitle').textContent = t('Cuéntame qué necesitas y te guío paso a paso.','Cóntame que precisas e guíote paso a paso.')
-  $('submit').textContent=t('Empezar','Comezar')
+  $('subtitle').textContent = t('Busca entre '+n+' trámites, prepara tu solicitud y continúa en la Xunta.','Busca entre '+n+' trámites, prepara a solicitude e continúa na Xunta.')
+  $('submit').textContent=view?'Buscar':t('Empezar','Comezar')
   $('catalog').title='Catálogo · '+n+' '+t('trámites','trámites')
   $('magnify').replaceChildren(icon('chat',25))
   $input.setAttribute('aria-label','Buscar trámites')
@@ -149,6 +295,7 @@ function drawLabels() {
   $('close').setAttribute('aria-label',t('Cerrar','Pechar'))
   $('close').replaceChildren(icon('close',20))
   drawSession()
+  avisoSync()
   if ($input.value) suxerir()
 }
 const esDemo = () => new URL(location.href).searchParams.get('simular')==='PE405A'
@@ -263,7 +410,7 @@ function limparSuxestions(){
   $('suxestions').hidden=true
   document.body.classList.remove('escribindo')
   $input.removeAttribute('aria-activedescendant')
-  $('submit').replaceChildren(t('Empezar','Comezar'))
+  $('submit').replaceChildren(document.body.classList.contains('home')?t('Empezar','Comezar'):'Buscar')
   $('submit').removeAttribute('aria-label')
 }
 function teclasInicio(event){
@@ -310,13 +457,14 @@ function suxerir(){
   if(box.hidden)indicar(t('Te leo…','Estou a lerte…'))
   reloxo=setTimeout(()=>{
     if($input.value.trim()!==q||!document.body.classList.contains('home'))return
-    const pesca=esPesca(q)
+    const pesca=esPesca(q)&&pescaDisponible()
     let rows=pesca?[]:engine.buscar(q,lang).slice(0,3)
     if(!rows.length&&!pesca){
       const ultimo=v.split(' ').at(-1)
       if(ultimo.length>2)rows=data.items.filter(r=>r.id.toLowerCase().startsWith(ultimo)||(' '+normal(r[lang].title)).includes(' '+ultimo)).slice(0,3).map(r=>ficha(r.id))
     }
-    const label=pesca?t('Te ayudo a preparar la licencia.','Axúdoche a preparar a licenza.'):rows.length?t('¿Te refieres a esto?','Refíreste a isto?'):t('Prueba con el nombre del trámite o su código.','Proba co nome do trámite ou co seu código.')
+    const previas=!rows.length&&!pesca?buscarArquivo(anteriores,q).slice(0,3):[]
+    const label=pesca?t('Te ayudo a preparar la licencia.','Axúdoche a preparar a licenza.'):rows.length?t('¿Te refieres a esto?','Refíreste a isto?'):previas.length?'Convocatorias anteriores':t('Prueba con el nombre del trámite o su código.','Proba co nome do trámite ou co seu código.')
     indicar(label)
     const opcion=(titulo,det,fn)=>{
       const b=button(el('span','',el('strong','',titulo),el('small','',det)),fn,'suxestion')
@@ -325,6 +473,7 @@ function suxerir(){
       box.append(b)
     }
     if(pesca)opcion(t('Licencia de pesca','Licenza de pesca'),t('Mar o río · Abrir el chat','Mar ou río · Abrir a conversa'),()=>search(q))
+    for(const r of previas)opcion(r[lang].title,r.id+' · '+t('Solo consulta','Só consulta'),()=>search(r.id,false,false,true))
     for(const f of rows)opcion(f.title,f.official?f.id+' · '+nomeFiltro(f.category):nomeFiltro(f.category),()=>{
       view={q,rows,id:f.id,topic:'',audience:'',page:0,expanded:false}
       abrirTramite(f.id,q,rows.length>1)
@@ -334,8 +483,39 @@ function suxerir(){
 
 let chat=null
 const ficha=id=>engine.ficha(id,lang)
+const canal=(id,hoy)=>resolver(ficha(id),rexistros.get(id),servizos[id],hoy)
+function pescaDisponible(){
+  const reg=rexistros.get('MT806A')
+  if(reg?.year!=='2021'||reg.pub!=='1'||!rexistros.has('PE405A'))return false
+  const mar=canal('PE405A'),rio=canal('MT806A')
+  return pescaVixente(rexistros.get('PE405A'),idModelo(mar.modelo))&&!!mar.ruta&&!!rio.ruta
+}
+function marcarSeccion(id){
+  for(const b of $('sections').querySelectorAll('button')){
+    if(b.id===id)b.setAttribute('aria-current','page')
+    else b.removeAttribute('aria-current')
+  }
+  document.body.classList.toggle('indice',!!sections[id])
+  const u=new URL(location.href)
+  if(areas[id])u.searchParams.set('vista',areas[id])
+  else u.searchParams.delete('vista')
+  if(u.href!==location.href)history.replaceState(null,'',u)
+}
+function verSeccion(section){
+  goHome()
+  document.body.classList.remove('home')
+  view={section,q:'',rows:[],id:null,page:0}
+  render()
+}
+function renderSeccion(){
+  const {section}=view
+  const main=sections[section]({catalog:data,historial,anteriores,lang,el,button,link,t,icon,estado:estadoArea[section],
+    abrir:id=>abrirTramite(id,'',true)})
+  result.append(el('div','aux',button(t('Nueva consulta','Nova consulta'),goHome,'textLink','search'),indicador()),main)
+  avisoSync()
+}
 function abrirTramite(id,q='',desdeLista=false){
-  if(['PE405A','MT806A'].includes(id)){
+  if(['PE405A','MT806A'].includes(id)&&pescaDisponible()){
     return abrirChat(id==='PE405A'?t('Quiero pescar en el mar','Quero pescar no mar'):t('Quiero pescar en río','Quero pescar no río'))
   }
   const recogida=view
@@ -343,13 +523,14 @@ function abrirTramite(id,q='',desdeLista=false){
     cerrarChat()
     if(!recogida)return goHome()
     view=recogida
-    view.rows=view.rows.map(r=>ficha(r.id))
+    view.rows=view.rows.map(r=>ficha(r.id)).filter(Boolean)
     view.id=lista?null:id
     $input.value=view.q
-    render()
+    if(lista&&newData)aplicarPendiente()
+    else render()
   }
   prepararChat(id)
-  chat=conversaTramite({id,ficha,reg:rexistros.get(id),extra:servizos[id],el,button,link,t,icon,result,query:q,home:goHome,perfil,avisoPDF,
+  chat=conversaTramite({id,ficha,reg:rexistros.get(id),extra:servizos[id],el,button,link,t,icon,result,query:q,home:goHome,perfil,avisoPDF,impresos,
     back:desdeLista?()=>salir(true):null,detail:()=>salir(),buscar:search,sync,
     check:(code,n)=>{if(!checks.has(code))checks.set(code,Array(n).fill(false));return checks.get(code)}
   })
@@ -367,10 +548,10 @@ function cerrarChat(){
 }
 function prepararChat(ruta){
   limparSuxestions()
-  request++
   descartarPDF()
   rutaSimulacion(false)
   cerrarChat()
+  marcarSeccion()
   view=null
   $input.value=''
   $input.blur()
@@ -381,8 +562,11 @@ function prepararChat(ruta){
   history.replaceState(null,'',url)
 }
 function abrirChat(query=''){
+  if(!pescaDisponible())return search(query||t('Licencia de pesca','Licenza de pesca'),false,true)
+  const previo=view?.section||view?.rows.length>1?view:null
   prepararChat('pesca')
-  chat=conversacion({el,button,link,t,icon,result,query,home:goHome,perfil,avisoPDF,
+  chat=conversacion({el,button,link,t,icon,result,query,home:goHome,perfil,avisoPDF,canal,impresos,
+    volverLista:previo?()=>{cerrarChat();view=previo;view.id=null;view.rows=view.rows.map(r=>ficha(r.id)).filter(Boolean);$input.value=view.q;if(newData)aplicarPendiente();else render()}:null,
     ficha:id=>engine.ficha(id,lang),detail:id=>search(id,false,true)})
   chat.dibujar()
 }
@@ -396,17 +580,20 @@ function goHome() {
   cerrarChat()
   descartarPDF()
   rutaSimulacion(false)
-  request++
   alert('')
   $input.value = ''
   view = null
+  marcarSeccion()
   result.replaceChildren()
   document.body.classList.add('home')
+  placeholder()
+  $('submit').textContent=t('Empezar','Comezar')
+  aplicarPendiente()
+  avisoSync()
   window.scrollTo(0,0)
 }
-async function search(q, demo=false, soloFicha=false) {
+async function search(q, demo=false, soloFicha=false, historico=false) {
   limparSuxestions()
-  const current = ++request
   alert('')
   $input.value = q
   if (q && (!normal(q) || sensible(q))) {
@@ -414,17 +601,14 @@ async function search(q, demo=false, soloFicha=false) {
     $input.focus()
     return
   }
-  if (!demo&&!soloFicha&&esPesca(q))return abrirChat(q)
+  if (!historico&&!demo&&!soloFicha&&esPesca(q)&&pescaDisponible())return abrirChat(q)
   cerrarChat()
-  let rows
-  try { rows = loopback ? await post('buscar',{q,lang}) : engine.buscar(q,lang) }
-  catch {
-    rows = engine.buscar(q,lang)
-    alert(t('Servidor local desconectado. Se usa la copia del navegador.','Servidor local desconectado. Úsase a copia do navegador.'))
-  }
-  if (current !== request) return
-  const best = q && (rows.length === 1 || rows[0]?.best)
-  view = {q,rows,id:best ? rows[0].id : null,topic:'',audience:'',page:0,expanded:false}
+  view=null
+  aplicarPendiente()
+  const rows=engine.buscar(q,lang)
+  const verArquivo=historico||(!rows.length&&buscarArquivo(anteriores,q).length>0)
+  const best = q && !verArquivo && (rows.length === 1 || rows[0]?.best)
+  view = {q,rows,id:best ? rows[0].id : null,topic:'',audience:'',page:0,expanded:false,verArquivo}
   if(view.id&&!demo&&!soloFicha)return abrirTramite(view.id,q)
   if(demo && view.id==='PE405A')view.demo={renovacion:false,mensual:false,postal:false}
   document.body.classList.remove('home')
@@ -433,12 +617,17 @@ async function search(q, demo=false, soloFicha=false) {
 }
 function render(focus=true) {
   if (!view) return
+  placeholder()
+  $('submit').textContent='Buscar'
   result.replaceChildren()
   descartarPDF()
   rutaSimulacion(!!view.demo)
+  marcarSeccion(view.id?null:view.section||(!view.q?'catalog':null))
   if(view.demo)renderSimulacion()
   else if (view.id) renderDetail(engine.ficha(view.id,lang))
+  else if(view.section)renderSeccion()
   else renderList()
+  avisoSync()
   if (focus) {
     result.focus({preventScroll:true})
     window.scrollTo(0,0)
@@ -459,7 +648,7 @@ function selectFilter(field, label, values) {
   items.unshift('')
   const selected=Math.max(0,items.indexOf(view[field]))
   const names=items.map(value=>nomeFiltro(value||label))
-  const trigger=button(el('span','',names[selected]),toggle,'filterTrigger',field==='topic'?'catalog':'family')
+  const trigger=button(el('span','',names[selected]),toggle,'filterTrigger',field==='topic'?'catalog':field==='via'?'file':'family')
   const menu=el('div','filterMenu')
   const wrap=el('div','catalogFilter',trigger,menu)
   trigger.append(icon('chevron'))
@@ -579,12 +768,28 @@ function selectFilter(field, label, values) {
   return wrap
 }
 const openDetail = id => abrirTramite(id,view.q,true)
+function vias(c){
+  if(c.pendiente)return t(['Pendiente de verificación'],['Pendente de verificación'])
+  if(c.futuro)return ['Próxima apertura',c.copia?t('Copia de la solicitud en PDF','Copia da solicitude en PDF'):null,
+    c.anexos.length?t('Con anexos','Con anexos'):null].filter(Boolean)
+  if(c.pasado)return [t('Plazo cerrado','Prazo pechado')]
+  return [
+    c.modelo?t('Modelo en PDF','Modelo en PDF'):null,
+    c.copia?t('Copia de la solicitud en PDF','Copia da solicitude en PDF'):null,
+    c.impreso?t('Formulario para imprimir','Formulario para imprimir'):null,
+    c.sede?t('Sede electrónica','Sede electrónica'):c.ruta?t('Otro portal oficial','Outro portal oficial'):null,
+    c.anexos.length?t('Con anexos','Con anexos'):null
+  ].filter(Boolean)
+}
 function renderList() {
-  const {q,rows,page,topic,audience} = view
-  const filtered = rows.filter(r=>(!topic||r.category===topic)&&(!audience||r.audience.includes(audience)))
-  result.append(el('div','aux',button(t('Nueva consulta','Nova consulta'),goHome,'textLink','search')))
+  const {q,rows,page,topic,audience,via,verArquivo=false} = view
+  const previas=buscarArquivo(anteriores,q)
+  const hoxe=hoxeMadrid()
+  const canais=new Map(verArquivo?[]:rows.map(r=>[r.id,vias(resolver(r,rexistros.get(r.id),servizos[r.id],hoxe))]))
+  const filtered = verArquivo?previas:rows.filter(r=>(!topic||r.category===topic)&&(!audience||r.audience.includes(audience))&&(!via||canais.get(r.id).includes(via)))
+  result.append(el('div','aux',button(t('Nueva consulta','Nova consulta'),goHome,'textLink','search'),q?null:indicador()))
   const fish = new Set(rows.slice(0,2).map(f=>f.id))
-  if (q && !view.expanded && fish.has('MT806A') && fish.has('PE405A')) {
+  if (!verArquivo && q && !view.expanded && fish.has('MT806A') && fish.has('PE405A')) {
     const choices = el('div','list')
     for (const [id,label] of [['MT806A',t('En río o embalse','No río ou nun encoro')],['PE405A',t('En el mar','No mar')]]) {
       const row = engine.ficha(id,lang)
@@ -595,21 +800,54 @@ function renderList() {
     if (rows.length>2) result.append(button(t('Ver todos los resultados','Ver todos os resultados'),()=>{view.expanded=true;render()},'secondary center','list'))
     return
   }
-  result.append(el('div','sectiontitle',title(q?'Resultados':t('Catálogo de trámites','Catálogo de trámites')),el('span','small',format(filtered.length)+' '+t('resultados','resultados'))))
-  if (rows.length > 10 || !q) result.append(el('div','filters',
+  result.append(el('div','sectiontitle',title(q?'Resultados':'Catálogo de trámites'),el('span','small',format(filtered.length)+(filtered.length===1?' resultado':' resultados'))))
+  if(previas.length||verArquivo){
+    const grupo=el('div','reqTabs catalogTabs')
+    grupo.setAttribute('role','group')
+    grupo.setAttribute('aria-label','Convocatorias')
+    for(const [antes,label] of [[false,'Guía actual'],[true,'Anteriores · '+format(previas.length)]]){
+      const b=button(label,()=>{
+        if(antes===verArquivo)return
+        view.verArquivo=antes
+        view.page=0
+        view.expanded=true
+        render(false)
+        result.querySelector('.catalogTabs [aria-pressed=true]')?.focus()
+      },'reqOpt')
+      b.setAttribute('aria-pressed',String(antes===verArquivo))
+      grupo.append(b)
+    }
+    result.append(grupo)
+  }
+  if(verArquivo)result.append(el('p','small arquivoNota',t('Solo consulta. Abre la ficha de la sede para ver la convocatoria anterior.','Só consulta. Abre a ficha da sede para ver a convocatoria anterior.')))
+  else if (rows.length > 10 || !q) result.append(el('div','filters',
     selectFilter('topic',t('Todas las áreas','Todas as áreas'),rows.map(r=>r.category)),
-    selectFilter('audience',t('Todos los destinatarios','Todos os destinatarios'),rows.flatMap(r=>r.audience))))
+    selectFilter('audience',t('Todos los destinatarios','Todos os destinatarios'),rows.flatMap(r=>r.audience)),
+    selectFilter('via',t('Todas las vías','Todas as vías'),[...canais.values()].flat())))
   if (!filtered.length) {
-    if (rows.length) {
-      result.append(p(t('No hay coincidencias con estos filtros.','Non hai resultados con estes filtros.')),button(t('Limpiar filtros','Limpar filtros'),()=>{view.topic=view.audience='';render()},'secondary center'))
+    if(verArquivo){
+      result.append(p(t('No hay convocatorias anteriores para esta búsqueda.','Non hai convocatorias anteriores para esta busca.')),
+        button(rows.length?t('Ver la guía actual','Ver a guía actual'):t('Ver todas las anteriores','Ver todas as anteriores'),()=>rows.length?search(q):search('',false,false,true),'secondary center'))
+    } else if (rows.length) {
+      result.append(p(t('No hay coincidencias con estos filtros.','Non hai resultados con estes filtros.')),button(t('Limpiar filtros','Limpar filtros'),()=>{view.topic=view.audience=view.via='';render()},'secondary center'))
     } else result.append(p(t('No encontré ese trámite. Prueba con menos palabras o con su código.','Non atopei ese trámite. Proba con menos palabras ou co seu código.')),el('div','btnline',link(t('Buscar en la guía de la Xunta','Buscar na guía da Xunta'),guiaURL(lang),'primary'),button('Catálogo',()=>search(''),'secondary')))
     return
   }
   const list = el('div','list')
   const perPage = 10
   for (const f of filtered.slice(page*perPage,(page+1)*perPage)) {
+    if(verArquivo){
+      const r=fichaArquivo(f,lang)
+      const a=link(el('strong','',r.title),r.url,'row arquivoFila')
+      a.append(el('span','small',[r.id,r.status,r.period||r.year].join(' · ')),
+        el('span','canleBreve',t('Ver ficha histórica en la sede','Ver ficha histórica na sede'),icon('next',16)))
+      list.append(a)
+      continue
+    }
     const b = button(el('strong','',f.title),()=>openDetail(f.id),'row')
     b.append(el('span','small',(f.official?f.id:new URL(f.url).hostname)+' · '+nomeFiltro(f.category)))
+    const dispo=canais.get(f.id)
+    if(dispo.length)b.append(el('span','canleBreve',icon(dispo.includes('Próxima apertura')?'calendar':'file',15),dispo.join(' · ')))
     list.append(b)
   }
   result.append(list)
@@ -637,21 +875,24 @@ function renderDetail(f) {
   const c=resolver(f,rexistros.get(f.id),servizos[f.id])
   f={...f,steps:pasos(f,c,t),startUrl:c.ruta||null}
   const nav = el('div','aux')
-  if (view.rows.length>1) nav.append(button(view.q?t('Ver resultados','Ver resultados'):t('Volver al catálogo','Volver ao catálogo'),()=>{view.id=null;render()},'textLink','list'))
+  if (view.rows.length>1||view.section) nav.append(button(view.section?t('Volver','Volver'):view.q?t('Ver resultados','Ver resultados'):t('Volver al catálogo','Volver ao catálogo'),()=>{view.id=null;if(newData)aplicarPendiente();else render()},'textLink','list'))
   nav.append(button(t('Nueva consulta','Nova consulta'),goHome,'textLink','search'))
   const content = el('article','detail',el('div','tag',f.official?el('span','',f.id):null,f.official?nomeFiltro(f.category):new URL(f.url).hostname),title(f.title),el('p','summary',f.summary))
   result.append(nav,content)
   if (f.period) content.append(el('p','period',f.period))
-  if(!['PE405A','MT806A'].includes(f.id)){
+  const gardar=botonPrazos(rexistros.get(f.id),f.lang,button,t)
+  if(gardar)content.append(gardar)
+  const pesca=['PE405A','MT806A'].includes(f.id)&&pescaDisponible()
+  if(!pesca){
     content.append(el('div','btnline',button(t('Preparar en el chat','Preparar na conversa'),()=>abrirTramite(f.id,view.q,view.rows.length>1),'primary','chat')))
   }
-  if(['PE405A','MT806A'].includes(f.id)){
+  if(pesca){
     content.append(el('div','sim-invite',
       el('div','',el('h3','',t('Prepara tu PDF conmigo','Prepara o teu PDF comigo')),
-      el('p','small',f.id==='PE405A'?t('Rellena el borrador de superficie desde el chat.','Cubre na conversa o borrador da solicitude de pesca en superficie.'):t('Reúne tus datos en una ficha para pesca con caña.','Reúne nunha ficha os datos para a licenza de pesca fluvial con cana.'))),
+      el('p','small',f.id==='PE405A'?t('Responde a las preguntas de pesca en superficie y revisa tus datos en la solicitud.','Responde as preguntas sobre pesca en superficie e revisa os datos na solicitude.'):t('Reúne tus datos en una ficha para pesca con caña.','Reúne nunha ficha os datos para a licenza de pesca fluvial con cana.'))),
       button(t('Abrir el chat','Abrir a conversa'),()=>abrirChat(f.id==='PE405A'?t('Quiero pescar en el mar','Quero pescar no mar'):t('Quiero pescar en río','Quero pescar no río')),'primary','fish')))
   }
-  if(f.id==='PE405A'){
+  if(f.id==='PE405A'&&pesca){
     const action=button(t('Simular solicitud','Simular solicitude'),()=>{
       view.demo={renovacion:false,mensual:false,postal:false}
       render()
@@ -693,7 +934,13 @@ function renderDetail(f) {
   const fin=comoRematar(f,c,t).filter(s=>!f.steps.some(step=>step.includes(s)))
   if(fin.length)content.append(el('details','paper',el('summary','',t('Cómo terminar el trámite','Como rematar o trámite')),
     el('ol','nextSteps',...fin.map(s=>el('li','',s)))))
+  const requisitos=impresos.requisitos(f)
+  if(requisitos)content.append(requisitos)
+  const anexos=impresos.anexos(f,c)
+  if(anexos)content.append(anexos)
   const actions = el('div','actions')
+  const principal=impresos.principal(f,c,{datos:()=>perfil.leer()})
+  if(principal)actions.append(principal)
   if(c.ruta)actions.append(link(c.sede?t('Continuar en la sede','Continuar na sede'):t('Ir al servicio oficial','Ir ao servizo oficial'),c.ruta,'primary','lock'))
   if(c.modelo)actions.append(link(t('Modelo en blanco','Modelo en branco'),c.modelo,c.ruta?'textLink':'primary','file'))
   const label = f.official?t('Ficha oficial','Ficha oficial'):t('Ir al servicio oficial','Ir ao servizo oficial')
@@ -730,7 +977,7 @@ function terminal() {
     actions.prepend(a)
   }
   modal(t('Atallo en la terminal','Atallo no terminal'),
-    p(loopback?t('Ejecuta este comando desde la carpeta de Atallo.','Executa esta orde desde o cartafol de Atallo.'):t('Descomprime el archivo y ejecuta el comando dentro de la carpeta de Atallo. Necesitas Node.js 20 o posterior.','Descomprime o ficheiro e executa a orde no cartafol de Atallo. Precisas a versión 20 de Node.js ou unha posterior.')),
+    p(loopback?t('Ejecuta este comando desde la carpeta de Atallo.','Executa esta orde desde o cartafol de Atallo.'):t('Descomprime el archivo y ejecuta el comando dentro de la carpeta de Atallo con Node.js 22 o 24. Para actualizar la guía y consultar requisitos instala Python 3.9 o posterior.','Descomprime o ficheiro e executa a orde no cartafol de Atallo con Node.js 22 ou 24. Para actualizar a guía e consultar requisitos instala Python 3.9 ou posterior.')),
     pre,actions,
     p(t('Se abre una web local para preparar el trámite. El enlace funciona una vez durante dos minutos. La sesión dura 20 minutos y comparte con tu terminal únicamente el progreso de esa lista.','Abrirase unha páxina local para preparar o trámite. Tes dous minutos para usar a ligazón unha soa vez. A sesión dura 20 minutos. O terminal só recibe información sobre os pasos que marcas na lista.')),
     el('p','small',t('La sesión de Atallo no da acceso a tu cuenta de la Xunta.','A sesión de Atallo non dá acceso á túa conta da Xunta.')))
@@ -739,6 +986,7 @@ function sources() {
   modal(t('Fuentes y datos','Fontes e datos'),
     p(link(t('Guía de procedimientos y servicios de la Xunta de Galicia','Guía de procedementos e servizos da Xunta de Galicia'),data.source)),
     p(t('Copia del ','Copia do ')+snapshot()+' · '+format(data.items.length)+' '+t('fichas en castellano y gallego. La Xunta actualiza el catálogo a diario. Confirma los requisitos y plazos de cada convocatoria en la ficha oficial.','fichas en castelán e galego. A Xunta actualiza o catálogo a diario. Confirma os requisitos e prazos de cada convocatoria na ficha oficial.')),
+    p(t('Atallo completa la descarga diaria con convocatorias anunciadas en la sede. El catálogo también incluye un archivo de convocatorias anteriores y bajas detectadas.','Atallo completa a descarga diaria con convocatorias anunciadas na sede. O catálogo tamén inclúe un arquivo de convocatorias anteriores e baixas detectadas.')),
     p(t('Atallo ha adaptado los datos de la Xunta al formato JSON y ha añadido orientaciones propias para algunas consultas.','Atallo adaptou os datos da Xunta ao formato JSON e engadiu orientacións propias para algunhas consultas.')),
     p(link(t('Directorio oficial de la Xunta','Directorio oficial da Xunta'),'https://dirof.xunta.gal/diroficial/v2/')),
     p(t('Datos adaptados bajo licencia ','Datos adaptados baixo licenza '),link('CC BY-SA 4.0',data.license),'.'),
@@ -747,16 +995,18 @@ function sources() {
 function about() {
   modal(t('Cómo funciona','Como funciona'),
     p(t('Describe lo que necesitas en castellano o gallego. Atallo busca por palabras, expresiones y códigos y te muestra los trámites que coinciden. Evita introducir datos personales o claves en el buscador.','Conta o que precisas en galego ou en castelán. Atallo busca por palabras, expresións e códigos e amósache os trámites que coinciden coa túa busca. Non escribas datos persoais nin contrasinais no buscador.')),
-    p(t('Puedes preparar todos los trámites del catálogo con preguntas y respuestas locales. La hoja de preparación te sirve de guía. Algunos trámites permiten además rellenar un modelo PDF compatible. Tu perfil opcional solo dura en esta pestaña hasta que lo borres o recargues.','Podes preparar calquera trámite do catálogo neste navegador. A folla de preparación sérveche de guía. Nalgúns trámites tamén podes cubrir un formulario en PDF. Se creas un perfil, só se garda nesta lapela. Bórrase cando recargas a páxina ou saes dela. Tamén o podes borrar ti.')),
-    p(t('Escribe «quiero pescar» para iniciar el chat guiado. Atallo usa tus respuestas en esta pestaña para crear un borrador de superficie o una ficha fluvial. Puedes probar con datos ficticios. Al salir del chat, los datos se descartan. Si descargas el PDF, conserva esa copia en un lugar seguro.','Escribe «quero pescar» para comezar a conversa. Coas túas respostas, Atallo prepara un borrador para a pesca marítima en superficie ou unha ficha para a pesca fluvial. Podes probar con datos ficticios. Ao saíres da conversa, bórranse as respostas. Se descargas o PDF, gárdao nun lugar seguro.')),
-    p(t('Abre una ficha, marca los pasos que ya has preparado y descarga tu lista. Para una solicitud genérica también puedes redactar un borrador.','Abre unha ficha, marca os pasos que xa preparaches e descarga a túa lista. Para unha solicitude xenérica tamén podes redactar un borrador.')),
-    p(t('Pregunta «¿Cómo lo presento?» para ver cómo terminar. Puedes copiar tus datos uno a uno al formulario. La identificación, el pago y la firma, cuando hagan falta, se completan en el servicio oficial.','Pregunta «Como o presento?» para ver como rematar. Podes copiar os datos un a un e pegalos no formulario. Se tes que identificarte, pagar ou asinar, faino no servizo oficial.')),
+    p(t('En Calendario puedes ver cuándo abre y cierra cada convocatoria y guardar las fechas. En Cambios verás qué trámites se han añadido, retirado o revisado desde la primera comprobación.','En Calendario podes ver cando abre e pecha cada convocatoria e gardar as datas. En Cambios verás que trámites se engadiron, retiraron ou revisaron desde a primeira comprobación.')),
+    p(t('Abre la ficha para consultar los requisitos y descargar tu lista de pasos. Cuando haya un PDF compatible, podrás rellenarlo y guardar una copia. Las respuestas se quedan en esta pestaña. El perfil opcional se borra al recargarla o cerrarla.','Abre a ficha para consultar os requisitos e descargar a lista de pasos. Se hai un PDF compatible, poderás cubrilo e gardar unha copia. As respostas quedan nesta lapela. O perfil opcional bórrase cando a recargas ou a pechas.')),
+    p(t('Prueba con «quiero pescar». Para pesca en superficie puedes pasar tus respuestas a la solicitud en PDF. Para pesca fluvial puedes preparar tus datos y abrir el formulario de la Xunta. Al salir del chat se descartan las respuestas.','Proba con «quero pescar». Para pesca en superficie podes pasar as respostas á solicitude en PDF. Para pesca fluvial podes preparar os datos e abrir o formulario da Xunta. Ao saíres da conversa, bórranse as respostas.')),
+    p(t('Pregunta «¿Cómo lo presento?» para ver los últimos pasos. En línea, completa el formulario del servicio oficial y adjunta solo lo que te pida. Tras firmar y enviar, guarda el justificante.','Pregunta «Como o presento?» para ver os últimos pasos. En liña, cobre o formulario do servizo oficial e achega só o que che pida. Tras asinar e enviar, garda o xustificante.')),
     link(t('Cómo presentar una solicitud','Como presentar unha solicitude'),engine.ficha('PRESENTAR',lang).url))
 }
 function changeLanguage(next) {
   if (lang===next) return
   lang=next
-  request++
+  const url=new URL(location.href)
+  url.hash=lang==='es'?'es':''
+  history.replaceState(null,'',url)
   alert('')
   drawLabels()
   if (chat)return chat.dibujar(false)
@@ -766,24 +1016,15 @@ function changeLanguage(next) {
     view.open=result.querySelector('details').open
   }
   view.rows=view.rows.map(row=>engine.ficha(row.id,lang))
-  view.topic=view.audience=''
+  view.topic=view.audience=view.via=''
   view.page=0
   render(false)
 }
 async function start() {
   let code = loopback ? new URLSearchParams(location.hash.slice(1)).get('enlace') : null
   if (code) history.replaceState(null,'',location.pathname)
-  const get = async name => {
-    const response = await fetch('./'+name+'.json')
-    if (!response.ok) throw Error(response.status)
-    return response.json()
-  }
-  const [catalog,guides,extras] = await Promise.all([get('catalogo'),get('guias'),get('servizos').catch(()=>({}))])
-  servizos=extras
-  rexistros=new Map(catalog.items.map(r=>[r.id,r]))
-  data=catalog
-  engine=motor(data,guides)
-  if (loopback) {
+  instalar(await cargarCatalogo())
+  if (loopback&&(code||document.querySelector('meta[name=atallo-sesion]'))) {
     try {
       session = code ? await post('vincular',{code}) : await post('estado')
       lang=session.lang
@@ -796,15 +1037,21 @@ async function start() {
   drawLabels()
   $('home').onclick=goHome
   $('perfil').onclick=()=>perfil.abrir(d=>chat?.perfilActualizado?.(d))
-  $input.addEventListener('input',suxerir)
+  $input.addEventListener('input',()=>{
+    if(!$input.value&&view?.q&&!view.id&&!view.section){
+      search('',false,false,!!view.verArquivo)
+      $input.focus({preventScroll:true})
+    }else suxerir()
+  })
   $input.addEventListener('keydown',teclasInicio)
   $('form').onsubmit=e=>{
     e.preventDefault()
     const q=$input.value.trim()
-    if (q) search(q)
+    if (q||view&&!view.section) search(q,false,false,!!view?.verArquivo)
     else $input.focus()
   }
   $('catalog').onclick=()=>search('')
+  for(const id of Object.keys(sections))$(id).onclick=()=>verSeccion(id)
   $('es').onclick=()=>changeLanguage('es')
   $('gl').onclick=()=>changeLanguage('gl')
   $('cli').onclick=terminal
@@ -816,13 +1063,17 @@ async function start() {
     const box=e.target.getBoundingClientRect()
     if (e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom) e.target.close()
   }
-  if (esDemo()) await search('PE405A',true)
+  const section=Object.keys(areas).find(k=>areas[k]===new URL(location.href).searchParams.get('vista'))
+  if (section)verSeccion(section)
+  else if (esDemo()) await search('PE405A',true)
   else if (new URL(location.href).searchParams.get('chat')==='pesca')abrirChat()
   else if (session) await search(session.id,false,true)
   else {
     const id=new URL(location.href).searchParams.get('chat')
-    if(id&&ficha(id))await search(ficha(id).id)
+    if(id&&(ficha(id)||anteriores.some(r=>r.id===id)))await search(id)
   }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)comprobar()})
+  void comprobar()
 }
 $('form').onsubmit=e=>e.preventDefault()
 start().catch(()=>{

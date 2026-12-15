@@ -13,22 +13,26 @@ const tipos = {
   'text/javascript; charset=utf-8': [
     'app.js', 'motor.mjs', 'chat.mjs', 'itinerario.mjs', 'folla.mjs', 'perfil.mjs',
     'pesca.mjs', 'pesca-pdf.mjs', 'rio-pdf.mjs', 'gl-pesca-pdf.mjs', 'gl-rio-pdf.mjs',
-    'simulacion.mjs', 'modelo.mjs', 'modelo-core.mjs', 'modelo-worker.mjs', 'pdf-lib.mjs'
+    'simulacion.mjs', 'modelo.mjs', 'modelo-core.mjs', 'modelo-worker.mjs', 'pdf-lib.mjs',
+    'documentos.mjs','calendario.mjs','cambios.mjs','arquivo.mjs','impresos.mjs','impreso-editor.mjs',
+    'impreso-worker.mjs','impreso-core.mjs','impreso-campos.mjs','impreso-paxina.mjs',
+    'pdf.min.mjs','pdf.worker.min.mjs'
   ],
-  'text/css; charset=utf-8': ['estilo.css', 'conversa.css', 'perfil.css'],
-  'application/json; charset=utf-8': ['catalogo.json', 'guias.json', 'servizos.json'],
+  'text/css; charset=utf-8': ['estilo.css', 'conversa.css', 'perfil.css','calendario.css','cambios.css','catalogo.css','impreso.css'],
+  'application/json; charset=utf-8': ['catalogo.json', 'guias.json', 'servizos.json','cambios.json','documentos.json','arquivo.json'],
   'application/octet-stream': [
     'pesca-base.bin', 'rio-base.bin', 'gl-pesca-base.bin', 'gl-rio-base.bin', 'pe405a-demo.bin'
   ],
   'image/png': ['costa.png'],
   'image/svg+xml': ['marca.svg'],
   'font/woff2': ['dm.woff2', 'source.woff2', 'italic.woff2'],
-  'text/plain; charset=utf-8': ['OFL-DMSans.txt', 'OFL-SourceSerif.txt', 'pdf-lib-licenses.txt']
+  'text/plain; charset=utf-8': ['OFL-DMSans.txt', 'OFL-SourceSerif.txt', 'pdf-lib-licenses.txt','pdfjs-LICENSE.txt']
 }
 export const recursos = Object.freeze(Object.values(tipos).flat())
 const files = new Map(Object.entries(tipos).flatMap(([mime,names])=>names.map(name=>['/'+name,mime])))
-const entrada = /^\/(?:index\.html)?(?:\?(?:chat=(?:pesca|[A-Z]{2}\d{3}[A-Z]|[A-Z]{3,30})|simular=PE405A))?$/
-const routes = new Set(['/api/buscar', '/api/vincular', '/api/estado', '/api/progreso', '/api/cerrar'])
+const entrada = /^\/(?:index\.html)?(?:\?(?:chat=(?:pesca|[A-Z]{2}\d{3}[A-Z]|[A-Z]{3,30})|simular=PE405A|vista=(?:calendario|cambios)))?$/
+const routes = new Set(['/api/buscar', '/api/vincular', '/api/estado', '/api/progreso', '/api/cerrar',
+  '/api/sincronizacion','/api/actualizar','/api/modelo','/api/requisitos'])
 const languages = new Set(['es', 'gl'])
 const fresh = () => randomBytes(32).toString('base64url')
 const digest = value => createHash('sha256').update(value).digest()
@@ -52,7 +56,7 @@ async function parseBody(req) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : null
 }
 
-export async function servir({buscar, caso=null, lang='gl', port=0, log=console.log}) {
+export async function servir({buscar, caso=null, lang='gl', port=0, log=console.log, sincronizacion, modelo, requisitos, publicos}) {
   const t=(es,gl)=>lang==='gl'?gl:es
   if (typeof buscar !== 'function' || !languages.has(lang) || !Number.isInteger(port) || port < 0 || port > 65535)
     throw new TypeError('Configuración local incorrecta')
@@ -62,6 +66,7 @@ export async function servir({buscar, caso=null, lang='gl', port=0, log=console.
   const state = caso ? {id:caso.id, lang, checks: Array(caso.steps.length).fill(false)} : null
   let host, origin, cookieName, linkHash, sessionHash, timer
   let expires = 0
+  let ultimaManual=0
   function revoke() {
     clearTimeout(timer)
     linkHash = sessionHash = null
@@ -87,8 +92,13 @@ export async function servir({buscar, caso=null, lang='gl', port=0, log=console.
     if (req.method === 'GET' || req.method === 'HEAD') {
       const file = entrada.test(path) ? '/index.html' : path
       if (!files.has(file)) return fail(404, t('Recurso desconocido','Recurso descoñecido'))
-      let data = await readFile(new URL('./web'+file,import.meta.url))
-      if(file==='/index.html')data=Buffer.from(data.toString('utf8').replace('<head>','<head><meta name="atallo-local" content="1">'))
+      const dato=/^\/(catalogo|servizos|documentos|cambios)\.json$/.exec(file)?.[1]
+      let data = dato&&publicos ? Buffer.from(JSON.stringify(publicos()[dato])) :
+        await readFile(new URL('./web'+file,import.meta.url))
+      if(file==='/index.html'){
+        const meta='<meta name="atallo-local" content="1">'+(sessionHash?'<meta name="atallo-sesion" content="1">':'')
+        data=Buffer.from(data.toString('utf8').replace('<head>','<head>'+meta))
+      }
       res.writeHead(200, {'Content-Type':files.get(file),'Content-Length':data.length})
       return res.end(req.method === 'HEAD' ? undefined : data)
     }
@@ -106,6 +116,33 @@ export async function servir({buscar, caso=null, lang='gl', port=0, log=console.
       if (!fields(body,'q','lang') || typeof body.q !== 'string' || body.q.length > 1000 || !languages.has(body.lang))
         return fail(400,'Consulta incorrecta')
       return json(res,200,buscar(body.q,body.lang))
+    }
+
+    if(path==='/api/sincronizacion'||path==='/api/actualizar'){
+      if(!sincronizacion)return fail(404,'API')
+      if(!fields(body))return fail(400,'JSON')
+      if(path==='/api/actualizar'&&Date.now()-ultimaManual>=60000){
+        ultimaManual=Date.now()
+        void sincronizacion.comprobar({forzar:true})
+      }
+      const manualAt=Math.max(ultimaManual+60000,sincronizacion.reintento?.()||0)
+      return json(res,200,{...sincronizacion.estado(),manualAt:manualAt>Date.now()?manualAt:null})
+    }
+    if(path==='/api/requisitos'){
+      if(!requisitos)return fail(404,'API')
+      if(!fields(body,'id','lang','year','pub'))return fail(400,'JSON')
+      const {status,data}=await requisitos(body)
+      if(status!==200)return fail(status,'Ficha')
+      return json(res,200,data)
+    }
+    if(path==='/api/modelo'){
+      if(!modelo)return fail(404,'API')
+      if(!fields(body,'id','lang','year','pub','number'))return fail(400,'JSON')
+      const {status,bytes}=await modelo(body)
+      if(status!==200)return fail(status,'PDF')
+      res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':bytes.length,
+        'Content-Disposition':'attachment; filename="modelo.pdf"'})
+      return res.end(bytes)
     }
 
     // Desde la validación hasta la rotación no hay una operación asíncrona
@@ -147,7 +184,7 @@ export async function servir({buscar, caso=null, lang='gl', port=0, log=console.
       json(res,err.code === 'ENOENT' ? 404 : 500,{error:t('No se pudo completar la operación local','Non se puido completar a operación local')})
     })
   })
-  server.once('close',revoke)
+  server.once('close',()=>{revoke();sincronizacion?.detener()})
   await new Promise((resolve,reject) => {
     server.once('error',reject)
     server.listen(port,'127.0.0.1',() => {
@@ -156,6 +193,7 @@ export async function servir({buscar, caso=null, lang='gl', port=0, log=console.
     })
   })
   host = '127.0.0.1:'+server.address().port
+  sincronizacion?.iniciar()
   origin = 'http://'+host
   cookieName = 'atallo_'+server.address().port
   let url = origin+'/' + (!state && lang==='es'?'#es':'')

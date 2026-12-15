@@ -79,7 +79,7 @@ test('Sesión de preparación de extremo a extremo desde un servidor real',async
   assert.equal((await post('estado',{})).status,401)
 })
 
-const cli=(...args)=>execFileSync(process.execPath,[fileURLToPath(new URL('./atallo.mjs',import.meta.url)),...args],{encoding:'utf8',timeout:10000})
+const cli=(...args)=>execFileSync(process.execPath,[fileURLToPath(new URL('./atallo.mjs',import.meta.url)),...args],{encoding:'utf8',timeout:10000,env:{...process.env,ATALLO_OFFLINE:'1'}})
 test('tramitar --json explica como rematar sen iniciar o servidor',()=>{
   const pesca=JSON.parse(cli('tramitar','PE405A','--json'))
   assert.equal(pesca.lang,'gl')

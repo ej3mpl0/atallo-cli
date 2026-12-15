@@ -1,0 +1,77 @@
+.calendario{margin-top:24px;--peche:#a43c16}
+.calendario [hidden]{display:none}
+.calendario :is(.calBusca,.calBusca label,.calMes,.calFlecha,.calTipos,.calSaltos,.calTitulo,.calMarca,.calMarcas){display:flex;align-items:center}
+.calendario .calBusca{gap:12px;margin:20px 0 24px}
+.calendario .calBusca :is(label,select){min-height:48px;min-width:0;border:1px solid #c8d5e9;border-radius:13px;padding:8px 13px;background:white}
+.calendario .calBusca label{flex:1;gap:10px;color:var(--gray)}
+.calendario .calBusca select{font-weight:550;cursor:pointer}
+.calendario .calBusca input{width:100%;padding:0;min-width:0;border:0;outline:none;color:var(--ink);background:transparent}
+.calendario .calBusca input::placeholder{color:var(--gray)}
+.calendario .calBusca label:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #2456ce1b}
+.calendario .calPaneis{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:start;gap:clamp(22px,3vw,34px)}
+.calendario .calCadro{font-variant-numeric:tabular-nums}
+.calendario .calMes{gap:4px}
+.calendario .calMes h3{flex:1;text-align:center;line-height:1.15;font-size:1.1rem}
+.calendario .calMes .secondary{min-height:40px;padding:7px 12px;font-size:.925rem;color:var(--blue);margin-left:4px}
+.calendario .calFlecha{justify-content:center;min-height:40px;width:38px;flex-shrink:0;border-radius:10px}
+.calendario table{width:100%;border-spacing:0 2px;table-layout:fixed;margin:9px 0 12px;text-align:center}
+.calendario th{padding:5px 0;color:var(--gray);font-size:.855rem;font-weight:550}
+.calendario td{padding:0 1px}
+.calendario .calDia{border:1px solid transparent;width:100%;height:44px;font-weight:520;line-height:1.3;border-radius:11px}
+.calendario .calDia[aria-current]{color:var(--blue);border-color:var(--blue);font-weight:750}
+.calendario :is(.calDia,.calFlecha,.calTipos button):hover{background:var(--faint);color:var(--blue)}
+.calendario .calDia[aria-pressed=true]{background:var(--blue);color:white}
+.calendario .calDia:focus-visible{outline-offset:0}
+.calendario .calMarcas{height:6px;justify-content:center;gap:4px;margin-top:3px}
+.calendario .apertura{--marca:var(--blue);--radio:50%}
+.calendario .peche{--marca:var(--peche);--radio:1px}
+.calendario .calMarcas span,.calendario .calTipos :is(.apertura,.peche)::before{
+  content:"";display:inline-block;width:6px;height:6px;background:var(--marca);border-radius:var(--radio)
+}
+.calendario .calDia[aria-pressed=true] .calMarcas span{background:currentColor}
+.calendario .calTipos{gap:3px;border-block:1px solid var(--line);padding:9px 0}
+.calendario .calTipos button{flex:auto;font-weight:560;font-size:.9rem;min-height:37px;border-radius:9px;color:var(--gray)}
+.calendario .calTipos button::before{margin-right:6px;vertical-align:middle}
+.calendario .calTipos button[aria-pressed=true]{background:var(--faint);color:var(--blue);font-weight:650}
+.calendario .calSaltos,.calendario .calTitulo{justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.calendario .calSaltos button,.calendario .calTitulo button{font-size:.885rem;min-height:40px;gap:5px}
+.calendario .calTitulo{min-height:40px}
+.calendario .calAxenda>.small:not(:empty){margin:4px 0 14px}
+.calendario .calLista{border-top:1px solid var(--line);margin-top:10px}
+.calendario .calFicha{display:grid;gap:6px;width:100%;padding:16px 2px;border-bottom:1px solid var(--line);text-align:left;line-height:1.4}
+.calendario .calFicha:hover{background:#f8faff}
+.calendario .calFicha strong{font-weight:610;letter-spacing:-.01em}
+.calendario .calFicha .small{font-size:.86rem}
+.calendario .calMarca{gap:5px 9px;flex-wrap:wrap;font-size:.865rem;font-weight:550;color:var(--gray)}
+.calendario .calMarca time{font-weight:650;color:var(--ink)}
+.calendario .calMarca :is(.apertura,.peche){color:var(--marca);font-weight:660;border-radius:6px;padding:2px 6px}
+.calendario .calMarca .peche{background:#fff2eb}
+.calendario .calMarca .apertura{background:var(--faint)}
+.calendario .calCodigo{margin-left:auto}
+.calendario .calCodigo:only-child{margin-left:0;color:var(--blue)}
+.calendario .calBaleiro{padding:20px 0 10px}
+.calendario .calLista .textLink{padding-block:10px;text-align:left}
+@media(min-width:801px) and (min-height:580px){
+  .calendario .calCadro{position:sticky;top:16px}
+}
+@media(max-width:800px){
+  .calendario .calPaneis{grid-template-columns:minmax(0,1fr);gap:14px}
+  .calendario .calCadro{width:min(100%,460px);margin:auto}
+  .calendario .calBusca{margin:16px 0}
+}
+@media(max-width:600px){
+  .calendario .calBusca{flex-direction:column;gap:8px}
+  .calendario .calBusca :is(label,select){min-height:44px;width:100%}
+  .calendario .calMes h3{font-size:1rem}
+  .calendario .calMes .secondary{padding:6px 9px;margin:0}
+  .calendario .calSaltos button{font-size:.82rem}
+  .calendario table{margin:5px 0}
+  .calendario .calTipos{padding:5px 0}
+  .calendario .calTipos button{font-size:.865rem}
+}
+@media(forced-colors:active){
+  .calendario .calMarcas span,.calendario .calTipos button::before{border:3px solid ButtonText}
+  .calendario .calDia[aria-current]{text-decoration:underline}
+  .calendario button[aria-pressed=true]{border:2px solid Highlight}
+  .calendario .calBusca label:focus-within{outline:2px solid Highlight}
+}

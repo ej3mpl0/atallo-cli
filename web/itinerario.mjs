@@ -1,18 +1,30 @@
-import { normal } from './motor.mjs'
+import { normal, situacion } from './motor.mjs'
+import { avisoAnexoMar, documentos, idModelo } from './documentos.mjs'
+import { botonPrazos } from './calendario.mjs'
 
 // A guía e as canles cambian entre convocatorias, mesmo co mesmo código.
-export function resolver(f,reg,extra,hoxe=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())){
-  const coincide=!!(reg&&extra&&extra.year===reg.year&&extra.pub===reg.pub)
+export function resolver(f,reg,extra,hoxe,hora){
+  const coincide=!!(reg&&reg.id===f.id&&extra&&extra.year===reg.year&&extra.pub===reg.pub)
   const info=coincide?extra[f.lang]:null
   const seguro=s=>{
     try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}
   }
-  const pasado=!!reg?.end&&reg.end<hoxe
-  const futuro=!!reg?.start&&reg.start>hoxe
+  const {pasado,futuro,pendiente}=situacion(reg,hoxe,hora)
   const poliza=f.id==='MR443A'&&reg?.year==='2026'
-  const activo=!pasado&&!futuro&&!poliza
+  const activo=!pasado&&!futuro&&!poliza&&!pendiente
   const ruta=activo?seguro(f.startUrl)||seguro(info?.serviceUrl):''
-  return {pasado,futuro,poliza,ruta,oficina:activo&&coincide&&!!extra.paper,modelo:activo?seguro(info?.formUrl):'',guia:seguro(info?.guideUrl),
+  // Antes da apertura só se ofrecen os ficheiros públicos da fase inicial,
+  // se o índice verifica as mesmas datas. Nunca se activa a presentación.
+  const prazo=extra?.documentos?.schedule
+  const anunciado=coincide&&futuro&&!pendiente&&!pasado&&!poliza&&!reg.timeUnconfirmed&&
+    prazo?.start===reg.start&&prazo?.end===reg.end
+  const docs=documentos(reg,(activo||anunciado)&&coincide?extra:null,f.lang)
+  if(anunciado){
+    docs.impreso=''
+    docs.anexos=docs.anexos.filter(a=>!a.later&&a.format!=='web')
+    if(!docs.anexos.includes(docs.copia))docs.copia=null
+  }
+  return {...docs,pasado,futuro,poliza,pendiente,ruta,oficina:activo&&coincide&&!!extra.paper,modelo:activo&&idModelo(info?.formUrl)?info.formUrl:'',guia:seguro(info?.guideUrl),
     sede:!!ruta&&new URL(ruta).hostname==='sede.xunta.gal',organo:info?.agency||'',tipo:info?.type||''}
 }
 export const sensible=q=>/(?:\b\d{8}[a-z]\b|\b[xyz]\d{7}[a-z]\b|@\w+\.|\b\d{5,}\b|\b(?:clave|chave|contrasinal|contrase[nñ]a)\s*[:=])/i.test(q)
@@ -44,10 +56,16 @@ export function comoRematar(f,c,t){
   ]
   if(c.sede)return [
     t('Abre la solicitud en la sede e identifícate con un método admitido.','Abre a solicitude na sede e identifícate cun método admitido.'),
-    t('Revisa los datos que ya aparecen y completa los que falten.','Revisa os datos que xa aparecen e cubre os campos que falten.'),
+    t('Rellena el formulario de la sede. Puedes guardarlo en «Borradores». El PDF para imprimir no sustituye al formulario en línea.','Cubre o formulario da sede. Podes gardalo en «Borradores». O PDF para imprimir non substitúe o formulario en liña.'),
     t('Adjunta los documentos que te pidan. Revisa cada PDF y las declaraciones antes de firmar y presentar.','Achega os documentos que che pidan. Revisa cada PDF e as declaracións antes de asinar e presentar.'),
     t('Guarda el justificante de registro. Puedes consultarlo en «Mi sede» → «Expedientes».','Garda o xustificante de rexistro. Podes consultalo en «A miña sede» → «Expedientes».')
   ]
+  if(f.id==='PE405A'&&c.ruta&&new URL(c.ruta).hostname==='sipmar.xunta.gal')return [
+    t('Entra en sipmar.xunta.gal e identifícate. Elige la modalidad y completa la solicitud en SIPMAR.','Entra en sipmar.xunta.gal e identifícate. Escolle a modalidade e cubre a solicitude en SIPMAR.'),
+    t('Para superficie paga desde «€» en el propio formulario. Para otras modalidades, revisa si debes adjuntar el justificante.','Para superficie paga desde «€» no propio formulario. Para outras modalidades, revisa se debes achegar o xustificante.'),
+    t('Continúa hasta firmar y enviar. Guarda el justificante de registro. El pago por sí solo no presenta la solicitud.','Continúa ata asinar e enviar. Garda o xustificante de rexistro. O pagamento por si só non presenta a solicitude.'),
+    c.modelo&&avisoAnexoMar(c.hash,t)
+  ].filter(Boolean)
   if(c.ruta)return [
     t('Abre el servicio en ','Abre o servizo en ')+new URL(c.ruta).hostname+t(' y localiza el trámite ',' e localiza o trámite ')+f.id+'.',
     t('Identifícate si te lo pide. Completa el formulario y añade los documentos que indique el portal.','Identifícate se o portal cho pide. Cubre o formulario e achega os documentos que se indiquen.'),
@@ -104,7 +122,7 @@ export function copiarCampos({el,button,t},campos){
   return seccion
 }
 
-export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result,query,home,detail,back,perfil,check,sync,avisoPDF,buscar}){
+export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result,query,home,detail,back,perfil,check,sync,avisoPDF,buscar,impresos}){
   let fase='portada',texto='',url='',seq=0,limparEditor,langPDF='',aviso='',busy=false
   const entrada={}, activas=new Set()
   let usouPerfil=false
@@ -136,6 +154,13 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
   })
   const keysPerfil=['nombre','apellido1','apellido2','email','telefono','tipoVia','via','numero','cp','municipio','provincia','localidad']
   const perfilActual=()=>Object.fromEntries(keysPerfil.filter(k=>entrada[k]?.trim()).map(k=>[k,entrada[k].trim()]))
+  const principal=(f,c,clase)=>impresos.principal(f,c,{datos:()=>usouPerfil?perfilActual():{...perfil.leer(),...perfilActual()},clase})
+  const anexos=(nodo,f,c)=>{
+    const requisitos=impresos.requisitos(f)
+    if(requisitos)nodo.append(requisitos)
+    const docs=impresos.anexos(f,c)
+    if(docs)nodo.append(docs)
+  }
   const reutilizar=datos=>{usouPerfil=true;for(const k of keysPerfil){if(datos[k]&&(!entrada[k]||activas.has(k))){entrada[k]=datos[k];activas.add(k)}else if(activas.has(k)&&!datos[k]){delete entrada[k];activas.delete(k)}}}
   function soltar(){
     seq++
@@ -212,20 +237,22 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
     nodo.append(list)
   }
   function destino(f,c){
+    if(c.futuro&&c.anexos.length)return t('Puedes preparar los anexos publicados. Para presentar la solicitud, espera a que se abra el plazo y comprueba la convocatoria.','Podes preparar os anexos publicados. Para presentar a solicitude, agarda a que abra o prazo e comproba a convocatoria.')
     if(c.pasado||c.futuro)return t('El plazo indicado no está abierto. Comprueba la convocatoria en la ficha.','O prazo indicado non está aberto. Comproba a convocatoria na ficha.')
     if(c.poliza)return t('Comprueba si la póliza ya cuenta como solicitud de ayuda.','Comproba se a póliza xa conta como solicitude de axuda.')
     if(!f.official)return t('Te guío para continuar en ','Guíote para continuar en ')+new URL(f.url).hostname+'.'
+    if(c.modelo&&c.ruta)return t('Rellena una copia para imprimir si puedes presentarla en papel. Para hacerlo en línea, completa el formulario del servicio oficial.','Cubre unha copia para imprimir se podes presentala en papel. Para facelo en liña, cubre o formulario do servizo oficial.')
+    if(c.copia&&c.ruta)return t('Puedes preparar una copia del anexo. Para presentar en línea debes completar el formulario del servicio oficial.','Podes preparar unha copia do anexo. Para presentar en liña debes cubrir o formulario do servizo oficial.')
     if(c.sede)return t('Aquí puedes preparar tus datos. La firma y la presentación se hacen en la sede de la Xunta.','Aquí podes preparar os teus datos. A sinatura e a presentación fanse na sede da Xunta.')
     if(c.ruta)return t('Prepara aquí tus datos y termina en ','Prepara aquí os teus datos e remata en ')+new URL(c.ruta).hostname+'.'
     return c.modelo?t('Puedes preparar el modelo aquí. La ficha oficial indica dónde entregarlo.','Podes preparar o modelo aquí. A ficha oficial indica onde entregalo.'):t('Comprueba en la ficha oficial dónde y cómo continuar.','Comproba na ficha oficial onde e como continuar.')
   }
   function ligazons(nodo,f,c){
-    const modelo=c.modelo&&!c.ruta&&fase!=='modelo'
+    const modelo=fase!=='modelo'?principal(f,c,c.ruta?'secondary':'primary'):null
     nodo.append(fila(
-      modelo?link(t('Abrir el modelo en blanco','Abrir o modelo en branco'),c.modelo,'primary','file'):null,
-      botonOficial(f,c,modelo?'secondary':'primary'),
-      c.ruta?link(t('Ficha oficial','Ficha oficial'),f.url,'textLink'):null,
-      c.modelo&&fase!=='modelo'&&fase!=='pdf'?bot(etiqueta().modelo,'modelo','textLink'):null))
+      botonOficial(f,c,modelo&&!c.ruta?'secondary':'primary'),modelo,
+      c.ruta?link(t('Ficha oficial','Ficha oficial'),f.url,'textLink'):null))
+    anexos(nodo,f,c)
   }
   function detallesSede(nodo,f,c){
     if(!f.official){
@@ -332,7 +359,7 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
     nodo.append(final)
   }
   async function editor(nodo,f,c){
-    if(c.modelo)nodo.append(fila(link(t('Abrir el modelo de la Xunta','Abrir o modelo da Xunta'),c.modelo,'secondary','file')))
+    if(c.modelo||c.impreso||c.copia)nodo.append(fila(principal(f,c),c.modelo?link(t('Modelo en blanco','Modelo en branco'),c.modelo,'textLink'):null))
     else nodo.append(nota(t('Si dispones de un PDF rellenable del trámite, puedes abrirlo aquí. También puedes usar la hoja de preparación.','Se tes un PDF que se poida cubrir para este trámite, podes abrilo aquí. Tamén podes usar a folla de preparación.')))
     const host=el('div','pdfLocal')
     const instrucions=el('details','paper',el('summary','',t('Cómo terminar el trámite','Como rematar o trámite')))
@@ -352,18 +379,18 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
     const chat=el('article','chatThread tramite')
     const top=el('div','chatTop',el('span','chatTopic',icon('file',19),f.official?f.id:t('Orientación','Orientación')),
       button(t('Borrar y salir','Borrar e saír'),home,'textLink','close'))
-    const primeiraMensaxe=query&&normal(query)!==normal(id)&&query.length<140?query:f.title
+    const primeiraMensaxe=query&&!([id,f.title].map(normal).includes(normal(query)))&&query.length<140?query:''
     const anteriorBtn=back?button(t('Volver a resultados','Volver aos resultados'),back,'textLink','list'):null
     chat.append(top)
     const heads=el('div','chatHistory')
     if(fase==='portada'){
       if(anteriorBtn)heads.append(anteriorBtn)
-      heads.append(el('div','chatMine',primeiraMensaxe))
+      if(primeiraMensaxe)heads.append(el('div','chatMine',primeiraMensaxe))
     }else{
       const tema=button(el('span','',f.title),()=>ir('portada'),'topicBack','back')
       heads.append(tema,el('div','chatMine',e[fase]||e.datos))
     }
-    chat.append(heads)
+    if(heads.childElementCount)chat.append(heads)
     const panel=el('div','chatPanel')
     const who=el('div','who',el('img'),'Atallo')
     who.firstChild.src='marca.svg';who.firstChild.alt=''
@@ -379,22 +406,28 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
     if(fase==='portada'){
       if(c.organo)panel.append(el('p','agency',c.organo))
       panel.append(nota(f.summary))
-      if(f.period)panel.append(el('p','prazo'+(c.pasado||c.futuro?' pechado':''),icon('calendar',17),f.period))
+      if(f.period){
+        panel.append(el('p','prazo'+(c.pasado||c.futuro?' pechado':''),icon('calendar',17),f.period))
+        const gardar=botonPrazos(reg,f.lang,button,t)
+        if(gardar)panel.append(gardar)
+      }
       const op=el('div','quickReplies',bot(e.lista,'lista'),bot(t('Preparar mi hoja','Preparar a miña folla'),'datos'),
         bot(f.official&&!c.poliza&&!c.pasado&&!c.futuro?e.sede:t('Cómo continuar','Como continuar'),'sede'))
-      panel.append(nota(destino(f,c)),op)
-      debuxarEntrada(panel)
-      const modelo=c.modelo&&!c.ruta
-      panel.append(fila(modelo?link(t('Abrir el modelo en blanco','Abrir o modelo en branco'),c.modelo,'primary','file'):null,
-        botonOficial(f,c,modelo?'secondary':'primary'),c.modelo?bot(e.modelo,'modelo','textLink'):null,
+      const modelo=principal(f,c)
+      panel.append(nota(destino(f,c)),fila(modelo,botonOficial(f,c,modelo?'secondary':'primary'),
         button(t('Ver ficha y lista','Ver a ficha e a lista'),detail,'textLink','list')))
-      const opc=el('details','paper',el('summary','',t('Más opciones','Máis opcións')),fila(!c.modelo&&!c.pasado&&!c.futuro&&!c.poliza?bot(e.modelo,'modelo','textLink'):null,bot(e.perfil,'perfil','textLink'),f.official?bot(e.persoas,'persoas','textLink'):null,f.official?bot(e.prazo,'prazo','textLink'):null,f.official?bot(e.taxas,'taxas','textLink'):null))
+      panel.append(op)
+      debuxarEntrada(panel)
+      anexos(panel,f,c)
+      const opc=el('details','paper',el('summary','',t('Más opciones','Máis opcións')),fila(c.modelo?link(t('Modelo en blanco','Modelo en branco'),c.modelo,'textLink'):null,!c.pasado&&!c.futuro&&!c.poliza?bot(t('Abrir un PDF propio','Abrir un PDF propio'),'modelo','textLink'):null,bot(e.perfil,'perfil','textLink'),f.official?bot(e.persoas,'persoas','textLink'):null,f.official?bot(e.prazo,'prazo','textLink'):null,f.official?bot(e.taxas,'taxas','textLink'):null))
       panel.append(opc)
     }else if(fase==='lista'){
       panel.append(nota(f.guided?f.summary:t('Esta es una lista de preparación. Consulta los requisitos exactos y los anexos del procedimiento antes de presentar.','Usa esta lista para preparar o trámite. Antes de presentar a solicitude, consulta os requisitos e os anexos na ficha oficial.')))
       listaPasos(panel,f,c)
-      panel.append(fila(oficial(f.official?t('Documentación oficial','Documentación oficial'):t('Fuente oficial','Fonte oficial'),'#DS005'),c.modelo?link(t('Modelo de solicitud','Modelo de solicitude'),c.modelo,'textLink'):null,c.guia?link(t('Guía oficial en PDF','Guía oficial en PDF'),c.guia,'textLink'):null))
+      panel.append(fila(principal(f,c),oficial(f.official?t('Documentación oficial','Documentación oficial'):t('Fuente oficial','Fonte oficial'),'#DS005'),c.guia?link(t('Guía oficial en PDF','Guía oficial en PDF'),c.guia,'textLink'):null))
+      anexos(panel,f,c)
     }else if(fase==='datos'){
+      if(c.modelo||c.impreso||c.copia)panel.append(fila(principal(f,c,'secondary')))
       datos(panel,f,c)
       if(!c.pasado&&!c.futuro&&!c.poliza)panel.append(fila(bot(t('Ya tengo un PDF rellenable','Xa teño un PDF para cubrir'),'modelo','textLink')))
     }else if(fase==='revisar')borrador(panel,f,c)
@@ -408,9 +441,13 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
         el('h3','subHead',t('En la sede de la Xunta','Na sede da Xunta')),
         nota(t('Consulta tus datos en «Área privada → Mi perfil → Datos personales». Al anexar documentos puedes elegir «Acciones → Buscar en documentos ya presentados».','Consulta os teus datos en «Área privada → O meu perfil → Datos persoais». Ao anexar documentos podes escoller «Accións → Buscar en documentos xa presentados».')),
         fila(link(t('Datos personales','Datos persoais'),help+'actualizar-meus-datos-na-carpeta-cidada','textLink'),link(t('Recuperar documentos','Recuperar documentos'),help+'achegar-documentacion-presentada','textLink')))
-    }else if(fase==='prazo')panel.append(nota(f.period||f.summary),fila(oficial(t('Confirmar el plazo','Confirmar o prazo'),'#DS003')))
+    }else if(fase==='prazo')panel.append(nota(f.period||f.summary),fila(botonPrazos(reg,f.lang,button,t),oficial(t('Confirmar el plazo','Confirmar o prazo'),'#DS003')))
     else if(fase==='persoas')panel.append(nota(f.audience.join(' · ')||f.summary),fila(oficial(t('Consultar requisitos','Consultar requisitos'),'#DS002')))
     else if(fase==='taxas')panel.append(nota(t('Comprueba en la ficha si hay una tasa, el importe vigente y las posibles exenciones antes de pagar.','Consulta na ficha se tes que pagar algunha taxa, cal é o importe e que exencións hai.')),fila(oficial(t('Consultar a ficha oficial','Consultar a ficha oficial'))))
+    if(f.official&&['persoas','prazo','taxas'].includes(fase)){
+      const consulta=impresos.requisitos(f,fase==='persoas'?'audience':fase==='prazo'?'period':'documents')
+      if(consulta)panel.append(consulta)
+    }
     if(!['portada','datos','revisar','pdf'].includes(fase)){
       panel.append(el('div','quickReplies',bot(e.datos,'datos'),fase==='lista'?(c.pasado||c.futuro||c.poliza?null:bot(e.modelo,'modelo')):bot(e.lista,'lista'),fase==='sede'?bot(e.perfil,'perfil'):bot(e.sede,'sede')))
       if(fase!=='modelo')debuxarEntrada(panel)

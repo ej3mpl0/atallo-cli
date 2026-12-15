@@ -1,0 +1,110 @@
+.anexoFila,.pdfCab,.pdfCab>div,.pdfBarra>div,.pdfLinks,.pdfSaida,.pdfAviso,.pdfAvance,.pdfOpcion,.pdfAccions{display:flex;align-items:center;gap:10px}
+.anexoFila{justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);font-size:.94rem;overflow-wrap:anywhere}
+.anexoFila .secondary{padding:7px 12px;font-size:.88rem;min-height:40px}
+.anexoTipo{font-size:.73rem;color:var(--gray);font-weight:700;margin-right:8px}
+dialog.impreso{padding:0;width:min(1440px,96vw);max-width:100%;height:94dvh;max-height:100dvh;overflow:hidden}
+dialog.impreso[open]{display:flex;flex-direction:column}
+.pdfCab{padding:11px 20px;justify-content:space-between;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pdfCab>div>svg{color:var(--blue)}
+.impreso .pdfCab h2{margin:0;font:650 1.05rem/1.2 DM,system-ui,sans-serif;letter-spacing:-.02em}
+.pdfBarra>div{gap:0}
+.pdfBarra{margin-inline:auto}
+.pdfPechar,.pdfIcon,.pdfTexto,.pdfNivel{font-size:.9rem;font-weight:600;min-width:36px;height:36px;padding:4px;line-height:1;display:grid;place-items:center;border-radius:8px}
+.pdfPechar{background:var(--faint)}
+.pdfIcon{font:400 1.4rem/1 system-ui}
+.pdfPechar:hover,.pdfIcon:hover,.pdfTexto:hover,.pdfNivel:hover,.pdfTexto[aria-pressed=true]{background:#e5edfe;color:var(--blue)}
+.pdfNumero,.pdfNivel{min-width:54px;font-size:.88rem;text-align:center;font-variant-numeric:tabular-nums}
+.pdfTexto{padding:5px 10px;border:1px solid var(--line);color:var(--blue)}
+.pdfCentro{min-height:0;flex:1;display:flex}
+.pdfPapel{flex:1;min-width:0;background:#edf1f8;padding:12px;overflow:auto;overscroll-behavior:contain}
+.pdfPapel:focus-visible{outline-offset:-3px}
+.pdfFolla{position:relative;background:white;box-shadow:0 2px 15px #1c3e6e1f;margin:auto;container-type:inline-size}
+.pdfFolla canvas{display:block;width:100%;height:100%}
+.pdfCargando{text-align:center;padding:36px 12px}
+.pdfFolla.pdfEngadindo{cursor:crosshair;outline:2px solid #6c93ff}
+.pdfEngadindo .pdfEntrada{pointer-events:none}
+.impreso .pdfEntrada{appearance:auto;position:absolute;display:block;min-width:0;min-height:0;resize:none;margin:0;padding:0 2px;background:#325aff18;border:none;outline:1px solid #244de445;outline-offset:-1px;border-radius:0;color:#142d6a;font:normal 14px/1.1 Arial,sans-serif;accent-color:var(--blue);overflow:hidden}
+.impreso .pdfEntrada:is([type=checkbox],[type=radio]){padding:0;cursor:pointer;outline-color:#4164bd}
+.impreso .pdfEntrada:is(:hover,.seleccionado,:focus-visible){background-color:#ecf3ff;outline:2px solid var(--blue);z-index:2}
+.impreso .pdfEntrada.pdfLibre{background:#ffdf7859;outline:1px dashed #846702}
+.impreso .pdfEntrada::-webkit-calendar-picker-indicator{display:none!important}
+.pdfEspera{margin:auto;max-width:480px;padding:16px;max-height:100%;overflow:auto}
+.pdfEspera strong{font:500 1.8rem/1.1 var(--serif)}
+.pdfEspera label{display:block;background:var(--faint);padding:16px;border-radius:12px;font-size:.92rem;margin:16px auto}
+.pdfEspera input{margin-top:12px;display:block;max-width:100%}
+.pdfLateral{background:white;flex:none;width:clamp(290px,28vw,360px);padding:22px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;overscroll-behavior:contain}
+.pdfIntro strong{font:500 1.65rem/1.15 var(--serif);letter-spacing:-.03em}
+.pdfLateral p{font-size:.93rem;margin:10px 0;overflow-wrap:anywhere}
+.pdfLateral .pdfNome{font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.pdfFinal{margin-top:auto}
+.pdfCampo:empty,.pdfEstado:empty,.pdfSaida:empty{display:none}
+.pdfCampo{padding:14px;background:var(--faint);border-radius:12px}
+.pdfEtiqueta{display:block;font-weight:600;font-size:.9rem}
+.pdfCopia:not([type=checkbox],[type=radio]){background:white;display:block;width:100%;border:1px solid #b1c6ec;border-radius:7px;margin-top:8px;padding:8px;min-height:40px}
+.pdfCopia:is([type=checkbox],[type=radio]){width:20px;height:20px;accent-color:var(--blue);flex:none}
+.pdfAvance{justify-content:flex-end;gap:6px;margin-top:8px}
+.pdfAvance .pdfIcon{color:var(--blue);background:white;font-size:1.15rem;border:1px solid var(--line)}
+.pdfAvance .textLink{padding:0 4px;font-size:.85rem}
+.pdfAccions{align-items:stretch;flex-direction:column;gap:8px}
+.pdfEstado{font-size:.9rem;color:var(--blue);margin-bottom:10px}
+.pdfErro{color:#982711}
+.pdfLinks,.pdfSaida{flex-wrap:wrap;gap:12px}
+.pdfSaida{margin:4px 0 15px}
+.pdfSaida details{margin:0;min-width:0;width:100%}
+.pdfSaida .summaryLine{grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;padding:8px 0;font-size:.92rem;overflow-wrap:anywhere}
+.pdfSaida .summaryLine button{grid-area:1/2/3/3;min-height:40px}
+.pdfSaida .summaryLine .small{font-size:.8rem}
+.pdfSaida .chatNote{font-size:.85rem}
+.pdfLateral .pdfAviso{font-size:.82rem;justify-content:center;gap:6px;color:var(--gray)}
+.pdfInstrucions{border-top:1px solid var(--line);font-size:.92rem}
+.pdfInstrucions p{font-size:.87rem}
+.pdfRetomar label{display:block;line-height:1.45;font-size:.87rem}
+.pdfRetomar input{display:block;margin:10px 0;max-width:100%}
+@media(max-width:850px){
+  dialog.impreso{height:100dvh;width:100vw;border-radius:0}
+  .pdfCab{padding:6px 12px;gap:6px}
+  .pdfCab>div{gap:4px}
+  .pdfCab>div:first-child>svg{display:none}
+  .pdfCentro{flex-direction:column}
+  .pdfPapel{min-height:0}
+  .pdfLateral{border-top:1px solid var(--line);width:100%;padding:10px 14px;gap:10px;display:block;max-height:42dvh}
+  .pdfIntro strong,.pdfLateral .pdfNome{display:none}
+  .pdfLateral .pdfAxuda{font-size:.84rem;margin:0 0 8px;line-height:1.28}
+  .pdfLateral:has(.pdfCampo:not(:empty)) .pdfIntro:not(:has(.textLink)){display:none}
+  .pdfLateral:has(.pdfCampo:not(:empty)) .pdfAxuda{display:none}
+  .pdfLateral:has(.pdfCampo:not(:empty)) .pdfIntro:has(button:disabled){display:none}
+  .pdfCab:has(.pdfTexto[aria-pressed=true])+.pdfCentro .pdfIntro{display:block!important}
+  .pdfCab:has(.pdfTexto[aria-pressed=true])+.pdfCentro .pdfAxuda{display:block}
+  .pdfCampo{padding:0;background:white;display:flex;align-items:end;gap:6px;margin:6px 0 10px}
+  .pdfCampo label{flex:1;min-width:0}
+  .pdfCopia:not([type=checkbox],[type=radio]){margin-top:4px;line-height:1.15;height:40px;font-size:16px}
+  .pdfEtiqueta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.81rem}
+  .pdfAvance{margin:0;gap:4px}
+  .pdfCampo:has(.pdfAvance>:nth-child(4)){flex-direction:column;align-items:stretch}
+  .pdfCampo:has(.pdfAvance>:nth-child(4)) .pdfAvance{justify-content:space-between}
+  .pdfAccions{flex-direction:row}
+  .pdfAccions>*{flex:1;min-height:42px;padding:7px;gap:4px;font-size:.85rem}
+  .pdfAccions svg{display:none}
+  .pdfAviso,.pdfInstrucions,.pdfEstado{font-size:.8rem;margin:5px 0}
+  .pdfInstrucions summary{padding:3px 0}
+  .pdfFinal .pdfAviso{margin:6px auto}
+}
+@media(max-width:630px){
+  .pdfBarra{order:3;flex:0 0 100%;justify-content:space-between}
+  .pdfCab>.pdfBarra{gap:0}
+  .pdfNumero,.pdfNivel{min-width:44px;font-size:.82rem}
+  .pdfIcon{min-width:31px;height:34px}
+  .pdfTexto{font-size:.8rem;padding:3px 6px}
+  .anexoFila .secondary svg{display:none}
+}
+@media(max-width:350px){
+  .pdfIcon{min-width:28px}
+  .pdfBarra .pdfTexto{padding:4px}
+}
+@media(max-height:500px){
+  .pdfCab{padding-block:3px}
+  .pdfCab h2{font-size:.94rem}
+  .pdfLateral{max-height:38dvh;padding-block:5px}
+}
+.pdfRevision:empty{display:none}
+.pdfRevision{color:#88420f;background:#fff7e6;padding:8px 10px;border-radius:8px;font-size:.88rem;line-height:1.35}
