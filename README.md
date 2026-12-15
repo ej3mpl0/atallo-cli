@@ -1,6 +1,6 @@
 # <img src="web/marca.svg" width="38" alt=""> Atallo
 
-Atallo is a CLI and local web app for searching the Xunta de Galicia’s public service catalogue, checking deadlines and preparing forms. Both interfaces use the same rule-based search in **Galician** (default) and **Spanish**, with no AI model or API key.
+Atallo helps you search the Xunta de Galicia’s public service catalogue, check deadlines and prepare forms in your browser or terminal. Both interfaces use the same rule-based search in **Galician** (default) and **Spanish**, with no AI model or API key.
 
 [Quick start](#quick-start) · [CLI reference](#cli-reference) · [Deadlines](#deadlines-and-history) · [Offline use](#offline-use) · [API and tests](#developer-reference) · [Wiki](https://github.com/ej3mpl0/atallo-cli/wiki)
 
@@ -140,7 +140,7 @@ In **Calendario**, filter by date, title or code. **Descargar .ics** exports a s
 
 ## Catalogue updates
 
-Atallo starts with the catalogue in `web/` and saves updates in `.atallo/`, which Git ignores. Short queries can return the previous snapshot during a background refresh. Select **Actualizar agora** to refresh from the web app. Run `node atallo.mjs actualizar` to wait for the result in the terminal.
+The local app starts with the catalogue in `web/` and saves updates in `.atallo/`, which Git ignores. Short queries can return the previous snapshot during a background refresh. Select **Actualizar agora** to refresh from the local web app. Run `node atallo.mjs actualizar` to wait for the result in the terminal.
 
 <details>
 <summary>Refresh schedule and data quality checks</summary>
@@ -153,6 +153,14 @@ Atallo starts with the catalogue in `web/` and saves updates in `.atallo/`, whic
 </details>
 
 ## Developer reference
+
+### Static hosting on Vercel
+
+Import the repository root with the **Other** preset. [vercel.json](vercel.json) skips installation and compilation and serves only [web/](web/). Images, fonts and PDF workers load directly as static files. The app uses no Vercel Functions, Image Optimization, analytics or scheduled jobs.
+
+The hosted app reads the catalogue, history and calendar bundled with each deployment. To publish newer data, refresh the bundled files, review the changes and push them to the production branch. Local updates in `.atallo/` stay on your machine.
+
+In the hosted app, requirements link to the Xunta. For supported forms, open the original, save the blank PDF and select it in Atallo. Your browser checks the template before you edit. Run the [local app](#quick-start) for automatic catalogue refreshes, direct form downloads and linked terminal sessions.
 
 <details>
 <summary>Local HTTP API</summary>

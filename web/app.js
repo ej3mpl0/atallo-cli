@@ -185,7 +185,8 @@ function avisoSync(){
   const parcial=data.aperturas?.pending?.length||data.aperturas?.checked&&data.aperturas.checked!==data.date
   const msg=estado==='checking'?t('Comprobando la guía de la Xunta…','Comprobando a guía da Xunta…')
     :estado==='error'?t('No se pudo actualizar. ','Non se puido actualizar. ')+fecha
-    :estado==='idle'||!loopback?t('Copia local · ','Copia local · ')+stamp
+    :!loopback?t('Catálogo publicado · ','Catálogo publicado · ')+stamp
+    :estado==='idle'?'Copia local · '+stamp
     :parcial?t('Aperturas pendientes de revisión. ','Aperturas pendentes de revisión. ')+fecha:fecha
   host.dataset.status=estado||''
   host.querySelector('span').textContent=msg
@@ -970,12 +971,7 @@ function terminal() {
     }
   },'secondary','copy')
   const actions = el('div','btnline',copy)
-  if (!loopback) {
-    const a=el('a','primary','Descargar Atallo.zip')
-    a.href='./Atallo.zip'
-    a.download='Atallo.zip'
-    actions.prepend(a)
-  }
+  if (!loopback) actions.prepend(link('Descargar Atallo (.zip)','https://github.com/ej3mpl0/atallo-cli/archive/refs/heads/main.zip','primary'))
   modal(t('Atallo en la terminal','Atallo no terminal'),
     p(loopback?t('Ejecuta este comando desde la carpeta de Atallo.','Executa esta orde desde o cartafol de Atallo.'):t('Descomprime el archivo y ejecuta el comando dentro de la carpeta de Atallo con Node.js 22 o 24. Para actualizar la guía y consultar requisitos instala Python 3.9 o posterior.','Descomprime o ficheiro e executa a orde no cartafol de Atallo con Node.js 22 ou 24. Para actualizar a guía e consultar requisitos instala Python 3.9 ou posterior.')),
     pre,actions,
@@ -986,7 +982,8 @@ function sources() {
   modal(t('Fuentes y datos','Fontes e datos'),
     p(link(t('Guía de procedimientos y servicios de la Xunta de Galicia','Guía de procedementos e servizos da Xunta de Galicia'),data.source)),
     p(t('Copia del ','Copia do ')+snapshot()+' · '+format(data.items.length)+' '+t('fichas en castellano y gallego. La Xunta actualiza el catálogo a diario. Confirma los requisitos y plazos de cada convocatoria en la ficha oficial.','fichas en castelán e galego. A Xunta actualiza o catálogo a diario. Confirma os requisitos e prazos de cada convocatoria na ficha oficial.')),
-    p(t('Atallo completa la descarga diaria con convocatorias anunciadas en la sede. El catálogo también incluye un archivo de convocatorias anteriores y bajas detectadas.','Atallo completa a descarga diaria con convocatorias anunciadas na sede. O catálogo tamén inclúe un arquivo de convocatorias anteriores e baixas detectadas.')),
+    p(loopback?t('Atallo completa la descarga diaria con convocatorias anunciadas en la sede. El catálogo también incluye un archivo de convocatorias anteriores y bajas detectadas.','Atallo completa a descarga diaria con convocatorias anunciadas na sede. O catálogo tamén inclúe un arquivo de convocatorias anteriores e baixas detectadas.')
+      :t('Esta web usa el catálogo de la última publicación de Atallo. Para actualizarlo automáticamente desde la Xunta, descarga Atallo desde Terminal y ejecútalo en tu equipo.','Esta web usa o catálogo da última publicación de Atallo. Para actualizalo automaticamente desde a Xunta, descarga Atallo desde Terminal e execútao no teu equipo.')),
     p(t('Atallo ha adaptado los datos de la Xunta al formato JSON y ha añadido orientaciones propias para algunas consultas.','Atallo adaptou os datos da Xunta ao formato JSON e engadiu orientacións propias para algunhas consultas.')),
     p(link(t('Directorio oficial de la Xunta','Directorio oficial da Xunta'),'https://dirof.xunta.gal/diroficial/v2/')),
     p(t('Datos adaptados bajo licencia ','Datos adaptados baixo licenza '),link('CC BY-SA 4.0',data.license),'.'),

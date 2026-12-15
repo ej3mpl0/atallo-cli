@@ -1,0 +1,14 @@
+/*
+!/vercel.json
+!/web/
+/web/*
+!/web/index.html
+!/web/*.js
+!/web/*.mjs
+!/web/*.css
+!/web/*.json
+!/web/*.bin
+!/web/*.png
+!/web/*.svg
+!/web/*.woff2
+!/web/*.txt
