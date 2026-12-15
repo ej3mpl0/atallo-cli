@@ -12,6 +12,7 @@ import { arquivo, buscarArquivo, fichaArquivo } from './arquivo.mjs'
 import { conDocumentos, idModelo } from './documentos.mjs'
 import { crearImpresos } from './impresos.mjs'
 import { pescaVixente } from './impreso-campos.mjs'
+import { cargarCatalogo } from './publicacion.mjs'
 
 const $ = id => document.getElementById(id)
 const loopback = location.hostname === '127.0.0.1' && location.protocol === 'http:' && !!document.querySelector('meta[name=atallo-local]')
@@ -86,7 +87,8 @@ const placeholder = () => {
 small.addEventListener('change',placeholder)
 
 let engine, data, servizos, rexistros, session, view = null, pending = Promise.resolve()
-let historial, anteriores=[], syncState, updating=false, syncTimer, franxa, newData
+let historial, anteriores=[], syncState, updating=false, syncTimer, franxa, newData, copia
+let seguinteConsulta=0
 const sections={calendar:calendario,history:cambios}
 const areas={calendar:'calendario',history:'cambios'}
 const estadoArea={calendar:{},history:{}}
@@ -109,18 +111,6 @@ async function post(name, body = {}) {
   if (!res.ok) throw Error(res.status)
   return res.json()
 }
-async function cargarCatalogo() {
-  const get=async name=>{
-    const response=await fetch('./'+name+'.json',{cache:'no-store',mode:'same-origin',redirect:'error'})
-    if(!response.ok)throw Error(response.status)
-    return response.json()
-  }
-  const [catalog,guides,extras,docs,log,indice]=await Promise.all([
-    get('catalogo'),get('guias'),get('servizos').catch(()=>({})),
-    get('documentos').catch(()=>({})),get('cambios').catch(()=>null),get('arquivo').catch(()=>null)
-  ])
-  return {catalog,guides,extras,docs,log,indice}
-}
 function prazosActuais(catalog){
   const hoxe=hoxeMadrid(),hora=horaMadrid()
   const cambios=catalog.items.filter(r=>r.start===hoxe||r.end===hoxe).map(r=>{
@@ -129,8 +119,10 @@ function prazosActuais(catalog){
   })
   return [hoxe,...cambios].join(' ')
 }
-function instalar({catalog,guides,extras,docs,log,indice}){
+function instalar(datos){
+  const {catalog,guides,extras,docs,log,indice}=datos
   const siguiente=motor(catalog,guides)
+  copia=datos
   data=catalog
   engine=siguiente
   servizos=conDocumentos(extras,docs)
@@ -183,24 +175,27 @@ function avisoSync(){
   const stamp=data.checkedAt?new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}).format(new Date(data.checkedAt)):snapshot()
   const fecha=t('Última comprobación · ','Última comprobación · ')+stamp
   const parcial=data.aperturas?.pending?.length||data.aperturas?.checked&&data.aperturas.checked!==data.date
-  const msg=estado==='checking'?t('Comprobando la guía de la Xunta…','Comprobando a guía da Xunta…')
+  const atrasada=!loopback&&Date.now()-Date.parse(data.checkedAt)>8*3600000
+  const msg=estado==='checking'?(loopback?t('Comprobando la guía de la Xunta…','Comprobando a guía da Xunta…'):t('Buscando cambios publicados…','Buscando cambios publicados…'))
     :estado==='error'?t('No se pudo actualizar. ','Non se puido actualizar. ')+fecha
-    :!loopback?t('Catálogo publicado · ','Catálogo publicado · ')+stamp
+    :atrasada?t('Comprueba los plazos en la sede. ','Comproba os prazos na sede. ')+fecha
     :estado==='idle'?'Copia local · '+stamp
     :parcial?t('Aperturas pendientes de revisión. ','Aperturas pendentes de revisión. ')+fecha:fecha
-  host.dataset.status=estado||''
+  host.dataset.status=atrasada?'error':estado||''
   host.querySelector('span').textContent=msg
   const btn=host.querySelector('button')
   const espera=syncState?.manualAt>Date.now()&&estado!=='checking'
   btn.disabled=estado==='checking'||updating||espera
-  btn.title=espera?t('Espera unos segundos antes de volver a comprobar.','Agarda uns segundos antes de volver comprobar.'):
-    t('Buscar cambios en la guía de la Xunta','Buscar cambios na guía da Xunta')
-  btn.hidden=!loopback||estado==='idle'
+  btn.title=espera?t('Espera unos segundos antes de volver a comprobar.','Agarda uns segundos antes de volver comprobar.')
+    :loopback?t('Buscar cambios en la guía de la Xunta','Buscar cambios na guía da Xunta')
+    :t('Comprobar la última versión publicada por Atallo','Comprobar a última versión publicada por Atallo')
+  btn.hidden=loopback&&estado==='idle'
 }
 function indicador(){
   const mensaje=el('span')
   mensaje.setAttribute('role','status')
-  const n=el('div','syncInfo',mensaje,button(t('Actualizar ahora','Actualizar agora'),()=>comprobar(true),'textLink','refresh'))
+  const label=loopback?t('Actualizar ahora','Actualizar agora'):'Buscar cambios'
+  const n=el('div','syncInfo',mensaje,button(label,()=>comprobar(true),'textLink','refresh'))
   n.id='syncInfo'
   return n
 }
@@ -215,22 +210,36 @@ function aplicarPendiente(){
   }
   drawLabels()
 }
-async function comprobar(manual=false){
+async function comprobar(manual=false,visible=false){
   if(updating)return
   clearTimeout(syncTimer)
   updating=true
   if(manual){syncState={status:'checking'};avisoSync()}
+  const actual=newData||copia
+  const cambioPrazo=franxa!==prazosActuais(actual.catalog)
   try{
-    syncState=loopback?await post(manual?'actualizar':'sincronizacion'):{status:'idle'}
-    const actual=newData?.catalog||data
-    if((syncState.checkedAt&&syncState.checkedAt!==actual.checkedAt)||franxa!==prazosActuais(actual)){
-      newData=await cargarCatalogo()
+    if(loopback){
+      syncState=await post(manual?'actualizar':'sincronizacion')
+      if(syncState.checkedAt&&syncState.checkedAt!==actual.catalog.checkedAt)
+        newData=await cargarCatalogo({local:true})
+    }else if(!document.hidden&&(manual||visible||cambioPrazo||Date.now()>=seguinteConsulta)){
+      const nova=await cargarCatalogo({anterior:actual})
+      if(nova)newData=nova
+      seguinteConsulta=Date.now()+5*60000
+      syncState={status:'ok'}
+    }
+  }catch{
+    syncState={status:'error'}
+    seguinteConsulta=Date.now()+60000
+  }
+  finally{
+    updating=false
+    // O calendario segue avanzando mesmo se falla a conexión.
+    if(cambioPrazo&&!newData)newData=actual
+    if(newData){
       franxa=prazosActuais(newData.catalog)
       aplicarPendiente()
     }
-  }catch{syncState={status:'error'}}
-  finally{
-    updating=false
     avisoSync()
     const espera=syncState.manualAt-Date.now()
     syncTimer=setTimeout(()=>comprobar(),syncState.status==='checking'?1500:espera>0?Math.min(espera+100,60000):60000)
@@ -983,7 +992,7 @@ function sources() {
     p(link(t('Guía de procedimientos y servicios de la Xunta de Galicia','Guía de procedementos e servizos da Xunta de Galicia'),data.source)),
     p(t('Copia del ','Copia do ')+snapshot()+' · '+format(data.items.length)+' '+t('fichas en castellano y gallego. La Xunta actualiza el catálogo a diario. Confirma los requisitos y plazos de cada convocatoria en la ficha oficial.','fichas en castelán e galego. A Xunta actualiza o catálogo a diario. Confirma os requisitos e prazos de cada convocatoria na ficha oficial.')),
     p(loopback?t('Atallo completa la descarga diaria con convocatorias anunciadas en la sede. El catálogo también incluye un archivo de convocatorias anteriores y bajas detectadas.','Atallo completa a descarga diaria con convocatorias anunciadas na sede. O catálogo tamén inclúe un arquivo de convocatorias anteriores e baixas detectadas.')
-      :t('Esta web usa el catálogo de la última publicación de Atallo. Para actualizarlo automáticamente desde la Xunta, descarga Atallo desde Terminal y ejecútalo en tu equipo.','Esta web usa o catálogo da última publicación de Atallo. Para actualizalo automaticamente desde a Xunta, descarga Atallo desde Terminal e execútao no teu equipo.')),
+      :t('Atallo revisa la guía de la Xunta automáticamente. Esta página busca cambios cada cinco minutos y al volver a la pestaña. Si estás preparando una solicitud, conserva tus respuestas y aplica los cambios al salir del trámite.','Atallo revisa a guía da Xunta automaticamente. Esta páxina busca cambios cada cinco minutos e ao volver á lapela. Se estás a preparar unha solicitude, conserva as túas respostas e aplica os cambios ao saír do trámite.')),
     p(t('Atallo ha adaptado los datos de la Xunta al formato JSON y ha añadido orientaciones propias para algunas consultas.','Atallo adaptou os datos da Xunta ao formato JSON e engadiu orientacións propias para algunhas consultas.')),
     p(link(t('Directorio oficial de la Xunta','Directorio oficial da Xunta'),'https://dirof.xunta.gal/diroficial/v2/')),
     p(t('Datos adaptados bajo licencia ','Datos adaptados baixo licenza '),link('CC BY-SA 4.0',data.license),'.'),
@@ -1020,7 +1029,11 @@ function changeLanguage(next) {
 async function start() {
   let code = loopback ? new URLSearchParams(location.hash.slice(1)).get('enlace') : null
   if (code) history.replaceState(null,'',location.pathname)
-  instalar(await cargarCatalogo())
+  instalar(await cargarCatalogo({local:loopback}))
+  if(!loopback){
+    seguinteConsulta=Date.now()+5*60000
+    syncState={status:'ok'}
+  }
   if (loopback&&(code||document.querySelector('meta[name=atallo-sesion]'))) {
     try {
       session = code ? await post('vincular',{code}) : await post('estado')
@@ -1069,7 +1082,8 @@ async function start() {
     const id=new URL(location.href).searchParams.get('chat')
     if(id&&(ficha(id)||anteriores.some(r=>r.id===id)))await search(id)
   }
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)comprobar()})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)comprobar(false,true)})
+  if(!loopback)window.addEventListener('online',()=>comprobar(false,true))
   void comprobar()
 }
 $('form').onsubmit=e=>e.preventDefault()

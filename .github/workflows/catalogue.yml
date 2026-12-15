@@ -1,0 +1,47 @@
+name: Refresh Xunta catalogue
+
+on:
+  schedule:
+    # Check the same Madrid deadlines as the CLI. Most runs skip the download.
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-xunta-catalogue
+  cancel-in-progress: false
+
+jobs:
+  catalogue:
+    if: github.repository == 'ej3mpl0/atallo-cli' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Check dates, refresh and validate public data
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            node scripts/actualizar-web.mjs --force
+          else
+            node scripts/actualizar-web.mjs
+          fi
+
+      - name: Publish the snapshot for the static site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- web/catalogo.json web/servizos.json web/documentos.json web/cambios.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh Xunta catalogue and deadlines"
+          # A concurrent push to main must win. The next check will start from it.
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main

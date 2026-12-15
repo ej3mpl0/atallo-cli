@@ -9,6 +9,12 @@ const madrid = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'n
 const isoUTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$/
 const minuto = 60_000
 
+function marcaValida(marca,ahora){
+  if(typeof marca!=='string'||!isoUTC.test(marca))return false
+  const fecha=Date.parse(marca)
+  return fecha<=ahora&&new Date(fecha).toISOString().slice(0,19)===marca.slice(0,19)
+}
+
 function fresca(marca,ahora) {
   if (!marca) return false
   const fecha = Date.parse(marca)
@@ -23,6 +29,11 @@ function cambioDePrazo(marca,ahora,items){
   return items.some(r=>
     (r.start===dia&&horaValida(r.startTime)&&antes<r.startTime&&r.startTime<=hora)||
     (r.end===dia&&horaValida(r.endTime)&&antes<=r.endTime&&r.endTime<hora))
+}
+
+// O servidor local e a publicación da web usan os mesmos límites de Madrid.
+export function precisaActualizar({checkedAt,items},agora=Date.now()){
+  return !marcaValida(checkedAt,agora)||!fresca(checkedAt,agora)||cambioDePrazo(checkedAt,agora,items)
 }
 
 function ejecutar(programa,timeout,lanzar,segundoPlano) {
@@ -54,9 +65,7 @@ export function crearSincronizacion({
       const datos=await leerCatalogo()
       items=datos?.items
       const marca = datos?.checkedAt
-      if (typeof marca !== 'string' || !isoUTC.test(marca)) return null
-      const fecha = Date.parse(marca)
-      if (fecha <= ahora() && new Date(fecha).toISOString().slice(0,19) === marca.slice(0,19)) return marca
+      if(marcaValida(marca,ahora()))return marca
     } catch {
       // Un catálogo ausente ou ilexible tamén precisa unha comprobación.
     }
@@ -81,8 +90,7 @@ export function crearSincronizacion({
       status = 'idle'
       return estado()
     }
-    const momento=ahora()
-    if (manual || !fresca(anterior,momento) || cambioDePrazo(anterior,momento,items)) {
+    if (manual || precisaActualizar({checkedAt:anterior,items},ahora())) {
       await actualizar()
       const nova = await leerMarca()
       if (!fresca(nova,ahora())) throw new Error()

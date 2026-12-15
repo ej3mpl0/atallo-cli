@@ -9,7 +9,7 @@ Atallo helps you search the Xunta de Galicia’s public service catalogue, check
 
 ## Quick start
 
-Try the [hosted app](https://atallo-cli.vercel.app/) in a modern browser. Search for **Quero pescar** (“I want to fish”) or enter a procedure code such as `PE405A`. You can check the [calendar](https://atallo-cli.vercel.app/?vista=calendario), browse [changes](https://atallo-cli.vercel.app/?vista=cambios) and work with supported PDFs using the [published snapshot](#static-hosting-on-vercel).
+Try the [hosted app](https://atallo-cli.vercel.app/) in a modern browser. Search for **Quero pescar** (“I want to fish”) or enter a procedure code such as `PE405A`. You can check the [calendar](https://atallo-cli.vercel.app/?vista=calendario), browse [changes](https://atallo-cli.vercel.app/?vista=cambios) and work with supported PDFs. The [catalogue updates automatically](#catalogue-updates).
 
 For the CLI and local app, use **Node.js 22 or 24**. There are no packages to install. Automatic catalogue updates and live lookups of application requirements also need **Python 3.9+** and internet access.
 
@@ -182,12 +182,16 @@ In **Calendario**, filter by date, title or code. **Descargar .ics** exports a s
 
 ## Catalogue updates
 
+The website and the local app use the same refresh rules. Atallo checks the Xunta after six hours, when the date changes in Madrid and as published opening and closing times pass. Always confirm important deadlines on the official page.
+
+The [hosted app](https://atallo-cli.vercel.app/) updates even when your computer is off. A visible tab checks for a new publication every five minutes and when you return to it or reconnect. Choose **Buscar cambios** in the catalogue, calendar or history to check immediately. **Última comprobación** shows when Atallo last checked the source. If an application is open, Atallo keeps your answers in place and applies the new catalogue when you leave the procedure.
+
 The local app starts with the catalogue in `web/` and saves updates in `.atallo/`, which Git ignores. Short queries can return the previous snapshot during a background refresh. Select **Actualizar agora** to refresh from the local web app. Run `node atallo.mjs actualizar` to wait for the result in the terminal.
 
 <details>
 <summary>Refresh schedule and data quality checks</summary>
 
-- At startup, Atallo checks whether a refresh is due. The running server checks again after six hours, at midnight in Madrid and as published opening and closing times pass. No permanent service is installed.
+- The local app checks at startup and while the server is running. It installs no permanent service.
 - The updater rejects failed downloads, mismatched codes, editions or dates across languages, feeds below 500 entries and losses above 10% of the previous catalogue. It allows one writer at a time and can recover interrupted updates. An unreadable local catalogue falls back to the bundled copy.
 - The official portal supplements the daily RDF feeds with forms, times and upcoming openings. Atallo checks the first two pages and rotates through three more. Listings and attachments may lag. `node atallo.mjs actualizar --completo` checks all pages of open and upcoming procedures.
 - If published times conflict, Atallo shows only the date. If an announcement disappears while the application period may still be open, Atallo flags it for verification. Check the official page.
@@ -198,11 +202,13 @@ The local app starts with the catalogue in `web/` and saves updates in `.atallo/
 
 ### Static hosting on Vercel
 
-Import the repository root with the **Other** preset. [vercel.json](vercel.json) skips installation and compilation and serves only [web/](web/). Images, fonts and PDF workers load directly as static files. The app uses no Vercel Functions, Image Optimization, analytics or scheduled jobs.
+Import the repository root with the **Other** preset. [vercel.json](vercel.json) skips installation and compilation and serves only [web/](web/). Images, fonts and PDF workers load directly as static files. The app uses no Vercel Functions, Image Optimization, analytics or Vercel Cron Jobs.
 
-The hosted app reads the catalogue, history and calendar bundled with each deployment. To publish newer data, refresh the bundled files, review the changes and push them to the production branch. Local updates in `.atallo/` stay on your machine.
+[Refresh Xunta catalogue](https://github.com/ej3mpl0/atallo-cli/actions/workflows/catalogue.yml) runs in GitHub Actions. Every 15 minutes it checks whether a refresh is due. [Scheduled runs can be delayed](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Maintainers can select **Run workflow** on `main` to force a source check. The [workflow](.github/workflows/catalogue.yml) is restricted to this repository.
 
-In the hosted app, requirements link to the Xunta. For supported forms, open the original, save the blank PDF and select it in Atallo. Your browser checks the template before you edit. Run the [local app](#quick-start) for automatic catalogue refreshes, direct form downloads and linked terminal sessions.
+The [publisher](scripts/actualizar-web.mjs) validates the bilingual catalogue, services, documents and change history together. It commits only those public JSON files to `main`, which triggers a static Vercel deployment. A successful check can update the timestamp without adding a history entry. Failed checks leave the last published version available. The publisher never reads your local `.atallo/` directory.
+
+In the hosted app, requirements link to the Xunta. For supported forms, open the original, save the blank PDF and select it in Atallo. Your browser checks the template before you edit. Run the [local app](#quick-start) for direct form downloads and linked terminal sessions.
 
 <details>
 <summary>Local HTTP API</summary>
