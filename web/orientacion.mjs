@@ -1,11 +1,36 @@
 import {esPesca,entender} from './pesca.mjs'
 import {normal,aluguer,axuda} from './lingua.mjs'
 
-export const esEmenda=texto=>/\b(?:subsan\w*|emenda\w*|enmenda\w*|enmienda\w*)\b/.test(texto)
+// Unha petición de documentos pode ser unha emenda, unha xustificación
+// ou outra acción sobre un expediente. Non abrir unha nova solicitude
+// só porque a persoa lembre o código do procedemento orixinal.
+export function accionExpediente(texto){
+  const emenda=/\b(?:subsan\w*|emenda\w*|enmenda\w*|enmienda\w*)\b/.test(texto)
+  const aviso=/\b(?:requerimiento|requirimento|notificaci\w*)\b/.test(texto)
+  const pedido=/\b(?:me (?:han |estan )?(?:pedido|pide\w*|pedi\w*|solicita\w*|requir\w*)|pidenme|pideme|pediu\w*|pediron\w*|solicitanme|solicitoume|xunta (?:te |che )?(?:pide\w*|solicita\w*))\b/.test(texto)
+  const papeis=/\b(?:documentacion|documentos?|papeis|papel(?:es)?|anexos?)\b/.exec(texto)
+  const corrixir=/\b(?:correg\w*|corrij\w*|corrig\w*|corrix\w*)\b/.test(texto)&&
+    (aviso||/\b(?:solicitud|solicitude|expediente)\b/.test(texto)||
+      pedido&&(papeis||/\b(?:formulario|xunta|[a-z]{2}\d{3}[a-z])\b/.test(texto)))
+  const xustificar=/\b(?:justifica\w*|xustifica\w*)\b/.test(texto)&&
+    /\b(?:ayuda|axuda|subvencion|documentacion)\b/.test(texto)&&!/\b(?:justificante|xustificante)\b/.test(texto)
+  // As instrucións da Xunta non serven para notificacións doutros organismos.
+  if((aviso||emenda||papeis||corrixir||xustificar||/\bexpediente\b/.test(texto))&&
+    /\b(?:aeat|agencia (?:estatal de administracion )?tributaria|axencia tributaria|hacienda|facenda|sepe|dgt|inss|tgss|seguridad social|seguridade social|mec|ministerio|ayuntamiento|concello)\b/.test(texto)&&
+    !/\b(?:xunta|atriga)\b/.test(texto))return 'alleo'
+  if(emenda)return 'emenda'
+  if(/\b(?:borrador|sin presentar|sen presentar|antes de|inicial|primera|primeira|para (?:solicitar|pedir))\b/.test(texto))return
+  if(corrixir)return 'emenda'
+  if(xustificar)return 'xustificar'
+  if(/\b(?:requerimiento|requirimento)\b/.test(texto)||
+    aviso&&/\b(?:respon\w*|contest\w*)\b/.test(texto))return 'requirimento'
+  const achegar=/\b(?:falta\w*|aporta\w*|acheg\w*|adjunt\w*|adxunt\w*|anexar|enviar|envio|entreg\w*|subir\w*|subo)\b/.test(texto)
+  if(papeis&&(pedido||achegar)&&!/\bque $/.test(texto.slice(0,papeis.index)))return 'documentos'
+}
 
 // A pregunta serve para escoller unha xestión, nunca para determinar se a
 // persoa ten dereito a ela. As datas e as opcións saen da copia consultada.
-export function consultaGuiada(texto,lang,ficha,registros){
+export function consultaGuiada(texto,lang,ficha,registros,accion=accionExpediente(texto)){
   const t=(es,gl)=>lang==='es'?es:gl
   const get=id=>ficha(id,lang)
   const unica=id=>{
@@ -25,13 +50,22 @@ export function consultaGuiada(texto,lang,ficha,registros){
     }
     return ids.length?escoller(question,[...ids,portal]):unica(portal)
   }
-  // As instrucións da Xunta non serven para notificacións doutros organismos.
-  if(/\b(?:aeat|agencia estatal de administracion tributaria|hacienda|facenda|sepe|dgt|seguridad social|seguridade social)\b/.test(texto)&&
-    !/\b(?:xunta|atriga)\b/.test(texto)&&(/\b(?:notificaci\w*|requerimiento|requirimento|expediente)\b/.test(texto)||esEmenda(texto)))
-    return {items:[]}
-  if(esEmenda(texto)&&get('EMENDA'))return unica('EMENDA')
+  if(accion==='alleo')return {items:[]}
+  if(accion==='emenda')return unica('EMENDA')
+  if(accion==='xustificar')return unica('XUSTIFICAR')
+  if(accion==='requirimento')return escoller(t('¿Quieres abrir la notificación o responder a una subsanación?',
+    'Queres abrir a notificación ou responder a unha emenda?'),['NOTIFICA','EMENDA'])
+  if(accion==='documentos'){
+    const pregunta=t('¿Quieres completar una solicitud, justificar una ayuda o ver tu expediente?',
+      'Queres completar unha solicitude, xustificar unha axuda ou ver o teu expediente?')
+    return {...escoller(pregunta,['EMENDA','XUSTIFICAR','EXPEDIENTES']),comparando:true}
+  }
   if(/\bcita\b/.test(texto)){
     if(/\b(?:seguridad social|seguridade social|inss|tgss)\b/.test(texto))return unica('CITAINSS')
+    if(/\b(?:pediatra|pediatria|centro de salud|centro de saude)\b/.test(texto)&&
+      !/\b(?:privad\w*|hospital\w*|especialista|urgencias|urxencias)\b/.test(texto))return unica('CITASERGAS')
+    if(/\b(?:oficina de (?:empleo|emprego)|emprego galicia)\b/.test(texto)&&
+      !/\b(?:sepe|prestacion\w*|subsidio\w*|renov\w*)\b/.test(texto))return unica('CITAEMPREGO')
     if(/\b(?:xunta|012|chave365|fnmt)\b/.test(texto)&&
       !/\b(?:sergas|medic[ao]|emprego|empleo|paro|dni|pasaporte)\b/.test(texto))return unica('CITAXUNTA')
     if(/^(?:(?:quiero|quero|necesito|preciso) )?(?:(?:pedir|solicitar|sacar|reservar) )?(?:una |unha )?cita(?: previa)?$/.test(texto))
@@ -41,7 +75,7 @@ export function consultaGuiada(texto,lang,ficha,registros){
   // Un nacemento pode motivar varias xestións con organismos diferentes.
   // Respectar unha petición concreta antes de preguntar pola axuda galega.
   const nacemento=/\b(?:nacimiento|nacemento)\b/.test(texto)
-  const bebe=/\b(?:(?:(?:acabo de|voy a|vou) (?:ter|tener)|he tenido|me ha nacido|naceume) (?:un|una|unha) (?:hij[oa]|fill[oa]|nin[oa]|nen[oa]|bebe)|acaba de nacer|acabo de ser (?:madre|padre|nai|pai)|acabamos de ser (?:padres|pais))\b/.test(texto)
+  const bebe=/\b(?:(?:(?:acabo de|voy a|vou) (?:ter|tener)|he tenido|me ha nacido|naceume) (?:un|una|unha) (?:hij[oa]|fill[oa]|nin[oa]|nen[oa]|bebe)|acaba de nacer|acabo de ser (?:madre|padre|nai|pai)|acabamos de ser (?:padres|pais)|(?:acabo de dar|he dado) a luz)\b/.test(texto)
   const certificado=/\b(?:partida|certificad[oa]|certificacion)(?: literal)? de (?:nacimiento|nacemento)\b/.test(texto)
   const descanso=/\b(?:baja|baixa|prestacion|permiso) (?:por |de )?(?:maternidad[e]?|paternidad[e]?|nacimiento|nacemento)\b/.test(texto)||
     nacemento&&/\b(?:cuidado|coidado|inss)\b/.test(texto)
@@ -65,18 +99,6 @@ export function consultaGuiada(texto,lang,ficha,registros){
     if(/\b(?:(?:no puedo|non podo) (?:entrar|acceder)|bloquead\w*|problemas?)\b/.test(texto))
       return escoller(t('¿Quieres recuperar la clave o revisar el alta y la renovación de Chave365?',
         'Queres recuperar a clave ou revisar a alta e a renovación de Chave365?'),['RECUPERARCHAVE','PR001A'])
-  }
-  if(/\b(?:justifica\w*|xustifica\w*)\b/.test(texto)&&/\b(?:ayuda|axuda|subvencion|documentacion)\b/.test(texto)
-    &&!/\b(?:justificante|xustificante)\b/.test(texto))return unica('XUSTIFICAR')
-  if(/\b(?:requerimiento|requirimento)\b/.test(texto)){
-    return escoller(t('¿Quieres abrir la notificación o responder a una subsanación?',
-      'Queres abrir a notificación ou responder a unha emenda?'),['NOTIFICA','EMENDA'])
-  }
-  if(/\b(?:aporta\w*|achega\w*|enviar|entregar|subir)\b/.test(texto)&&
-    /\b(?:documentacion|documentos?|papeis|papeles)\b/.test(texto)&&
-    !/\b(?:inicial|primera|primeira|antes de|para (?:solicitar|pedir)|que (?:documentos?|papeis|papeles))\b/.test(texto)){
-    return escoller(t('¿Respondes a una subsanación, justificas una ayuda o buscas tu expediente?',
-      'Respondes a unha emenda, xustificas unha axuda ou buscas o teu expediente?'),['EMENDA','XUSTIFICAR','EXPEDIENTES'])
   }
   if(/\b(?:tarjeta|tarxeta) sanitaria europea\b/.test(texto))return {items:[]}
   const senEmprego=/\b(?:(?:perdi|perdin|he perdido) (?:el |mi |o |o meu )?|sin |sen )(?:trabajo|traballo|empleo|emprego)\b/.test(texto)
@@ -109,11 +131,18 @@ export function consultaGuiada(texto,lang,ficha,registros){
     return escoller(t('¿Buscas la tarjeta o el reconocimiento del grado de discapacidad?',
       'Buscas a tarxeta ou o recoñecemento do grao de discapacidade?'),['BS611B','BS210A'])
   }
+  if(/\b(?:madres? solteras?|padres? solteros?|nais? solteiras?|pais? solteiros?)\b/.test(texto)&&
+    !aluguer.test(texto)&&!/\b(?:discapacid\w*|dependen\w*|nacimiento|nacemento)\b/.test(texto)){
+    return escoller(t('¿Quieres revisar los requisitos del certificado de familia monoparental?',
+      'Queres revisar os requisitos do certificado de familia monoparental?'),['BS427A'])
+  }
 
   // Incluir novas convocatorias polo título, non polos códigos dun ano
   // concreto. Unha axuda xeral, un bono e unha renovación non son equivalentes.
-  const alugar=/\b(?:alugar|alquilar|alugo|alquilo)\b/.test(texto)
-  const habitacion=(alugar||aluguer.test(texto))&&/\b(?:habitacion|cuarto)\b/.test(texto)
+  const alugar=/\b(?:alug(?:ar|o|as?|amos|an|uei|ad[ao]s?)|alquil(?:ar|o|as?|amos|an|e|ad[ao]s?))\b/.test(texto)
+  const alugando=alugar||aluguer.test(texto)
+  const compartido=/\b(?:compart(?:ir|o|imos) (?:un )?piso|piso compartido)\b/.test(texto)
+  const habitacion=alugando&&/\b(?:habitacions?|habitaciones|cuartos?)\b/.test(texto)
   if(axuda.test(texto)&&/\b(?:autonomos?|autonomas?)\b/.test(texto)&&
     !aluguer.test(texto)&&!/\b(?:comunidad|comunidade|asociaci\w*|vivienda|vivenda)\b/.test(texto)){
     return programasDoPortal(t('¿Qué ayuda al trabajo autónomo buscas?','Que axuda ao traballo autónomo buscas?'),
@@ -124,21 +153,30 @@ export function consultaGuiada(texto,lang,ficha,registros){
     return programasDoPortal(t('¿Qué ayuda para comprar vivienda buscas?','Que axuda para mercar vivenda buscas?'),
       r=>r.id.startsWith('VI'),s=>compra.test(s)&&/\b(?:viviendas?|vivendas?)\b/.test(s),'COMPRAVIVENDA')
   }
-  if((alugar||aluguer.test(texto))&&/\b(?:parcela\w*|predio\w*|local(?:es)?|locais|(?:bajo|baixo) comercial|fianza\w*|pension\w*|turistic\w*|vehiculo\w*|maquinaria)\b/.test(texto)){
+  if((alugando||compartido)&&/\b(?:parcela\w*|predio\w*|local(?:es)?|locais|(?:bajo|baixo) comercial|fianza\w*|pension\w*|turist\w*|hotel\w*|vacacion\w*|vacanz\w*|garaje|garaxe|vehiculo\w*|maquinaria)\b/.test(texto)){
     // As axudas ao alugueiro da vivenda habitual non serven para outros usos.
     return {items:[]}
   }
-  if(habitacion||(alugar||aluguer.test(texto))&&(axuda.test(texto)||/\b(?:pagar|emancipa\w*|social)\b/.test(texto))){
+  const renovar=/\b(?:renov\w*|renuev\w*|prorroga\w*)\b/.test(texto)&&
+    !/\b(?:renov\w*|renuev\w*|prorroga\w*) (?:(?:el|o|mi|meu|un|del|do) )?contrato\b/.test(texto)
+  if(habitacion||compartido&&axuda.test(texto)||alugando&&(axuda.test(texto)||
+    /\b(?:pagar|pagar?l[oa]s?|emancipa\w*|social)\b/.test(texto)||renovar&&/\bplan\b/.test(texto))){
     const programas=[]
+    // Un plan anterior ou o Bono Alugueiro Mocidade poden estar ausentes.
+    // Non substituír o programa nomeado por outro coas súas propias datas.
+    const anos=/\bplan\b.*?\b(20\d\d 20\d\d)\b/.exec(texto)?.[1]
+    const bonoMozo=s=>/\bbono\b/.test(s)&&/\b(?:joven|mozo|mocidade|xove)\b/.test(s)
+    const buscaBonoMozo=bonoMozo(texto)&&!/\b(?:social|emancipa\w*)\b/.test(texto)
     for(const reg of registros){
       const titulo=normal(reg.es.title+' '+reg.gl.title)
       if(!reg.id.startsWith('VI')||!aluguer.test(titulo)||!axuda.test(titulo))continue
+      if(anos&&!titulo.includes(anos)||buscaBonoMozo&&!bonoMozo(titulo))continue
       const tipo=/\brenova\w*/.test(titulo)?'renovar':/\bbono\b.*\bsocial\b/.test(titulo)?'social':
         /\bemancipa\w*/.test(titulo)?'emancipacion':'outro'
       programas.push({id:reg.id,tipo})
     }
     const pedidos=[]
-    if(/\b(?:renov\w*|renuev\w*|prorroga\w*)\b/.test(texto))pedidos.push('renovar')
+    if(renovar)pedidos.push('renovar')
     if(/\bsocial\b/.test(texto))pedidos.push('social')
     if(/\bemancipa\w*/.test(texto))pedidos.push('emancipacion')
     const candidatos=programas.filter(p=>pedidos.includes(p.tipo))

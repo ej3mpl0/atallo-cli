@@ -12,7 +12,7 @@ const datos = new Set(['catalogo','servizos','documentos','cambios'])
 // Admitir dúas frases, sen aceptar dominios ou nomes de ficheiro.
 export const patronConsulta=/^(?:[A-Za-z0-9À-ÖØ-öø-ÿ\u0300-\u036f ¿?¡!,'’"()–-]|\. )+\.?$/u
 export function consultaPublica(q){
-  return q.length<=200&&patronConsulta.test(q)&&!!normal(q)&&!sensible(q)&&!/(?:\d[ .-]*){7}/.test(q)
+  return typeof q==='string'&&q.length<=200&&patronConsulta.test(q)&&!!normal(q)&&!sensible(q)
 }
 
 export const patronCodigo=/^[A-Za-z]{2}[0-9]{3}[A-Za-z]$/

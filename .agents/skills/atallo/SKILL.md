@@ -22,7 +22,7 @@ Ambas vías son locales y de solo lectura. Si no funcionan, explica qué falta p
 
 ## Decide el siguiente paso
 
-- Si hay un único código público inequívoco, usa `atallo_procedure` con `{"code":"BS403B","lang":"es"}`. Si la petición trata de responder a un requerimiento, busca `emenda` por separado aunque incluya el código original.
+- Si hay un único código público inequívoco, usa `atallo_procedure` con `{"code":"BS403B","lang":"es"}`. Si la Xunta pide corregir una solicitud, consulta `emenda` aunque la persona recuerde el código original. Si solo dice que le piden un documento, usa `atallo_guide` con «La Xunta me pide un documento» y distingue subsanación, justificación y expediente. Ante una notificación de otro organismo, sigue las instrucciones de su emisor. Si se desconoce quién la envía, aclara solo el organismo.
 - Para una necesidad expresada con palabras, empieza por `atallo_guide` con `query` y `lang`. Lee `kind` antes de contestar.
 
 | `kind` | Respuesta |

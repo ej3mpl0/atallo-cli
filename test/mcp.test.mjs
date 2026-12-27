@@ -359,6 +359,39 @@ test('Public multi-sentence requests work over MCP and CLI with first-step expla
   }else assert.equal(a.id,'ALQUILER')
 })
 
+test('Guide handles missing documents and public housing plan names without disclosing private identifiers',()=>{
+  const examples=[
+    ['es','La Xunta me pide un documento'],
+    ['gl','A Xunta pídeme un documento'],
+    ['es','Me piden corregir mi solicitud BS423A'],
+    ['gl','Requirimento da Axencia Tributaria'],
+    ['es','Renovar la ayuda al alquiler del Plan estatal para el acceso a la vivienda 2022-2025'],
+    ['gl','Renovar a axuda ao alugueiro do Plan estatal para o acceso á vivenda 2022–2025']
+  ]
+  const replies=run(examples.map(([lang,query],i)=>call(i+1,'guide',{lang,query}))).map(data)
+  for(const [i,r] of replies.entries()){
+    assert.equal(r.lang,examples[i][0])
+    assert.ok(!JSON.stringify(r).includes(examples[i][1]))
+  }
+  for(const r of replies.slice(0,2)){
+    assert.equal(r.kind,'clarify')
+    assert.deepEqual(r.items.map(i=>i.id),['EMENDA','XUSTIFICAR','EXPEDIENTES'])
+  }
+  assert.equal(replies[2].id,'EMENDA')
+  assert.equal(replies[3].kind,'not_found')
+  for(const r of replies.slice(4)){
+    if(r.kind==='procedure')assert.match(r.officialTitle,/2022[-–]2025/)
+    else assert.ok(r.kind==='clarify'||r.id==='ALQUILER')
+  }
+  const privateInputs=['teléfono 600–123–456','expediente 2022-2025','610 (222) 333',
+    'Plan 2022-2025 teléfono 666 111 222','DNI 2022-2025X','Plan 2099-2025','Plan 2000-2099','Plan 2022-2025-123']
+  const invalid=run(privateInputs.map((query,i)=>call(i+1,'guide',{lang:'es',query})))
+  for(const {result} of invalid){
+    assert.ok(result.isError)
+    assert.doesNotMatch(JSON.stringify(result),/\d{3}/)
+  }
+})
+
 test('Calendar windows, type and query use the same selection in MCP, CLI and iCalendar',()=>{
   const [week,openings,filtered]=run([
     call(1,'calendar',{lang:'es',days:7,type:'end',limit:20}),

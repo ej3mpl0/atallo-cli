@@ -115,6 +115,48 @@ test('Unha habitación merece unha comparación, incluso sen a palabra axuda',()
   assert.equal(orientar(vivenda,'Ayuda para alquilar un local comercial','es').kind,'not_found')
 })
 
+test('As tarefas de vivenda do piloto admiten outras formas de dicir alugar e compartir',()=>{
+  for(const [q,lang] of [
+    ['Tes 28 anos e alugas unha habitación. Busca unha axuda, o seu prazo e a ficha oficial.','gl'],
+    ['Teño un cuarto alugado, como pido a axuda?','gl'],
+    ['Tengo una habitación alquilada. ¿Dónde pido ayuda?','es'],
+    ['Alquilamos dos habitaciones. ¿Qué opciones hay?','es']
+  ]){
+    const r=orientar(vivenda,q,lang)
+    assert.equal(r.kind,'clarify',q)
+    assert.equal(r.items[0].id,e.id,q)
+    assert.equal(vivenda.engine.consultar(q,lang).comparando,true)
+  }
+  for(const q of ['Axudas para compartir piso','Comparto un piso. ¿Hay ayudas?',
+    'Ayudas para renovar el contrato de alquiler','Vivo de alquiler y necesito ayuda para pagarlo']){
+    const r=orientar(vivenda,q,'es')
+    assert.equal(r.kind,'clarify',q)
+    assert.ok(r.items.some(i=>i.id===h.id),q)
+  }
+  for(const q of ['Alquilo una habitación a turistas','Axuda para alugar unha praza de garaxe','Alquilar una habitación de hotel'])
+    assert.equal(orientar(vivenda,q,'es').kind,'not_found',q)
+})
+
+test('Un plan identificado non herda os prazos doutra convocatoria de alugueiro',()=>{
+  const plan=convocatoria(b.id,'Renovación da axuda ao alugueiro do Plan estatal para o acceso á vivenda 2022-2025',{year:'2023'})
+  const actual=copia([e,h,f,plan])
+  for(const q of ['Renovación plan alquiler 2022-2025','Como renovar o plan 2022-2025 do alugueiro',
+    'Me concedieron una ayuda de alquiler del plan 2022-2025. ¿Cómo la renuevo?']){
+    assert.ok(consultaPublica(q),q)
+    const r=orientar(actual,q,'es')
+    assert.equal(r.id,b.id,q)
+  }
+  for(const q of ['Renovación de la ayuda al alquiler del plan 2018-2021','Bono alquiler joven','Bono alugueiro mocidade']){
+    const r=orientar(actual,q,'es')
+    assert.equal(r.id,'ALQUILER',q)
+    assert.equal(new URL(r.url).hostname,'igvs.xunta.gal')
+    assert.equal(r.period,'')
+  }
+  const bono=convocatoria('VI321Z','Programa de subvencións do Bono Alugueiro Mocidade')
+  const outra=orientar(copia([bono,e,h,f,plan]),'Bono alquiler joven','gl')
+  assert.deepEqual(ids(outra.items),[bono.id,'ALQUILER'])
+})
+
 test('Un nacemento non identifica por si só a axuda, a prestación ou o certificado',()=>{
   for(const [q,lang] of [['Acabo de ser nai','gl'],['Acabo de tener una hija. ¿Qué trámites hay?','es']]){
     const r=orientar(bundled,q,lang)
@@ -171,6 +213,51 @@ test('Recuperar accesos, completar unha solicitude e xustificar unha subvención
   for(const q of ['Una notificación de Hacienda','Subsanar un expediente del SEPE','Requirimento da Seguridade Social'])
     assert.equal(orientar(bundled,q,'gl').kind,'not_found',q)
   assert.equal(orientar(bundled,'Notificación da Xunta','gl').id,'NOTIFICA')
+})
+
+test('A linguaxe cotiá dun requirimento conserva o expediente e o prazo individual',()=>{
+  for(const q of ['La Xunta me pide un documento','La Xunta me solicita un documento que falta',
+    'A Xunta pídeme un documento','Pedíronme máis documentación','Me han pedido más documentación',
+    'Me falta un papel de la solicitud','Como entrego un documento que me falta?',
+    'Adjuntar unos documentos que faltaban a una solicitud de la Xunta','Como adxunto un documento ao expediente?',
+    'Me piden documentos para la solicitud BS423A']){
+    const r=orientar(bundled,q,'es')
+    assert.equal(r.kind,'clarify',q)
+    assert.deepEqual(ids(r.items),['EMENDA','XUSTIFICAR','EXPEDIENTES'],q)
+    assert.match(r.items[0].summary,/plazo.*notificación/)
+    assert.equal(bundled.engine.consultar(q,'es').comparando,true)
+    assert.ok(r.items.every(i=>!i.official&&!i.startUrl))
+  }
+  for(const q of ['Me piden corregir mi solicitud BS423A','Pedíronme corrixir a solicitude BS423A',
+    'Me piden que corrija el formulario de la Xunta']){
+    const r=orientar(bundled,q,'gl')
+    assert.equal(r.id,'EMENDA',q)
+    assert.equal(r.deadlineStatus,'not_applicable')
+  }
+  const resposta=orientar(bundled,'Como respondo a unha notificación da Xunta?','gl')
+  assert.deepEqual(ids(resposta.items),['NOTIFICA','EMENDA'])
+  for(const q of ['Qué documentos debo adjuntar a la solicitud BS423A','Achegar documentación inicial BS423A',
+    'Corregir un borrador de mi solicitud BS423A antes de presentar'])
+    assert.equal(orientar(bundled,q,'es').id,'BS423A',q)
+  for(const q of ['Me han pedido subsanar un expediente de la Agencia Tributaria','Subsanación de la beca MEC',
+    'O concello pediume un documento','Requerimiento del INSS','Adjuntar documentos al expediente del SEPE'])
+    assert.equal(orientar(bundled,q,'es').kind,'not_found',q)
+})
+
+test('Citas, nacemento e certificado familiar distinguen a necesidade e o organismo',()=>{
+  for(const [q,id] of [['Cita co pediatra','CITASERGAS'],['Cita en mi centro de salud','CITASERGAS'],
+    ['Cita en oficina de empleo','CITAEMPREGO'],['Cita na oficina de emprego','CITAEMPREGO']])
+    assert.equal(orientar(bundled,q,'es').id,id,q)
+  const nace=orientar(bundled,'Acabo de dar a luz','es')
+  assert.equal(nace.kind,'clarify')
+  assert.ok(nace.items.some(i=>i.id==='COIDADOMENOR'))
+  for(const q of ['Axuda para nai solteira','Ayudas para madres solteras']){
+    const r=orientar(bundled,q,'gl')
+    if(bundled.registros.has('BS427A')){
+      assert.equal(r.kind,'clarify')
+      assert.deepEqual(ids(r.items),['BS427A'])
+    }else assert.equal(r.kind,'not_found')
+  }
 })
 
 test('A comparación conserva a orde, fontes e diferenzas, sen escoller nin iniciar unha axuda',()=>{

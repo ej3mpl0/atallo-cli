@@ -1,6 +1,6 @@
 // Motor común para el navegador, el servidor local y la CLI. Sin envío de consultas.
 import {normal,terms,plural} from './lingua.mjs'
-import {consultaGuiada,esEmenda} from './orientacion.mjs'
+import {consultaGuiada,accionExpediente} from './orientacion.mjs'
 export {normal}
 const dateES = d=>d?.split('-').reverse().join('/')
 export const guiaURL = lang=>'https://sede.xunta.gal/'+lang+'/guia-de-procedementos-e-servizos'
@@ -121,9 +121,10 @@ export function motor(data, guides){
   function consultar(q,lang='es'){
     const full=normal(q)
     const codes=[...new Set(full.match(/\b[a-z]{2}\d{3}[a-z]\b/g))]
-    // Unha emenda corresponde ao expediente que xa se presentou.
-    if(codes.length===1&&lookup.has(codes[0].toUpperCase())&&lookup.has('EMENDA')&&esEmenda(full))
-      return consultaGuiada(full,lang,ficha,data.items)
+    if(codes.length===1&&lookup.has(codes[0].toUpperCase())&&lookup.has('EMENDA')){
+      const accion=accionExpediente(full)
+      if(accion)return consultaGuiada(full,lang,ficha,data.items,accion)
+    }
     if(codes.length===1||lookup.has(full.toUpperCase()))return {items:[ficha(codes[0]||full,lang)].filter(Boolean)}
     if(codes.length>1){
       const items=codes.map(code=>ficha(code,lang)).filter(Boolean)

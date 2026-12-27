@@ -972,7 +972,7 @@
     ],
     "es": {
       "title": "Responder a una subsanación",
-      "summary": "Revisa el plazo y los documentos que indica la notificación. Atallo no necesita ver tu expediente.",
+      "summary": "Si te piden corregir una solicitud o aportar algo que falta, revisa el plazo y los documentos de la notificación. No compartas tu expediente.",
       "steps": [
         "Entra en tu área privada de la sede de la Xunta y abre «Expedientes».",
         "En el expediente correspondiente, selecciona «Acciones» y después «Enmienda».",
@@ -982,7 +982,7 @@
     },
     "gl": {
       "title": "Responder a unha emenda",
-      "summary": "Revisa o prazo e os documentos que indica a notificación. Atallo non precisa ver o teu expediente.",
+      "summary": "Se che piden corrixir unha solicitude ou achegar algo que falta, revisa o prazo e os documentos da notificación. Non compartas o teu expediente.",
       "steps": [
         "Entra na túa área privada da sede da Xunta e abre «Expedientes».",
         "No expediente correspondente, escolle «Accións» e despois «Emenda».",
@@ -1171,7 +1171,7 @@
       "alta como demandante de emprego"
     ],
     "es": {
-      "title": "Inscribirme como demandante de empleo",
+      "title": "Cita e inscripción como demandante de empleo",
       "summary": "Emprego Galicia ofrece cita previa y un buscador de oficinas para personas demandantes.",
       "steps": [
         "Localiza tu oficina y consulta cómo tramitar la inscripción y qué documentos llevar.",
@@ -1179,7 +1179,7 @@
       ]
     },
     "gl": {
-      "title": "Inscribirme como demandante de emprego",
+      "title": "Cita e inscrición como demandante de emprego",
       "summary": "Emprego Galicia ofrece cita previa e un buscador de oficinas para persoas demandantes.",
       "steps": [
         "Localiza a túa oficina e consulta como tramitar a inscrición e que documentos levar.",

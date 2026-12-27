@@ -27,7 +27,14 @@ export function resolver(f,reg,extra,hoxe,hora){
   return {...docs,pasado,futuro,poliza,pendiente,ruta,oficina:activo&&coincide&&!!extra.paper,modelo:activo&&idModelo(info?.formUrl)?info.formUrl:'',guia:seguro(info?.guideUrl),
     sede:!!ruta&&new URL(ruta).hostname==='sede.xunta.gal',organo:info?.agency||'',tipo:info?.type||''}
 }
-export const sensible=q=>/(?:\b\d{8}[a-z]\b|\b[xyz]\d{7}[a-z]\b|@\w+\.|\b\d{5,}\b|\b(?:clave|chave|contrasinal|contrase[nñ]a|pin|c[oó]digo sms)\s*(?:[:=]|(?:es|é)\s+\S+)|\b(?:sms|pin)\s+\d{3,}\b)/i.test(q)
+export function sensible(q){
+  if(/(?:\b\d{8}[a-z]\b|\b[xyz]\d{7}[a-z]\b|@\w+\.|\b\d{5,}\b|\b(?:clave|chave|contrasinal|contrase[nñ]a|pin|c[oó]digo sms)\s*(?:[:=]|(?:es|é)\s+\S+)|\b(?:sms|pin)\s+\d{3,}\b)/i.test(q))return true
+  // «Plan 2022-2025» é o nome dun programa público. Non facer a mesma
+  // excepción para números soltos, referencias de expediente ou teléfonos.
+  const plan=/\b(?:plan(?: estatal)?(?: (?:para el acceso a la |para o acceso á |de )?(?:vivenda|vivienda|alquiler|alugueiro|aluguer|alugamento))?|pepac|programaci[oó]n) (20\d\d) *[-–] *(20\d\d)\b(?![ .(),–-]*\d)/gi
+  const texto=q.replace(plan,(nome,a,b)=>b-a>0&&b-a<=10?'plan':nome)
+  return /(?:\d[ .(),–-]*){7}/.test(texto)
+}
 
 export function resposta(q){
   const x=normal(q)
