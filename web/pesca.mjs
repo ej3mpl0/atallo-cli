@@ -1,10 +1,12 @@
-import { normal } from './motor.mjs'
+import { normal } from './lingua.mjs'
 
 // Las reglas solo resuelven elecciones inequívocas. El usuario puede corregirlas antes del PDF.
 export function esPesca(q) {
   const x=normal(q)
-  const code=x.match(/\b[a-z]{2}\d{3}[a-z]\b/)?.[0]
-  if(code&&!['pe405a','mt806a'].includes(code))return false
+  const codes=x.match(/\b[a-z]{2}\d{3}[a-z]\b/g)||[]
+  if(codes.length)return codes.length===1&&['pe405a','mt806a'].includes(codes[0])
+  if(/\b(?:puertos?|portos?|portuari\w*)\b/.test(x))return false
+  if(/\b(?:rexistro|registro|devolucion|vixilante|vigilante|coutos?|colaboradora|xenerico|generico|cursos?|matriculacion|reserva|patron)\b/.test(x))return false
   return /\b(pesca|pescar|pescando|pesque|pe405a|mt806a)\b/.test(x)
     && !/\b(profesiona\w*|comercial|anguil\w*|angui\w*|marisqueo|marisc\w*|axudas|ayudas|ayuda (?:economica|sector|a la pesca)|subvencion\w*|sancion\w*|coto\w*|vedas?|permisos? de coto|especies|piscicultura|duplicado|inscrici\w*|tarjeta|tarxeta|asociaci\w*|concurso\w*|campeonato\w*|campionato\w*|deportistas|declarar|capturas|cuotas?|paradas?|acuicultura|buque\w*|ordenacion|flota)\b/.test(x)
 }

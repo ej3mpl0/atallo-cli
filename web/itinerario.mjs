@@ -16,7 +16,7 @@ export function resolver(f,reg,extra,hoxe,hora){
   // Antes da apertura só se ofrecen os ficheiros públicos da fase inicial,
   // se o índice verifica as mesmas datas. Nunca se activa a presentación.
   const prazo=extra?.documentos?.schedule
-  const anunciado=coincide&&futuro&&!pendiente&&!pasado&&!poliza&&!reg.timeUnconfirmed&&
+  const anunciado=coincide&&futuro&&!pendiente&&!pasado&&!poliza&&
     prazo?.start===reg.start&&prazo?.end===reg.end
   const docs=documentos(reg,(activo||anunciado)&&coincide?extra:null,f.lang)
   if(anunciado){
@@ -27,7 +27,7 @@ export function resolver(f,reg,extra,hoxe,hora){
   return {...docs,pasado,futuro,poliza,pendiente,ruta,oficina:activo&&coincide&&!!extra.paper,modelo:activo&&idModelo(info?.formUrl)?info.formUrl:'',guia:seguro(info?.guideUrl),
     sede:!!ruta&&new URL(ruta).hostname==='sede.xunta.gal',organo:info?.agency||'',tipo:info?.type||''}
 }
-export const sensible=q=>/(?:\b\d{8}[a-z]\b|\b[xyz]\d{7}[a-z]\b|@\w+\.|\b\d{5,}\b|\b(?:clave|chave|contrasinal|contrase[nñ]a)\s*[:=])/i.test(q)
+export const sensible=q=>/(?:\b\d{8}[a-z]\b|\b[xyz]\d{7}[a-z]\b|@\w+\.|\b\d{5,}\b|\b(?:clave|chave|contrasinal|contrase[nñ]a|pin|c[oó]digo sms)\s*(?:[:=]|(?:es|é)\s+\S+)|\b(?:sms|pin)\s+\d{3,}\b)/i.test(q)
 
 export function resposta(q){
   const x=normal(q)
@@ -85,6 +85,8 @@ export function comoRematar(f,c,t){
 export function pasos(f,canle,t){
   if(!f.official)return f.steps
   const fin=comoRematar(f,canle,t)
+  // Só listas revisadas para a fase previa. Non anticipar os pasos de envío.
+  if(canle.futuro&&!canle.pasado&&!canle.pendiente&&f.canPrepareAhead)return f.steps
   if(canle.pasado||canle.futuro)return [...fin,
     t('Verifica que los requisitos siguen vigentes.','Verifica que os requisitos seguen vixentes.'),
     t('Descarga los modelos de la convocatoria vigente.','Descarga os modelos da convocatoria vixente.')
@@ -122,14 +124,14 @@ export function copiarCampos({el,button,t},campos){
   return seccion
 }
 
-export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result,query,home,detail,back,perfil,check,sync,avisoPDF,buscar,impresos}){
+export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result,query,home,detail,back,perfil,check,sync,avisoPDF,buscar,impresos,copiarGuia}){
   let fase='portada',texto='',url='',seq=0,limparEditor,langPDF='',aviso='',busy=false
   const entrada={}, activas=new Set()
   let usouPerfil=false
   if(id!=='PR004A'&&/\b(renovar|renovacion|renovo|renuev\w*)\b/.test(normal(query)))entrada.xestion='Renovación'
   const primeira=ficha(id)
   const pregunta=normal(query)
-  if(/\b(como|onde|donde|cando|cuando|que documentos|que papeis|que papeles|cal e o prazo|cual es el plazo)\b/.test(pregunta)){
+  if(primeira.official&&/\b(como|onde|donde|cando|cuando|que documentos|que papeis|que papeles|cal e o prazo|cual es el plazo)\b/.test(pregunta)){
     const proposito=resposta(pregunta)
     if(['lista','prazo','sede','taxas','perfil'].includes(proposito))fase=proposito
   }
@@ -403,7 +405,11 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
     heading.tabIndex=-1
     panel.append(who,heading)
     const oficial=(tex,hash='')=>link(tex,f.url+(f.official?hash:''),'textLink')
-    if(fase==='portada'){
+    if(fase==='portada'&&!f.official){
+      panel.append(nota(f.summary))
+      listaPasos(panel,f,c)
+      panel.append(fila(botonOficial(f,c),button(t('Ver ficha y lista','Ver a ficha e a lista'),detail,'textLink','list')))
+    }else if(fase==='portada'){
       if(c.organo)panel.append(el('p','agency',c.organo))
       panel.append(nota(f.summary))
       if(f.period){
@@ -415,7 +421,7 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
         bot(f.official&&!c.poliza&&!c.pasado&&!c.futuro?e.sede:t('Cómo continuar','Como continuar'),'sede'))
       const modelo=principal(f,c)
       panel.append(nota(destino(f,c)),fila(modelo,botonOficial(f,c,modelo?'secondary':'primary'),
-        button(t('Ver ficha y lista','Ver a ficha e a lista'),detail,'textLink','list')))
+        button(t('Ver ficha y lista','Ver a ficha e a lista'),detail,'textLink','list'),copiarGuia(f)))
       panel.append(op)
       debuxarEntrada(panel)
       anexos(panel,f,c)

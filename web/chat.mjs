@@ -9,7 +9,7 @@ import * as rioPDF from './rio-pdf.mjs'
 
 const guia='https://ficheiros-web.xunta.gal/sede/procedementos/PE405A/SIPMAR-guia-rapida-cas.pdf'
 
-export function conversacion({el,button,link,t,icon,result,ficha,home,detail,query,perfil,avisoPDF,canal,impresos,volverLista}) {
+export function conversacion({el,button,link,t,icon,result,ficha,home,detail,query,perfil,avisoPDF,canal,impresos,volverLista,copiarGuia}) {
   const d=entender(query)
   const personal={}, borrador={}, completado=new Set()
   let editar='',url='',pendiente=false,turno=0,terminado=false,demo=false,errorPDF=false
@@ -425,7 +425,7 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
       if(opts)opciones(panel,actual)
       else datos(panel,k)
       if(!demo&&d.agua&&opts&&k!=='agua'&&!(d.edad<16)){
-        panel.append(acciones(impreso('secondary'),continuar('textLink')))
+        panel.append(acciones(impreso('secondary'),continuar('textLink'),copiarGuia(ficha(id()))))
         const info=impresos.requisitos(ficha(id()),'audience')
         if(info)panel.append(info)
       }

@@ -36,7 +36,7 @@ em{font-weight:500;color:var(--blue);letter-spacing:-.04em}
 .home #form{margin-top:38px}
 #form:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #2456ce1b,0 9px 26px #163a7914}
 #form input{appearance:none;min-width:0;flex:1;padding:0;height:100%;border:0;outline:none;background:transparent;font-size:1.18rem;letter-spacing:-.02em}
-#form input::placeholder{color:#75839a;opacity:1}
+#form input::placeholder{color:#596b85;opacity:1}
 #magnify{color:#566a87}
 .primary,.secondary{border-radius:11px;gap:9px;justify-content:center;min-height:46px;padding:10px 19px;text-decoration:none;font-weight:600;letter-spacing:-.01em;line-height:1.25;transition:.14s}
 .primary{color:white;background:var(--blue)}

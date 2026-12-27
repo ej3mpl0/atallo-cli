@@ -1,4 +1,5 @@
-import {normal,hoxeMadrid,horaMadrid,horaValida,situacion,dataConHora} from './motor.mjs'
+import {hoxeMadrid,horaMadrid,horaValida,situacion,dataConHora} from './motor.mjs'
+import {filtroTitulo,tituloBuscable} from './lingua.mjs'
 import {datasArquivo,fichaArquivo} from './arquivo.mjs'
 export {hoxeMadrid}
 
@@ -12,7 +13,7 @@ const valida = dia => {
   const data=utc(dia)
   return Number.isFinite(+data)&&iso(data)===dia
 }
-function moverDia(dia,n){
+export function moverDia(dia,n){
   const data=utc(dia)
   data.setUTCDate(data.getUTCDate()+n)
   return data.getUTCFullYear()>0&&data.getUTCFullYear()<10000?iso(data):dia
@@ -43,13 +44,10 @@ export function dataTecla(dia,tecla,shift=false){
 
 const comparar = (a,b) => a<b?-1:a>b?1:0
 export function prazos(items,hoxe=hoxeMadrid(),busca='',hora=horaMadrid()){
-  const termos=normal(busca).split(' ').filter(Boolean)
+  const coincide=busca&&filtroTitulo(busca)
   const datas=[], abertos=[], senFin=[], senDatas=[]
   for(const reg of items){
-    if(termos.length){
-      const texto=normal([reg.id,reg.gl.title,reg.es.title].join(' '))
-      if(!termos.every(s=>texto.includes(s)))continue
-    }
+    if(coincide&&!coincide(tituloBuscable(reg)))continue
     const {start,end}=reg
     if((!start&&!end)||(start&&!valida(start))||(end&&!valida(end))||(start&&end&&start>end)){
       senDatas.push(reg)
@@ -80,6 +78,12 @@ export function axendaDatas(datas,{mes,dia,tipo},hoxe=hoxeMadrid(),hora=horaMadr
     dia:filtradas.filter(d=>d.dia===dia),
     seguinte:proximas.find(d=>d.dia>(dia||mes))?.dia
   }
+}
+
+// Días civís de Madrid, incluído hoxe, mesmo ao cambiar de hora ou de ano.
+export function proximosDias(proximas,hoxe,dias){
+  const ata=moverDia(hoxe,dias-1)
+  return proximas.filter(d=>d.dia<=ata)
 }
 
 const nomeTipo = (tipo,lang) => tipo==='apertura'?'Apertura':lang==='es'?'Cierre':'Peche'
@@ -126,7 +130,7 @@ export function icalendar(datas,lang='gl',agora=new Date()){
       liñas.push('DTSTART;VALUE=DATE:'+dia.replaceAll('-',''))
       if(seguinte!==dia)liñas.push('DTEND;VALUE=DATE:'+seguinte.replaceAll('-',''))
     }
-    const aviso=situacion(reg,hoxe,horaActual).pendiente||reg.timeUnconfirmed?(lang==='es'?'Confirmar en la sede · ':'Confirmar na sede · '):''
+    const aviso=situacion(reg,hoxe,horaActual).pendiente?(lang==='es'?'Confirmar en la sede · ':'Confirmar na sede · '):''
     liñas.push('SUMMARY:'+escapar(aviso+nomeTipo(tipo,lang)+' · '+id+' · '+reg[lang].title),
       'URL:'+url.href,'TRANSP:TRANSPARENT','END:VEVENT')
   }
@@ -153,7 +157,7 @@ export function botonPrazos(reg,lang,button,t){
 }
 
 const porPaxina=10
-export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,t,abrir,estado={}}){
+export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,t,abrir,estado={},aoCambiar}){
   const hoxe=t('Hoy','Hoxe')
   // Non todos os navegadores inclúen datos de localización para «gl».
   const meses=t('enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre',
@@ -167,10 +171,11 @@ export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,
     return b
   }
   const vistas={
-    proximas:t('Próximas fechas','Próximas datas'),mes:'Mes completo',
+    proximas:t('Próximas fechas','Próximas datas'),semana:t('Próximos 7 días','Vindeiros 7 días'),mes:'Mes completo',
     dia:'Día seleccionado',abertos:t('En plazo hoy','En prazo hoxe'),
     senFin:t('Sin fecha de cierre','Sen data de peche'),senDatas:t('Sin fechas válidas','Sen datas válidas')
   }
+  const admiteTipo=v=>['proximas','semana','mes','dia'].includes(v)
   let hoxeISO=hoxeMadrid()
   if(!valida(estado.mes+'-01'))estado.mes=hoxeISO.slice(0,7)
   if(!valida(estado.dia)||!estado.dia.startsWith(estado.mes))estado.dia=''
@@ -225,7 +230,7 @@ export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,
   for(const [tipo,nome] of filtros){
     const b=button(nome,()=>{
       estado.tipo=tipo
-      if(!['proximas','mes','dia'].includes(estado.vista))estado.vista='proximas'
+      if(!admiteTipo(estado.vista))estado.vista='proximas'
       actualizar()
     },tipo)
     b.value=tipo
@@ -248,7 +253,7 @@ export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,
   function cambiar(v){
     estado.vista=v
     if(v!=='dia')estado.dia=''
-    if(!['proximas','mes','dia'].includes(v))estado.tipo=''
+    if(!admiteTipo(v))estado.tipo=''
     actualizar()
   }
   function mes(n){
@@ -323,7 +328,7 @@ export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,
     }
     etiqueta.append(el('span','calCodigo',reg.id))
     if(reg.archived)etiqueta.append(t('Ficha histórica en la sede','Ficha histórica na sede'))
-    if(situacion(reg).pendiente||reg.timeUnconfirmed)etiqueta.append(t('Confirmar en la sede','Confirmar na sede'))
+    if(situacion(reg).pendiente)etiqueta.append(t('Confirmar en la sede','Confirmar na sede'))
     b.prepend(etiqueta)
     if(estado.vista!=='senDatas'){
       const inicio=reg.start?dataConHora(reg.start,reg.startTime):t('Inicio sin publicar','Inicio sen publicar')
@@ -354,18 +359,21 @@ export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,
   }
   function actualizar(reiniciar=true){
     hoxeISO=hoxeMadrid()
-    if(estado.vista==='proximas')estado.mes=hoxeISO.slice(0,7)
+    if(['proximas','semana'].includes(estado.vista))estado.mes=hoxeISO.slice(0,7)
     if(reiniciar)estado.limite=porPaxina
     const previas=datasArquivo(anteriores,estado.mes,hoxeISO)
     const {datas,abertos,senFin,senDatas}=prazos([...catalog.items,...previas],hoxeISO,estado.busca)
     const {seguinte:proxima,...seleccion}=axendaDatas(datas,estado,hoxeISO)
     const grupos={
       ...seleccion,
+      semana:proximosDias(seleccion.proximas,hoxeISO,7),
       abertos:abertos.map(reg=>({reg,dia:reg.end,tipo:'peche'})),
       senFin:senFin.map(reg=>({reg})),
       senDatas:senDatas.map(reg=>({reg}))
     }
     const v=estado.vista
+    raiz.classList.toggle('semana',v==='semana')
+    aoCambiar?.()
     vista.replaceChildren()
     for(const [k,nome] of Object.entries(vistas)){
       if(k==='dia'&&!estado.dia||k==='senDatas'&&!senDatas.length&&v!==k)continue
@@ -391,6 +399,7 @@ export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,
       t('Todas las fechas de esta lista','Todas as datas desta lista')
     const notas={
       proximas:t('Desde hoy, ','Desde hoxe, ')+curta(hoxeISO)+'.',
+      semana:curta(hoxeISO)+' – '+curta(moverDia(hoxeISO,6))+' · '+t('Incluye hoy.','Inclúe hoxe.'),
       abertos:t('Plazos con inicio y fin conocidos, ambos incluidos.','Prazos con inicio e fin coñecidos, ambos incluídos.'),
       senFin:t('La guía solo indica el inicio. Comprueba si aún se admiten solicitudes.',
         'A guía só indica o inicio. Comproba se aínda se admiten solicitudes.'),
@@ -402,6 +411,7 @@ export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,
     const baleiro={
       dia:t('No hay fechas para este día.','Non hai datas para este día.'),
       mes:t('No hay fechas para este mes.','Non hai datas para este mes.'),
+      semana:t('No hay fechas para estos siete días.','Non hai datas para estes sete días.'),
       proximas:t('No hay próximas fechas publicadas.','Non hai próximas datas publicadas.')
     }
     lista.append(el('p','calBaleiro',baleiro[v]||t('No hay resultados.','Non hai resultados.')))

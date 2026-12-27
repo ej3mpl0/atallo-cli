@@ -74,6 +74,25 @@ function link(label, href, cls = '', symbol) {
   if(newData&&revisarTramite())protexerEnlace(a)
   return a
 }
+function copiarGuia(f){
+  if(!f.atalloUrl)return null
+  const b=button(t('Copiar enlace a la guía','Copiar ligazón á guía'),async()=>{
+    try{
+      await navigator.clipboard.writeText(f.atalloUrl)
+      b.replaceChildren(icon('tick'),t('Enlace copiado','Ligazón copiada'))
+    }catch{
+      const campo=el('input')
+      campo.readOnly=true
+      campo.value=f.atalloUrl
+      campo.setAttribute('aria-label',t('Enlace público','Ligazón pública'))
+      modal(t('Copia el enlace a la guía','Copia a ligazón á guía'),el('label','field',b.title,campo))
+      campo.select()
+    }
+  },'textLink','copy')
+  b.title=t('Solo incluye el código público y el idioma.','Só inclúe o código público e o idioma.')
+  b.setAttribute('aria-live','polite')
+  return b
+}
 const p = (...children) => el('p','',...children)
 const title = name => el('h2',name.length>60 ? 'long' : '', name)
 const alert = text => { $('alert').textContent = text }
@@ -138,7 +157,7 @@ function revisarTramite(){
   if(!newData||!anterior)return ''
   const actual=newData.catalog.items.find(r=>r.id===id)
   if(!actual)return t('Esta ficha ya no figura en la guía actual. Conserva tus datos y consulta la sede antes de continuar.','Esta ficha xa non figura na guía actual. Conserva os datos e consulta a sede antes de continuar.')
-  if(situacion(actual).pendiente||actual.timeUnconfirmed)return t('No se pudo confirmar el plazo. Guarda tu trabajo y consulta la ficha oficial.','Non se puido confirmar o prazo. Garda o teu traballo e consulta a ficha oficial.')
+  if(situacion(actual).pendiente)return t('No se pudo confirmar el plazo. Guarda tu trabajo y consulta la ficha oficial.','Non se puido confirmar o prazo. Garda o teu traballo e consulta a ficha oficial.')
   if(actual.year!==anterior.year||actual.pub!==anterior.pub)
     return t('Hay una nueva convocatoria. Guarda tu trabajo y revisa el modelo vigente antes de continuar.','Hai unha nova convocatoria. Garda o teu traballo e revisa o modelo vixente antes de continuar.')
   if(situacion(actual).pasado)return t('El plazo indicado ha terminado. Puedes guardar tu trabajo y consultar la ficha oficial.','O prazo indicado rematou. Podes gardar o traballo e consultar a ficha oficial.')
@@ -204,7 +223,9 @@ function aplicarPendiente(){
   instalar(newData)
   newData=null
   if(view){
-    view.rows=engine.buscar(view.q,lang)
+    const consulta=engine.consultar(view.q,lang)
+    view.rows=consulta.items
+    view.question=consulta.question
     view.page=0
     render(false)
   }
@@ -295,9 +316,9 @@ function drawLabels() {
   $('examples').replaceChildren(...[
     ['fish',t('Licencia de pesca','Licenza de pesca')],
     ['house',t('Ayudas al alquiler','Axudas ao alugueiro')],
-    ['family','Familia numerosa'],
-    ['card','Carné Xove']
-  ].map(([symbol,q])=>button(q,()=>search(q),'chip',symbol)))
+    ['family','Familia numerosa']
+  ].map(([symbol,q])=>button(q,()=>search(q),'chip',symbol)),
+  button(t('Cierres en 7 días','Peches en 7 días'),verPeches,'chip','calendar'))
   $('disclosure').replaceChildren(icon('info',16),t('Proyecto independiente · No oficial','Proxecto independente · Non oficial'))
   $('about').textContent = 'Cómo funciona'
   if (lang==='gl') $('about').textContent='Como funciona'
@@ -443,6 +464,13 @@ function teclasInicio(event){
   btns.forEach((b,i)=>b.classList.toggle('activo',seleccion===i))
   $input.setAttribute('aria-activedescendant',btns[seleccion].id)
 }
+function consultaWeb(q){
+  const consulta=engine.consultar(q,lang)
+  // O asistente de pesca non debe interceptar outros códigos ou títulos.
+  const pesca=esPesca(q)&&pescaDisponible()&&consulta.items.length>0&&
+    consulta.items.every(f=>['PE405A','MT806A'].includes(f.id))
+  return {...consulta,pesca}
+}
 function suxerir(){
   const q=$input.value.trim()
   if(!document.body.classList.contains('home')||!engine)return
@@ -467,14 +495,14 @@ function suxerir(){
   if(box.hidden)indicar(t('Te leo…','Estou a lerte…'))
   reloxo=setTimeout(()=>{
     if($input.value.trim()!==q||!document.body.classList.contains('home'))return
-    const pesca=esPesca(q)&&pescaDisponible()
-    let rows=pesca?[]:engine.buscar(q,lang).slice(0,3)
-    if(!rows.length&&!pesca){
+    const {items,question,pesca}=consultaWeb(q)
+    let rows=pesca?[]:items.slice(0,3)
+    if(!rows.length&&!pesca&&!v.includes(' ')){
       const ultimo=v.split(' ').at(-1)
       if(ultimo.length>2)rows=data.items.filter(r=>r.id.toLowerCase().startsWith(ultimo)||(' '+normal(r[lang].title)).includes(' '+ultimo)).slice(0,3).map(r=>ficha(r.id))
     }
     const previas=!rows.length&&!pesca?buscarArquivo(anteriores,q).slice(0,3):[]
-    const label=pesca?t('Te ayudo a preparar la licencia.','Axúdoche a preparar a licenza.'):rows.length?t('¿Te refieres a esto?','Refíreste a isto?'):previas.length?'Convocatorias anteriores':t('Prueba con el nombre del trámite o su código.','Proba co nome do trámite ou co seu código.')
+    const label=question||(pesca?t('Te ayudo a preparar la licencia.','Axúdoche a preparar a licenza.'):rows.length?t('¿Te refieres a esto?','Refíreste a isto?'):previas.length?'Convocatorias anteriores':t('Prueba con el nombre del trámite o su código.','Proba co nome do trámite ou co seu código.'))
     indicar(label)
     const opcion=(titulo,det,fn)=>{
       const b=button(el('span','',el('strong','',titulo),el('small','',det)),fn,'suxestion')
@@ -485,9 +513,10 @@ function suxerir(){
     if(pesca)opcion(t('Licencia de pesca','Licenza de pesca'),t('Mar o río · Abrir el chat','Mar ou río · Abrir a conversa'),()=>search(q))
     for(const r of previas)opcion(r[lang].title,r.id+' · '+t('Solo consulta','Só consulta'),()=>search(r.id,false,false,true))
     for(const f of rows)opcion(f.title,f.official?f.id+' · '+nomeFiltro(f.category):nomeFiltro(f.category),()=>{
-      view={q,rows,id:f.id,topic:'',audience:'',page:0,expanded:false}
-      abrirTramite(f.id,q,rows.length>1)
+      view={q,rows:items.length?items:rows,question,id:f.id,topic:'',audience:'',page:0,expanded:false}
+      abrirTramite(f.id,q,view.rows.length>1)
     })
+    if(!pesca&&items.length>rows.length)opcion(t('Ver todas las opciones','Ver todas as opcións'),String(items.length),()=>search(q))
   },100)
 }
 
@@ -500,16 +529,21 @@ function pescaDisponible(){
   const mar=canal('PE405A'),rio=canal('MT806A')
   return pescaVixente(rexistros.get('PE405A'),idModelo(mar.modelo))&&!!mar.ruta&&!!rio.ruta
 }
-function marcarSeccion(id){
+function marcarSeccion(id,ruta=areas[id]){
   for(const b of $('sections').querySelectorAll('button')){
     if(b.id===id)b.setAttribute('aria-current','page')
     else b.removeAttribute('aria-current')
   }
   document.body.classList.toggle('indice',!!sections[id])
   const u=new URL(location.href)
-  if(areas[id])u.searchParams.set('vista',areas[id])
+  if(id==='calendar'&&estadoArea.calendar.vista==='semana'&&estadoArea.calendar.tipo==='peche')ruta='peches'
+  if(ruta)u.searchParams.set('vista',ruta)
   else u.searchParams.delete('vista')
   if(u.href!==location.href)history.replaceState(null,'',u)
+}
+function verPeches(){
+  estadoArea.calendar={vista:'semana',tipo:'peche'}
+  verSeccion('calendar')
 }
 function verSeccion(section){
   goHome()
@@ -520,6 +554,7 @@ function verSeccion(section){
 function renderSeccion(){
   const {section}=view
   const main=sections[section]({catalog:data,historial,anteriores,lang,el,button,link,t,icon,estado:estadoArea[section],
+    aoCambiar:()=>marcarSeccion(section),
     abrir:id=>abrirTramite(id,'',true)})
   result.append(el('div','aux',button(t('Nueva consulta','Nova consulta'),goHome,'textLink','search'),indicador()),main)
   avisoSync()
@@ -540,7 +575,7 @@ function abrirTramite(id,q='',desdeLista=false){
     else render()
   }
   prepararChat(id)
-  chat=conversaTramite({id,ficha,reg:rexistros.get(id),extra:servizos[id],el,button,link,t,icon,result,query:q,home:goHome,perfil,avisoPDF,impresos,
+  chat=conversaTramite({id,ficha,reg:rexistros.get(id),extra:servizos[id],el,button,link,t,icon,result,query:q,home:goHome,perfil,avisoPDF,impresos,copiarGuia,
     back:desdeLista?()=>salir(true):null,detail:()=>salir(),buscar:search,sync,
     check:(code,n)=>{if(!checks.has(code))checks.set(code,Array(n).fill(false));return checks.get(code)}
   })
@@ -575,7 +610,7 @@ function abrirChat(query=''){
   if(!pescaDisponible())return search(query||t('Licencia de pesca','Licenza de pesca'),false,true)
   const previo=view?.section||view?.rows.length>1?view:null
   prepararChat('pesca')
-  chat=conversacion({el,button,link,t,icon,result,query,home:goHome,perfil,avisoPDF,canal,impresos,
+  chat=conversacion({el,button,link,t,icon,result,query,home:goHome,perfil,avisoPDF,canal,impresos,copiarGuia,
     volverLista:previo?()=>{cerrarChat();view=previo;view.id=null;view.rows=view.rows.map(r=>ficha(r.id)).filter(Boolean);$input.value=view.q;if(newData)aplicarPendiente();else render()}:null,
     ficha:id=>engine.ficha(id,lang),detail:id=>search(id,false,true)})
   chat.dibujar()
@@ -611,14 +646,14 @@ async function search(q, demo=false, soloFicha=false, historico=false) {
     $input.focus()
     return
   }
-  if (!historico&&!demo&&!soloFicha&&esPesca(q)&&pescaDisponible())return abrirChat(q)
   cerrarChat()
   view=null
   aplicarPendiente()
-  const rows=engine.buscar(q,lang)
+  const {items:rows,question,pesca,comparando}=consultaWeb(q)
+  if(!historico&&!demo&&!soloFicha&&pesca)return abrirChat(q)
   const verArquivo=historico||(!rows.length&&buscarArquivo(anteriores,q).length>0)
-  const best = q && !verArquivo && (rows.length === 1 || rows[0]?.best)
-  view = {q,rows,id:best ? rows[0].id : null,topic:'',audience:'',page:0,expanded:false,verArquivo}
+  const best = q && !verArquivo && rows.length && !question
+  view = {q,rows,question,comparando,id:best ? rows[0].id : null,topic:'',audience:'',page:0,expanded:false,verArquivo}
   if(view.id&&!demo&&!soloFicha)return abrirTramite(view.id,q)
   if(demo && view.id==='PE405A')view.demo={renovacion:false,mensual:false,postal:false}
   document.body.classList.remove('home')
@@ -632,7 +667,8 @@ function render(focus=true) {
   result.replaceChildren()
   descartarPDF()
   rutaSimulacion(!!view.demo)
-  marcarSeccion(view.id?null:view.section||(!view.q?'catalog':null))
+  const alugueiro=!view.id&&!view.verArquivo&&view.question&&['axudas ao alugueiro','ayudas al alquiler'].includes(normal(view.q))
+  marcarSeccion(view.id?null:view.section||(!view.q?'catalog':null),alugueiro?'alugueiro':undefined)
   if(view.demo)renderSimulacion()
   else if (view.id) renderDetail(engine.ficha(view.id,lang))
   else if(view.section)renderSeccion()
@@ -798,16 +834,41 @@ function renderList() {
   const canais=new Map(verArquivo?[]:rows.map(r=>[r.id,vias(resolver(r,rexistros.get(r.id),servizos[r.id],hoxe))]))
   const filtered = verArquivo?previas:rows.filter(r=>(!topic||r.category===topic)&&(!audience||r.audience.includes(audience))&&(!via||canais.get(r.id).includes(via)))
   result.append(el('div','aux',button(t('Nueva consulta','Nova consulta'),goHome,'textLink','search'),q?null:indicador()))
-  const fish = new Set(rows.slice(0,2).map(f=>f.id))
-  if (!verArquivo && q && !view.expanded && fish.has('MT806A') && fish.has('PE405A')) {
-    const choices = el('div','list')
-    for (const [id,label] of [['MT806A',t('En río o embalse','No río ou nun encoro')],['PE405A',t('En el mar','No mar')]]) {
-      const row = engine.ficha(id,lang)
-      choices.append(button(el('strong','',label),()=>openDetail(id),'row'))
-      choices.lastChild.append(el('span','small',row.title+' · '+row.id))
+  if(!verArquivo&&view.question&&rows.length<=6&&!view.expanded){
+    const choices=el('div','list escolla')
+    const question=engine.consultar(q,lang).question||view.question
+    const datas=rows.some(f=>f.period&&f.deadlineStatus!=='no_end_date')
+    const diferenzas=[]
+    for(const f of rows){
+      const name=f.id==='ALQUILER'?t('Ver otros programas en el IGVS','Ver outros programas no IGVS'):f.title
+      const b=button(el('strong','',name),()=>openDetail(f.id),'row')
+      const codigo=f.official?f.id:new URL(f.url).hostname
+      b.append(el('span','small',[codigo,f.deadlineStatus!=='no_end_date'&&f.period].filter(Boolean).join(' · ')),icon('next'))
+      if(f.guided){
+        const info=el('span','diferenza',f.summary)
+        info.hidden=true
+        b.append(info)
+        diferenzas.push(info)
+      }
+      choices.append(b)
     }
-    result.append(el('div','sectiontitle',title(t('¿Dónde quieres pescar?','Onde queres pescar?'))),choices)
-    if (rows.length>2) result.append(button(t('Ver todos los resultados','Ver todos os resultados'),()=>{view.expanded=true;render()},'secondary center','list'))
+    result.append(title(question))
+    if(datas)result.append(el('p','small',t('Hora de Madrid. Abre cada opción para comprobar los requisitos en la ficha oficial.',
+      'Hora de Madrid. Abre cada opción para comprobar os requisitos na ficha oficial.')))
+    if(diferenzas.length>=2){
+      const mostrar=()=>{
+        for(const info of diferenzas)info.hidden=!view.comparando
+        comparar.setAttribute('aria-expanded',String(!!view.comparando))
+        comparar.replaceChildren(icon('list'),view.comparando?t('Ocultar diferencias','Agochar diferenzas'):t('Comparar opciones','Comparar opcións'))
+      }
+      const comparar=button('',()=>{view.comparando=!view.comparando;mostrar()},'textLink comparar')
+      mostrar()
+      result.append(comparar)
+    }
+    result.append(choices)
+    if(previas.length)result.append(button(t('Ver también convocatorias anteriores','Ver tamén convocatorias anteriores'),()=>{
+      view.expanded=true;render()
+    },'textLink center','history'))
     return
   }
   result.append(el('div','sectiontitle',title(q?'Resultados':'Catálogo de trámites'),el('span','small',format(filtered.length)+(filtered.length===1?' resultado':' resultados'))))
@@ -840,7 +901,18 @@ function renderList() {
         button(rows.length?t('Ver la guía actual','Ver a guía actual'):t('Ver todas las anteriores','Ver todas as anteriores'),()=>rows.length?search(q):search('',false,false,true),'secondary center'))
     } else if (rows.length) {
       result.append(p(t('No hay coincidencias con estos filtros.','Non hai resultados con estes filtros.')),button(t('Limpiar filtros','Limpar filtros'),()=>{view.topic=view.audience=view.via='';render()},'secondary center'))
-    } else result.append(p(t('No encontré ese trámite. Prueba con menos palabras o con su código.','Non atopei ese trámite. Proba con menos palabras ou co seu código.')),el('div','btnline',link(t('Buscar en la guía de la Xunta','Buscar na guía da Xunta'),guiaURL(lang),'primary'),button('Catálogo',()=>search(''),'secondary')))
+    } else {
+      result.append(p(t('No encontré ese trámite. Prueba con menos palabras o con su código.',
+        'Non atopei ese trámite. Proba con menos palabras ou co seu código.')),
+        el('div','btnline',link(t('Buscar en la guía de la Xunta','Buscar na guía da Xunta'),guiaURL(lang),'primary'),
+          button('Catálogo',()=>search(''),'secondary')))
+      // Nunca incluír a consulta na ligazón nin abrir GitHub por defecto.
+      if(q)result.append(el('p','small',t(
+        'Puedes proponer una mejora con un ejemplo inventado. GitHub es público. Omite cualquier dato personal.',
+        'Podes propoñer unha mellora cun exemplo inventado. GitHub é público. Omite calquera dato persoal.')),
+        link(t('Proponer una búsqueda en GitHub','Propoñer unha busca en GitHub'),
+          'https://github.com/ej3mpl0/atallo-cli/issues/new?template=busqueda.yml','textLink'))
+    }
     return
   }
   const list = el('div','list')
@@ -892,6 +964,7 @@ function renderDetail(f) {
   if (f.period) content.append(el('p','period',f.period))
   const gardar=botonPrazos(rexistros.get(f.id),f.lang,button,t)
   if(gardar)content.append(gardar)
+  if(f.atalloUrl)nav.append(copiarGuia(f))
   const pesca=['PE405A','MT806A'].includes(f.id)&&pescaDisponible()
   if(!pesca){
     content.append(el('div','btnline',button(t('Preparar en el chat','Preparar na conversa'),()=>abrirTramite(f.id,view.q,view.rows.length>1),'primary','chat')))
@@ -985,7 +1058,9 @@ function terminal() {
     p(loopback?t('Ejecuta este comando desde la carpeta de Atallo.','Executa esta orde desde o cartafol de Atallo.'):t('Descomprime el archivo y ejecuta el comando dentro de la carpeta de Atallo con Node.js 22 o 24. Para actualizar la guía y consultar requisitos instala Python 3.9 o posterior.','Descomprime o ficheiro e executa a orde no cartafol de Atallo con Node.js 22 ou 24. Para actualizar a guía e consultar requisitos instala Python 3.9 ou posterior.')),
     pre,actions,
     p(t('Se abre una web local para preparar el trámite. El enlace funciona una vez durante dos minutos. La sesión dura 20 minutos y comparte con tu terminal únicamente el progreso de esa lista.','Abrirase unha páxina local para preparar o trámite. Tes dous minutos para usar a ligazón unha soa vez. A sesión dura 20 minutos. O terminal só recibe información sobre os pasos que marcas na lista.')),
-    el('p','small',t('La sesión de Atallo no da acceso a tu cuenta de la Xunta.','A sesión de Atallo non dá acceso á túa conta da Xunta.')))
+    el('p','small',t('La sesión de Atallo no da acceso a tu cuenta de la Xunta.','A sesión de Atallo non dá acceso á túa conta da Xunta.')),
+    p(link(t('Usar la Skill y el servidor MCP','Usar a Skill e o servidor MCP'),
+      'https://github.com/ej3mpl0/atallo-cli#agent-skill-and-mcp')))
 }
 function sources() {
   modal(t('Fuentes y datos','Fontes e datos'),
@@ -1073,8 +1148,11 @@ async function start() {
     const box=e.target.getBoundingClientRect()
     if (e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom) e.target.close()
   }
-  const section=Object.keys(areas).find(k=>areas[k]===new URL(location.href).searchParams.get('vista'))
+  const vista=new URL(location.href).searchParams.get('vista')
+  const section=Object.keys(areas).find(k=>areas[k]===vista)
   if (section)verSeccion(section)
+  else if (vista==='peches')verPeches()
+  else if (vista==='alugueiro')await search(t('Ayudas al alquiler','Axudas ao alugueiro'))
   else if (esDemo()) await search('PE405A',true)
   else if (new URL(location.href).searchParams.get('chat')==='pesca')abrirChat()
   else if (session) await search(session.id,false,true)

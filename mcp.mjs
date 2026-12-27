@@ -3,14 +3,15 @@
 // one version for the lifetime of the subprocess via initialize.
 import {once} from 'node:events'
 import {tools,callTool} from './mcp-tools.mjs'
+import {prompts,getPrompt} from './mcp-prompts.mjs'
 
 const modern='2026-07-28'
 const legacy=['2025-11-25','2025-06-18']
 const supportedVersions=[modern,...legacy]
 const prefix='io.modelcontextprotocol/'
-const serverInfo={name:'atallo',version:'1.0.0'}
-const capabilities={tools:{}}
-const instructions='Use public Galician or Spanish terms and codes only. Never include personal data or credentials. Atallo reads a local snapshot. Verify dates and requirements on the official page. Nothing is submitted, signed or paid.'
+const serverInfo={name:'atallo',version:'1.1.0'}
+const capabilities={tools:{},prompts:{}}
+const instructions='Start public questions with atallo_guide in Galician or Spanish. Omit all personal data and credentials. If kind is clarify, ask the question before choosing. Use atallo_compare for alternatives and atallo_calendar for date ranges. Cite the official URL and flag refreshDue, unknown or unconfirmed dates. This local guide cannot verify eligibility, submit, sign or pay.'
 const cache={ttlMs:300_000,cacheScope:'private'}
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 const identity=v=>object(v)&&typeof v.name==='string'&&typeof v.version==='string'
@@ -54,6 +55,16 @@ function request(message){
       return error(id,-32602,'Provide MCP request metadata or complete legacy initialization')
   }
 
+  if(method==='prompts/list'){
+    if(params.cursor!==undefined)return invalid(id)
+    return result(current?{prompts,...cache}:{prompts})
+  }
+  if(method==='prompts/get'){
+    const {name,arguments:args={}}=params
+    if(typeof name!=='string'||!object(args))return invalid(id)
+    const prompt=getPrompt(name,args)
+    return prompt?result(prompt):invalid(id)
+  }
   if(method==='tools/list'){
     if(params.cursor!==undefined)return invalid(id)
     return result(current?{tools,...cache}:{tools})

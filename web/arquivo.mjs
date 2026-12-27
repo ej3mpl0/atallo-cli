@@ -1,4 +1,5 @@
-import {normal,dataConHora,situacion} from './motor.mjs'
+import {dataConHora,situacion} from './motor.mjs'
+import {normal,filtroTitulo,tituloBuscable} from './lingua.mjs'
 
 // A guía actual sempre ten prioridade. Unha baixa detectada por Atallo
 // non implica que o organismo confirmase o peche do prazo.
@@ -25,12 +26,8 @@ export function buscarArquivo(rows,q=''){
   const text=normal(q), code=text.match(/\b[a-z]{2}\d{3}[a-z]\b/)?.[0]
   if(code)return rows.filter(r=>r.id===code.toUpperCase())
   if(!text)return rows
-  const keys=text.split(' ').filter(k=>k.length>2)
-  if(!keys.length)return []
-  return rows.filter(r=>{
-    const title=normal([r.id,r.gl.title,r.es.title].join(' '))
-    return keys.every(k=>title.includes(k))
-  })
+  const coincide=filtroTitulo(text,3)
+  return rows.filter(r=>coincide(tituloBuscable(r)))
 }
 
 export function fichaArquivo(r,lang){

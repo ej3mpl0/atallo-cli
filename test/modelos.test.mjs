@@ -91,7 +91,14 @@ test('Un anuncio pendente de confirmar non inicia solicitudes nin figura en praz
   assert.deepEqual(abertos,[])
   assert.match(icalendar(datas,lang),/SUMMARY:Confirmar en la sede/)
   const timings={...row,pendingReview:false,timeUnconfirmed:true}
-  assert.match(motor({items:[timings]},[]).ficha(id,'gl',dia).period,/Horario sen confirmar/)
+  const revisable=motor({items:[timings]},[]).ficha(id,'gl',dia)
+  assert.match(revisable.period,/Horario sen confirmar/)
+  assert.match(revisable.url,/detalle-procedemento/)
+  assert.equal(revisable.startUrl,null)
+  assert.equal(revisable.deadlineStatus,'unconfirmed')
+  assert.equal(resolver(revisable,timings,extra,dia).ruta,'')
+  assert.deepEqual(prazos([timings],dia).abertos,[])
+  assert.match(icalendar(prazos([timings],dia).datas,'gl'),/SUMMARY:Confirmar na sede/)
   const atrasada={...row,pendingReview:false,openingPending:true}
   assert.equal(resolver(f,atrasada,extra,dia).pendiente,true)
   assert.equal(resolver(f,atrasada,extra,'2026-12-11').pendiente,false)

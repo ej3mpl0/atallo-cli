@@ -79,7 +79,7 @@ test('La vista local usa la revisión vigente y comparte las actualizaciones man
   for(const name of Object.keys(actual))assert.deepEqual(await(await fetch(origin+'/'+name+'.json')).json(),actual[name])
   actual={...actual,catalogo:{items:['después']}}
   assert.deepEqual(await(await fetch(origin+'/catalogo.json')).json(),actual.catalogo)
-  for(const path of ['/?vista=calendario','/?vista=cambios','/?chat=pesca']){
+  for(const path of ['/?vista=calendario','/?vista=cambios','/?vista=peches','/?vista=alugueiro','/?chat=pesca']){
     assert.equal((await fetch(origin+path)).status,200)
   }
   assert.equal((await fetch(origin+'/.atallo/catalogo.json')).status,404)

@@ -20,7 +20,7 @@ for(const {q,lang,expected} of tests){
   const r=pair.map((list,i)=>{
     const choice=list.slice(0,Math.max(1,expected.length)).map(x=>x.id)
     const ok=choice.length===expected.length && expected.every(id=>choice.includes(id)) &&
-      (expected.length!==2||!list[0]?.best)
+      (expected.length<2||!list[0]?.best)
     if(ok)totals[i]++
     return (ok?'✓ ':'✗ ')+(choice.join('+')||'∅')
   })

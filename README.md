@@ -1,8 +1,22 @@
 # <img src="web/marca.svg" width="38" alt=""> Atallo
 
-Atallo helps you search the Xunta de Galicia’s public service catalogue, check deadlines and prepare forms in your browser or terminal. Both interfaces use the same rule-based search in **Galician** (default) and **Spanish**, with no AI model or API key.
+**Que precisas tramitar?** Busca unha axuda, comproba o prazo e prepara os documentos. Continúa na sede oficial e garda o xustificante.
 
-**[Open Atallo](https://atallo-cli.vercel.app/)** · [Download the CLI](https://github.com/ej3mpl0/atallo-cli/releases/latest) · [CLI reference](#cli-reference) · [Agent skill and MCP](#agent-skill-and-mcp) · [Deadlines](#deadlines-and-history) · [Offline use](#offline-use) · [Wiki](https://github.com/ej3mpl0/atallo-cli/wiki)
+**[Abrir en galego](https://atallo-cli.vercel.app/)** · **[Abrir en castellano](https://atallo-cli.vercel.app/#es)** · [Guía rápida GL / ES](docs/guia.md) · [Skill y MCP](#agent-skill-and-mcp)
+
+| Proba en galego | Prueba en castellano |
+| --- | --- |
+| Que axudas ao alugueiro hai? | ¿Qué ayudas hay para pagar el alquiler? |
+| Como renovo o título de familia numerosa? | ¿Cómo renuevo el título de familia numerosa? |
+| Pedíronme emendar unha solicitude | Me piden subsanar una solicitud |
+
+Guía independente da Xunta. Confirma os requisitos na fonte oficial. **Evita escribir datos persoais ou claves.** Atallo nunca presenta solicitudes.
+
+¿Te llevó a un trámite equivocado? [Cuéntanos qué faltó con un ejemplo ficticio](https://github.com/ej3mpl0/atallo-cli/issues/new?template=busqueda.yml). Las incidencias de GitHub son públicas.
+
+Atallo helps you find procedures in Galicia, check deadlines and prepare forms. The browser, CLI and agent tools share the same rule-based search in Galician and Spanish. The local engine runs without an AI model or API key.
+
+[Downloads](https://github.com/ej3mpl0/atallo-cli/releases/latest) · [CLI reference](#cli-reference) · [Deadlines](#deadlines-and-history) · [Offline use](#offline-use) · [Wiki](https://github.com/ej3mpl0/atallo-cli/wiki)
 
 > [!IMPORTANT]
 > Atallo is an independent guide. It never submits applications. Confirm the requirements and file through the official service or registry listed for your procedure.
@@ -13,23 +27,24 @@ Try the [hosted app](https://atallo-cli.vercel.app/) in a modern browser. Search
 
 For the CLI and local app, use **Node.js 22 or 24**. There are no packages to install. Automatic catalogue updates and live lookups of application requirements also need **Python 3.9+** and internet access.
 
-Extract the ZIP from the [latest release](https://github.com/ej3mpl0/atallo-cli/releases/latest) and open a terminal in the folder containing `atallo.mjs`, or clone the repository.
+Extract the ZIP and open a terminal in the folder containing `atallo.mjs`, or clone the repository. This README describes this source revision. Older release archives can have fewer commands or tools. Check `node atallo.mjs --help`.
 
 ```sh
 git clone https://github.com/ej3mpl0/atallo-cli.git
 cd atallo-cli
 ```
 
-Find the two fishing licences, then start the web app.
+Ask a question, then start the local web app.
 
 ```sh
-node atallo.mjs buscar "Quero pescar" --limite=2
+node atallo.mjs orientar "Axudas ao alugueiro"
+node atallo.mjs calendario --dias=7 --tipo=peche
 node atallo.mjs web --abrir
 ```
 
 If the browser doesn’t open, follow the `127.0.0.1` link in the terminal. Press **Ctrl+C** to stop the server.
 
-![Atallo home page in Galician with the procedure search box, a fishing licence shortcut and links to the catalogue, calendar and changes](docs/atallo-gl.jpg)
+![Atallo in Galician with shortcuts to fishing licences, rental aid, large families and the next seven days of closing dates](docs/atallo-gl.jpg)
 
 ## Which fishing licence do I need?
 
@@ -61,6 +76,8 @@ Select **ES** or **GL** in the app, or pass `--es` or `--gl` on the command line
 
 | Task | Command |
 | --- | --- |
+| Get a guide or a question to narrow down the options | `node atallo.mjs orientar "Ayudas al alquiler" --es` |
+| Compare two to four current procedure codes from the same snapshot | `node atallo.mjs comparar PR212A PR212D --es` |
 | Search in Spanish | `node atallo.mjs buscar "Licencia de pesca" --es` |
 | Inspect a procedure and its official links | `node atallo.mjs ficha MT806A` |
 | Print a checklist and a draft letter to stdout | `node atallo.mjs preparar PR004A` |
@@ -93,9 +110,22 @@ Official codes follow the pattern `AA000A`. Names such as `PADRON`, `ALQUILER`, 
 
 ## Agent skill and MCP
 
-Open this checkout in Codex to use the [Atallo skill](.agents/skills/atallo/SKILL.md). It can run the offline CLI on its own or use the local [Model Context Protocol](https://modelcontextprotocol.io/) server. Try a question that needs a specific filing route.
+Open this checkout in Codex to use the [Atallo skill](.agents/skills/atallo/SKILL.md). It can call the local [Model Context Protocol](https://modelcontextprotocol.io/) server or run the same read-only tools without MCP. Try one of these prompts.
 
-> $atallo I want to fish from the coast in Galicia. Which licence do I need, what can I prepare here and where do I submit it?
+> $atallo Busco axuda para alugar unha habitación. Que opcións hai e onde comprobo o prazo?
+
+> $atallo ¿Qué convocatorias cierran en los próximos siete días? Incluye los enlaces oficiales.
+
+**Portable skill.** Run `python3 -B scripts/empaquetar_skill.py` once to create `atallo-skill.zip` from an explicit list of source files and bundled public data. Extract it under `.agents/skills/` in another project. It needs Node.js 22 or 24, with no package installation or network connection. The portable ZIP has a fixed snapshot. See the [installation and refresh guide](.agents/skills/atallo/references/uso.md) for details.
+
+**Desktop extension.** Run `python3 -B scripts/empaquetar_skill.py --mcpb` to build `atallo.mcpb` for clients supporting [MCP Bundles](https://github.com/modelcontextprotocol/mcpb). It includes a Node.js server and a fixed public snapshot. The build is unsigned. Check your client's extension policy, or use stdio below. Both build commands require a new output file. You can pass a different destination as the last argument.
+
+Try a query and print a client configuration from the checkout. The configuration command only prints JSON.
+
+```sh
+node .agents/skills/atallo/scripts/atallo.mjs guide '{"query":"Quero pescar"}'
+node .agents/skills/atallo/scripts/atallo.mjs --config
+```
 
 To connect the optional MCP server, run the command for your shell from the repository root.
 
@@ -113,24 +143,34 @@ codex mcp add atallo -- node "$PWD/mcp.mjs"
 
 Check the entry with `codex mcp get atallo`. For other clients, see the [stdio configuration and examples](https://github.com/ej3mpl0/atallo-cli/wiki/Agent-skill-and-MCP).
 
+Clients with an MCP prompt menu can offer three starters. Choose `atallo_alugueiro` to compare rental grants, `atallo_peches` to check weekly closing dates or `atallo_nacemento` to distinguish services after a birth. Each accepts only the optional `lang` field (`gl` by default, `es` for Spanish). Selecting a prompt returns reviewable text. Your client decides when to use it.
+
+**Self-contained demo.** Run `node scripts/demo-mcp.mjs` to generate `atallo-demo.html`. Open the saved file in a browser to explore these three cases in both languages, copy a Skill question and inspect structured MCP results. It captures fixed public examples from the local data at generation time. The page makes no network requests and contains no model responses. Opening an official link requires an internet connection. Use a new destination name to regenerate, for example `node scripts/demo-mcp.mjs muestra.html`.
+
 | Tool | Example arguments | Result |
 | --- | --- | --- |
+| `atallo_guide` | `{"query":"Ayudas al alquiler","lang":"es"}` | Start here for a question. Get one guide or a focused clarification. |
+| `atallo_compare` | `{"codes":["PR212A","PR212D"],"lang":"es"}` | Compare two to four current codes, their dates, notes and official sources |
 | `atallo_search` | `{"query":"Quero pescar","limit":2}` | Matching procedures, including ambiguous results |
 | `atallo_procedure` | `{"code":"PE405A","lang":"es"}` | Steps, official links and available forms |
 | `atallo_prepare` | `{"code":"PR004A"}` | Blank checklist and draft for a general request |
-| `atallo_calendar` | `{"month":"2026-12","query":"IN425B"}` | Opening and closing dates in Madrid time |
+| `atallo_calendar` | `{"days":7,"type":"end","lang":"es"}` | Upcoming closing dates in Madrid time |
 | `atallo_changes` | `{"limit":3}` | Individual additions, removals and revisions |
 | `atallo_archive` | `{"query":"formación","lang":"es"}` | Past listings for codes absent from the current guide |
 
-Use `lang` with `gl` (default) or `es`. Lists support `limit` (1–20, default 5) and a zero-based `offset`.
+Use `lang` with `gl` (default) or `es`. Search, calendar, changes and archive support `limit` (1–20, default 5) and a zero-based `offset`. Calendar accepts either `month` (`YYYY-MM`) or `days` (1–366, including today in Madrid). Optional `type` is `start` or `end`.
 
-The server reads local data over stdio. It opens no port and never contacts the Xunta, writes files or submits applications. Check `sourceDate` and `checkedAt` before relying on a result. After `node atallo.mjs actualizar` finishes, the next tool call uses the refreshed snapshot. Keep personal details and credentials out of prompts and tool arguments.
+`atallo_guide` and `node atallo.mjs orientar … --json` share five outcomes. For `clarify`, use each available `summary` to explain the difference, ask the question and wait for a choice. At most six alternatives are returned. Use `atallo_search` for a longer list. A `procedure` includes official links. A `shortcut` points to the relevant public service. Treat `archived` as historical and `not_found` as a reason to refine the question. `atallo_compare` and `node atallo.mjs comparar … --json` omit filing links and reject missing, duplicate or historical codes. Neither tool decides eligibility.
+
+The server reads local data over stdio. It opens no port and never contacts the Xunta, writes files or submits applications. `orientar` and `comparar` also run offline. Check `sourceDate`, `checkedAt` and `refreshDue` before relying on a result. `reviewedOn` dates a hand-written guide when available. Confirm `deadlineStatus` and any unconfirmed time on the official page. After `node atallo.mjs actualizar` finishes, the next tool call in the same checkout uses the refreshed snapshot. Keep personal details and credentials out of prompts and tool arguments.
 
 ## Deadlines and history
 
 | Command | Result |
 | --- | --- |
 | `node atallo.mjs calendario` | Upcoming opening and closing dates in Madrid time |
+| `node atallo.mjs calendario --dias=7 --tipo=cierre --es --ics` | Export closings over the next seven Madrid calendar days, including today |
+| `node atallo.mjs calendario 2027-01 --tipo=apertura --buscar=alquiler --es --json` | Filter a month by event type and public title or code |
 | `node atallo.mjs calendario 2026-12 --json` | One month (`YYYY-MM`), with known times and official links |
 | `node atallo.mjs calendario --ics` | All upcoming dates in iCalendar format on stdout |
 | `node atallo.mjs cambios --json` | Detected changes, including before and after records for revisions |

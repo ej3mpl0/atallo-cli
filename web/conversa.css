@@ -15,7 +15,7 @@ nav{gap:clamp(16px,2vw,33px)}
 body.escribindo #examples{display:none}
 body.home.escribindo main{padding-top:clamp(30px,calc(15svh - 92px),125px);padding-bottom:clamp(130px,21svh,290px)}
 .escribindo #headline{transform:scale(.85)}
-.escribindo #subtitle{opacity:.82;margin-top:3px}
+.escribindo #subtitle{margin-top:3px}
 .escribindo #form{margin-top:24px;border-radius:26px;box-shadow:0 12px 50px #173a8913,0 1px 5px #204ed71c}
 .escribindo #submit{width:54px;height:54px;border-radius:18px;padding:0;flex-shrink:0}
 .escribindo .coast{opacity:.52}
@@ -28,7 +28,7 @@ body.home.escribindo main{padding-top:clamp(30px,calc(15svh - 92px),125px);paddi
 .suxestion small{color:var(--gray);display:block;margin-top:4px}
 .suxestion svg{color:var(--blue)}
 .suxestion.activo,.suxestion:hover{background:#f4f7ff;border-radius:12px;border-color:transparent;color:var(--blue)}
-@keyframes chegar{from{transform:translateY(7px);opacity:0}to{transform:none;opacity:1}}
+@keyframes chegar{from{transform:translateY(7px)}to{transform:none}}
 .chatThread .chatPanel{animation:chegar .23s ease}
 [hidden]{display:none!important}
 .tramite .chatTop{border-bottom:1px solid var(--line);padding-bottom:9px}
@@ -75,7 +75,7 @@ body.home.escribindo main{padding-top:clamp(30px,calc(15svh - 92px),125px);paddi
  .page{min-height:calc(100svh - 110px)}
  .brand{gap:5px}
  nav{gap:14px}
- .gitLink{width:22px}
+ .tools :is(.navBtn,.gitLink){min-width:28px;min-height:36px;justify-content:center}
  .langs{padding-left:8px}
  .escribindo #submit{height:44px;width:44px;padding:0;border-radius:14px}
  body.home.escribindo main{padding-top:12px;padding-bottom:122px}
@@ -110,7 +110,6 @@ body.home.escribindo main{padding-top:clamp(30px,calc(15svh - 92px),125px);paddi
  nav{gap:12px}
  .langs{padding-left:7px}.langs button{width:30px;font-size:.83rem}
  .navBtn svg,.gitLink svg{height:20px;width:20px}
- .gitLink{width:20px}
  .escribindo #headline{font-size:clamp(1.5rem,6.6vw,1.96rem)}
  .escribindo #subtitle{font-size:.925rem}
  .prepGrid .field:has(input[type=email]){grid-column:1/-1}

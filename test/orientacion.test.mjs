@@ -1,0 +1,289 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {enlacePublico,motor,normal} from '../web/motor.mjs'
+import {buscarArquivo} from '../web/arquivo.mjs'
+import {calendario,comparar,consultaPublica,detalle,lerCatalogo,lerInicial,orientar} from '../consultas.mjs'
+
+const bundled=lerCatalogo(lerInicial)
+const guias=lerInicial('guias')
+const info=title=>({title,topics:[],audience:[]})
+function convocatoria(id,title,datos={}){
+  return {id,year:'2026',pub:'1',start:'2098-01-11',startTime:'09:00',end:'2098-02-11',endTime:'14:00',
+    gl:info(title),es:info(title),direct:true,...datos}
+}
+function copia(items){
+  const data={date:'2026-12-26',items}
+  const registros=new Map(items.map(r=>[r.id,r]))
+  return {data,registros,engine:motor(data,guias),anteriores:()=>[],servizos:{}}
+}
+const h=convocatoria('VI482H','Ayudas para el alquiler de vivienda')
+const e=convocatoria('VI482E','Ayudas para el alquiler para la emancipación de las personas jóvenes')
+const f=convocatoria('VI482F','Programa del bono de alquiler social')
+const b=convocatoria('VI483B','Renovación de la ayuda al alquiler de vivienda',{year:'2023'})
+const vivenda=copia([e,h,b,f])
+const ids=items=>items.map(i=>i.id)
+
+test('Os filtros de calendario e arquivo recoñecen os nomes do alugueiro e conservan os matices',()=>{
+  const rows=[
+    {...h,gl:info('Axudas para o alugamento de vivenda')},
+    {...e,gl:info('Axudas para o alugamento para a emancipación das persoas mozas')},
+    {...b,gl:info('Renovación da axuda ao alugueiro de vivenda')},
+    {...f,gl:info('Bono alugueiro social')},
+    convocatoria('VI123C','Cambio de régimen de alquiler a compraventa'),
+    convocatoria('VI333A','Ayuda para la compra de vivienda')
+  ]
+  const actual=copia(rows)
+  const calendarioIds=q=>calendario(actual,'2098-01',q,{type:'start'}).map(e=>e.reg.id).sort()
+  const arquivoIds=q=>ids(buscarArquivo(rows,q)).sort()
+  for(const filtro of [calendarioIds,arquivoIds]){
+    const todos=[e.id,f.id,h.id,b.id]
+    for(const q of ['alquiler','alugueiro','alugamento','aluguer'])
+      assert.deepEqual(filtro(q),['VI123C',...todos],q)
+    for(const q of ['ayudas al alquiler','axuda ao alugueiro','axudas ao aluguer','axudas para o alugamento'])
+      assert.deepEqual(filtro(q),todos,q)
+    assert.deepEqual(filtro('alugamento social'),[f.id])
+    assert.deepEqual(filtro('renovación da axuda ao aluguer'),[b.id])
+    assert.deepEqual(filtro('VI482E'),[e.id])
+  }
+})
+
+test('Cada título oficial completo conserva a ficha, tamén cando dous códigos comparten título',()=>{
+  for(const lang of ['gl','es'])for(const reg of bundled.data.items){
+    const q=reg[lang].title
+    const {items,question}=bundled.engine.consultar(q,lang)
+    assert.ok(items.some(r=>r.id===reg.id),reg.id+' · '+q)
+    if(items.length>1){
+      assert.ok(question)
+      for(const row of items){
+        const outro=bundled.registros.get(row.id)
+        assert.ok(!row.best&&['gl','es'].some(k=>normal(outro[k].title)===normal(q)))
+      }
+    }
+  }
+})
+
+test('Unha pregunta antes de recomendar axudas, opcións ligadas ao catálogo e sen URL de inicio',()=>{
+  for(const [lang,q] of [['gl','Axudas ao alugueiro'],['es','Necesito ayuda para pagar el alquiler']]){
+    const r=orientar(vivenda,q,lang)
+    assert.equal(r.kind,'clarify')
+    assert.match(r.question,lang==='gl'?/alugueiro/:/alquiler/)
+    assert.equal(r.total,5)
+    assert.deepEqual(ids(r.items),['VI482H','VI482E','VI482F','VI483B','ALQUILER'])
+    assert.ok(r.items.every(f=>!('startUrl' in f)&&!('steps' in f)))
+    assert.equal(r.items.at(-1).official,false)
+    assert.equal(r.items[0].deadlineStatus,'upcoming')
+  }
+  for(const [q,id] of [['Alquiler para emancipación','VI482E'],['Renovar a axuda ao alugueiro','VI483B'],
+    ['Bono social de alquiler','VI482F']]){
+    const r=orientar(vivenda,q,'es')
+    assert.equal(r.kind,'procedure',q)
+    assert.equal(r.id,id)
+    assert.equal(r.startUrl,null)
+    assert.match(r.reviewedOn,/^\d{4}-\d\d-\d\d$/)
+    assert.match(r.finishSteps.join(' '),/no está abierto/)
+    assert.deepEqual(r.steps,guias.find(g=>g.id===id).es.steps)
+    assert.equal(r.requirementsUrl,r.url+'#DS005')
+    assert.equal(r.audienceUrl,r.url+'#DS002')
+    assert.equal(r.deadlineUrl,r.url+'#DS003')
+  }
+  const alternativa=convocatoria('VI123X','Axudas ao alugueiro no rural')
+  assert.deepEqual(ids(orientar(copia([alternativa]),'Axudas ao alugueiro','gl').items),['VI123X','ALQUILER'])
+  assert.equal(orientar(copia([]),'Axudas ao alugueiro','gl').id,'ALQUILER')
+  assert.equal(orientar(copia([e,{...e,id:'VI777A'}]),'Alquiler para emancipación','es').kind,'clarify')
+})
+
+test('Unha habitación merece unha comparación, incluso sen a palabra axuda',()=>{
+  for(const q of ['Quero alugar un cuarto','Quiero alquilar una habitación','Alquiler de una habitación']){
+    const r=orientar(vivenda,q,'gl')
+    assert.equal(r.kind,'clarify',q)
+    assert.equal(r.items[0].id,'VI482E')
+    assert.match(r.question,/habitación/)
+    assert.match(r.items[0].summary,/habitación/)
+    assert.equal(r.items[0].reviewedOn,guias.find(g=>g.id===e.id).reviewedOn)
+    assert.equal(vivenda.engine.consultar(q,'gl').comparando,true)
+    assert.ok(r.items.every(i=>!i.startUrl))
+  }
+  const nova=orientar(copia([{...e,pub:'2'},h]),'Alquilo una habitación. ¿Qué miro?','es')
+  assert.equal(nova.items[0].summary,null)
+  assert.equal(nova.items[0].reviewedOn,null)
+  for(const q of ['Axudas para alugar unha vivenda','Axudas ao aluguer','¿Qué documentos debo aportar para solicitar la ayuda al alquiler?']){
+    const r=orientar(vivenda,q,'es')
+    assert.equal(r.kind,'clarify',q)
+    assert.equal(r.items[0].id,'VI482H')
+  }
+  assert.equal(orientar(vivenda,'Ayuda para alquilar un local comercial','es').kind,'not_found')
+})
+
+test('Un nacemento non identifica por si só a axuda, a prestación ou o certificado',()=>{
+  for(const [q,lang] of [['Acabo de ser nai','gl'],['Acabo de tener una hija. ¿Qué trámites hay?','es']]){
+    const r=orientar(bundled,q,lang)
+    assert.equal(r.kind,'clarify')
+    assert.ok(r.items.some(i=>i.id==='COIDADOMENOR'))
+    assert.ok(r.items.some(i=>i.id==='CERTNACEMENTO'))
+    assert.ok(r.items.every(i=>!('startUrl' in i)))
+  }
+  const senEdicion=orientar(copia([]),'Acabo de ter unha filla','gl')
+  assert.deepEqual(ids(senEdicion.items),['COIDADOMENOR','CERTNACEMENTO'])
+  assert.doesNotMatch(senEdicion.question,/Xunta/)
+  for(const [q,id,host] of [
+    ['He tenido una hija. Quiero el certificado de nacimiento','CERTNACEMENTO','sede.mjusticia.gob.es'],
+    ['Preciso a partida de nacemento','CERTNACEMENTO','sede.mjusticia.gob.es'],
+    ['Mi hijo acaba de nacer. ¿Dónde pido la baja de paternidad?','COIDADOMENOR','www.seg-social.es'],
+    ['Prestación por nacemento e coidado de menor','COIDADOMENOR','www.seg-social.es']
+  ])for(const lang of ['es','gl']){
+    const r=orientar(bundled,q,lang)
+    assert.equal(r.id,id,q)
+    assert.equal(r.kind,'shortcut')
+    assert.equal(new URL(r.url).hostname,host)
+    assert.equal(r.startUrl,null)
+    assert.ok(host==='www.seg-social.es'?r.url.endsWith('='+lang):r.url.includes('/'+lang+'/'))
+  }
+})
+
+test('As citas, as perdas de emprego e os recibos domésticos non se confunden con outras xestións',()=>{
+  const cita=orientar(bundled,'Pedir cita previa','es')
+  assert.equal(cita.kind,'clarify')
+  assert.deepEqual(ids(cita.items),['CITAXUNTA','CITASERGAS','CITAEMPREGO','CITAINSS','IDENTIDAD'])
+  for(const [q,id] of [
+    ['Cita previa en la Xunta','CITAXUNTA'],['Cita no 012 para Chave365','CITAXUNTA'],
+    ['Cita con la Seguridad Social','CITAINSS'],['Cita no INSS','CITAINSS'],
+    ['Cita en el Sergas','CITASERGAS'],['Cita previa para DNI','IDENTIDAD'],
+    ['Perdín o traballo. Como pido a prestación?','SEPE'],
+    ['Quiero empezar a trabajar por mi cuenta','ALTAUTONOMO']
+  ])assert.equal(orientar(bundled,q,'gl').id,id,q)
+  for(const q of ['He perdido mi empleo','Perdín o traballo','Me acabo de quedar sin empleo'])
+    assert.deepEqual(ids(orientar(bundled,q,'es').items),['CITAEMPREGO','RENOVARDEMANDA','SEPE'])
+  assert.equal(orientar(bundled,'Busco ayudas para pagar la luz','es').kind,'not_found')
+})
+
+test('Recuperar accesos, completar unha solicitude e xustificar unha subvención requiren vías diferentes',()=>{
+  for(const [q,id] of [['Olvidé la contraseña de Chave365','RECUPERARCHAVE'],['Esquecín a miña clave de Chave365','RECUPERARCHAVE'],
+    ['Dar de alta Chave365','PR001A'],['Darme de alta como autónoma','ALTAUTONOMO'],['Subsanar una solicitud','EMENDA'],
+    ['Como xustificar unha subvención?','XUSTIFICAR'],['Aportar documentación justificativa','XUSTIFICAR']]){
+    const r=orientar(bundled,q,'gl')
+    assert.equal(r.id,id,q)
+  }
+  const acceso=orientar(bundled,'No puedo entrar con Chave365','es')
+  assert.deepEqual(ids(acceso.items),['RECUPERARCHAVE','PR001A'])
+  const documentos=orientar(bundled,'Preciso achegar documentación','gl')
+  assert.deepEqual(ids(documentos.items),['EMENDA','XUSTIFICAR','EXPEDIENTES'])
+  for(const q of ['Una notificación de Hacienda','Subsanar un expediente del SEPE','Requirimento da Seguridade Social'])
+    assert.equal(orientar(bundled,q,'gl').kind,'not_found',q)
+  assert.equal(orientar(bundled,'Notificación da Xunta','gl').id,'NOTIFICA')
+})
+
+test('A comparación conserva a orde, fontes e diferenzas, sen escoller nin iniciar unha axuda',()=>{
+  const r=comparar(vivenda,['VI482E','vi482h','VI483B','VI482F'],'es')
+  assert.deepEqual(ids(r.items),['VI482E','VI482H','VI483B','VI482F'])
+  assert.match(r.items[0].summary,/habitación/)
+  assert.match(r.items[1].summary,/vivienda habitual/)
+  assert.match(r.items[2].summary,/renovación/)
+  assert.ok(r.items.every(i=>!('startUrl' in i)&&!('best' in i)&&i.url&&i.period&&i.steps.length))
+  for(const key of ['start','startTime','end','endTime'])assert.equal(r.items[0][key],e[key])
+  const senFin=comparar(copia([h,{...e,startTime:'',end:'',endTime:''}]),[h.id,e.id],'es').items[1]
+  assert.equal(senFin.startTime,null)
+  assert.equal(senFin.end,null)
+  assert.equal(senFin.endTime,null)
+  const nova=comparar(copia([h,{...e,pub:'2'}]),[e.id,h.id],'gl')
+  assert.equal(nova.items[0].summary,null)
+  assert.deepEqual(nova.items[0].steps,[])
+  assert.ok(comparar(vivenda,['VI482E','ZZ999Z'],'gl').error)
+})
+
+test('Outra edición non herda requisitos nin preparación anticipada, e unha pechada non inicia a solicitude',()=>{
+  for(const cambio of [{year:'2098'},{pub:'2'}]){
+    const r=orientar(copia([{...e,...cambio}]),'VI482E','es')
+    assert.equal(r.guided,false)
+    assert.equal(r.reviewedOn,null)
+    assert.equal(r.canPrepareAhead,undefined)
+    assert.ok(!r.steps.some(s=>s.includes('al menos un año')))
+    assert.equal(r.startUrl,null)
+  }
+  const pechado=orientar(copia([{...e,start:'2000-01-01',end:'2000-01-31'}]),e.id,'gl')
+  assert.equal(pechado.deadlineStatus,'closed')
+  assert.equal(pechado.startUrl,null)
+  assert.match(pechado.steps[0],/non está aberto/)
+  const pendente=orientar(copia([{...e,start:'2000-01-01',openingPending:true}]),e.id,'gl')
+  assert.equal(pendente.deadlineStatus,'unconfirmed')
+  assert.equal(pendente.startUrl,null)
+})
+
+test('Os portais de axudas inclúen novas convocatorias sen elixir unha por defecto',()=>{
+  for(const [q,portal,reg] of [
+    ['Ayudas para comprar una vivienda','COMPRAVIVENDA',convocatoria('VI111A','Ayudas para la adquisición de viviendas')],
+    ['Axudas para autónomos','AUTONOMOS',convocatoria('TR222B','Axudas para a promoción do emprego autónomo')]
+  ]){
+    const r=orientar(vivenda,q,'es')
+    assert.equal(r.kind,'shortcut')
+    assert.equal(r.id,portal)
+    const nova=orientar(copia([h,reg]),q,'es')
+    assert.equal(nova.kind,'clarify')
+    assert.deepEqual(ids(nova.items),[reg.id,portal])
+  }
+})
+
+test('As ligazóns compartibles só levan un código público e o idioma',()=>{
+  assert.equal(enlacePublico('BS423A','gl'),'https://atallo-cli.vercel.app/?chat=BS423A')
+  assert.equal(enlacePublico('BS423A','es'),'https://atallo-cli.vercel.app/?chat=BS423A#es')
+  for(const id of ['PADRON','BS423A&token=privado','BS423A#privado','https://example.com',''])assert.equal(enlacePublico(id,'es'),null)
+  for(const g of guias){
+    const f=bundled.engine.ficha(g.id,'gl')
+    if(!f)continue
+    for(const lang of ['gl','es']){
+      const r=detalle(bundled,bundled.engine.ficha(g.id,lang))
+      assert.equal(new URL(r.url).protocol,'https:')
+      if(!r.official){
+        assert.equal(r.atalloUrl,null)
+        assert.equal(r.startUrl,null)
+        assert.equal(r.requirementsUrl,null)
+        assert.equal(r.deadlineStatus,'not_applicable')
+      }
+    }
+  }
+})
+
+test('As consultas públicas limítanse ao texto da xestión e admiten acentos e preguntas',()=>{
+  for(const q of ['¿Cómo me apunto a Chave365?', 'Axuda ao alugueiro', 'BS423A','renovar o DNI','enero 2027',
+    'Alquilo una habitación. ¿Qué ayuda miro?','Perdín o emprego. Que fago agora?'])assert.ok(consultaPublica(q),q)
+  for(const q of ['','..','ficha 12345678X','600 123 456','123-456-789','secret@example.org','https://example.org','clave:abc','www.example.org','expediente.pdf',
+    'mi contraseña es secreta','código SMS 4123','PIN 1234','x'.repeat(201)])assert.ok(!consultaPublica(q),q)
+  assert.equal(orientar(bundled,'BS423A e BS403B','gl').kind,'clarify')
+  assert.equal(orientar(bundled,'BS423A y ZZ999Z','es').kind,'not_found')
+  assert.equal(orientar(bundled,'ZZ999Z familia numerosa','es').kind,'not_found')
+})
+
+test('Sete días civís en Madrid inclúen hoxe, filtran horas pasadas, tipo e título ao cambiar de ano e horario',()=>{
+  for(const [instante,hoxe,ata,fora] of [
+    ['2026-12-26T23:15:00Z','2026-12-27','2027-01-02','2027-01-03'],
+    ['2026-03-28T23:15:00Z','2026-03-29','2026-04-04','2026-04-05'],
+    ['2026-10-24T22:15:00Z','2026-10-25','2026-10-31','2026-11-01']
+  ]){
+    const actual=copia([
+      convocatoria('AA111A','Axuda',{start:hoxe,startTime:'00:14',end:hoxe,endTime:'00:15'}),
+      convocatoria('BB222B','Axuda',{start:hoxe,startTime:'00:16',end:ata,endTime:'23:59'}),
+      convocatoria('CC333C','Axuda',{start:hoxe,startTime:'00:01',end:fora}),
+      convocatoria('DD444D','Outra',{start:hoxe,startTime:'00:00',end:hoxe,endTime:'00:14'})
+    ])
+    const axenda=(days,type,query='')=>calendario(actual,'',query,{days,type},new Date(instante)).map(e=>e.reg.id)
+    assert.deepEqual(axenda(7,'end'),['AA111A','BB222B'])
+    assert.deepEqual(axenda(7,'start'),['BB222B'])
+    assert.deepEqual(axenda(1,'end'),['AA111A'])
+    assert.deepEqual(axenda(7,'end','BB222B'),['BB222B'])
+    assert.deepEqual(axenda(7,'end','outra'),[])
+    assert.deepEqual(axenda(8,'end'),['AA111A','BB222B','CC333C'])
+  }
+})
+
+test('A orientación conserva todas as ambigüidades e os casos sen resposta da mostra bilingüe',()=>{
+  const questions=JSON.parse(readFileSync(new URL('../consultas.json',import.meta.url)))
+  for(const {q,lang,expected} of questions){
+    const r=orientar(bundled,q,lang)
+    if(!expected.length)assert.equal(r.kind,'not_found',q)
+    else if(expected.length>1)assert.equal(r.kind,'clarify',q)
+    else{
+      assert.ok(['procedure','shortcut'].includes(r.kind),q+' · '+r.kind)
+      assert.equal(r.id,expected[0],q)
+    }
+  }
+})

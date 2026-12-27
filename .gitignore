@@ -6,6 +6,9 @@ __pycache__/
 .env.*
 /borrador.txt
 /Atallo.zip
+/atallo-skill.zip
+/atallo.mcpb
+/atallo-demo.html
 /web/.actualizar.lock
 /web/.actualizar.tmp/
 /web/documentos.json.tmp

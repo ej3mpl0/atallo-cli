@@ -62,7 +62,15 @@
       "discapacidad",
       "discapacidade",
       "dependencia",
-      "minusvalía"
+      "minusvalía",
+      "ya no se vale por sí misma",
+      "ya no se vale por sí mismo",
+      "xa non se vale por si mesma",
+      "xa non se vale por si mesmo",
+      "a miña nai é dependente",
+      "o meu pai é dependente",
+      "mi madre es dependiente",
+      "mi padre es dependiente"
     ],
     "es": {
       "title": "Dependencia y grado de discapacidad",
@@ -187,10 +195,8 @@
       "ayudas para bebés",
       "axudas para bebés",
       "cheque bebé",
-      "voy a tener un bebé",
-      "vou ter un bebé",
-      "acabo de tener un hijo",
-      "acabo de ter un fillo"
+      "subvenciones por nacimiento",
+      "subvencións por nacemento"
     ],
     "es": {
       "title": "Tarxeta Benvida",
@@ -211,7 +217,9 @@
         "Prepara o libro de familia ou os certificados de nacemento, segundo o caso. Se durante o embarazo te atenden fóra do Sergas, comproba como acreditar que chegaches á semana 21 de xestación.",
         "Presenta unha soa solicitude co anexo I. Se xa a presentaches durante o embarazo, non a volvas presentar cando naza o bebé."
       ]
-    }
+    },
+    "year": "2026",
+    "pub": "1"
   },
   {
     "id": "PE405A",
@@ -292,7 +300,9 @@
       "asinar con chave365",
       "chave",
       "xabe",
-      "chave 365"
+      "chave 365",
+      "caducou a chave365",
+      "chave365 caducada"
     ],
     "es": {
       "title": "Alta o renovación de Chave365",
@@ -691,6 +701,784 @@
       "steps": [
         "Entra en Importass e escolle a opción de consultar a túa vida laboral.",
         "Identifícate no portal e pide o informe en PDF ou consulta a opción de envío ao domicilio que comunicaches."
+      ]
+    }
+  },
+  {
+    "id": "VI482H",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2026-12-26",
+    "canPrepareAhead": true,
+    "keywords": [
+      "ayudas para el alquiler de vivienda",
+      "axudas para o alugamento de vivenda"
+    ],
+    "es": {
+      "title": "Ayudas para el alquiler de vivienda",
+      "summary": "La línea A se dirige al alquiler de vivienda habitual. Comprueba los avisos del IGVS porque el crédito puede agotarse antes del cierre.",
+      "steps": [
+        "Comprueba que figuras como titular del contrato y que su duración es de al menos un año.",
+        "Localiza la referencia catastral si no figura en el contrato y prepara el certificado o volante de empadronamiento colectivo.",
+        "Revisa los límites de alquiler y de ingresos de la unidad de convivencia y las excepciones de la convocatoria.",
+        "Comprueba el anexo III y qué justificantes de ingresos te corresponden. Revisa la lista oficial completa."
+      ]
+    },
+    "gl": {
+      "title": "Axudas para o alugamento de vivenda",
+      "summary": "A liña A diríxese ao alugamento de vivenda habitual. Comproba os avisos do IGVS porque o crédito pode esgotarse antes do peche.",
+      "steps": [
+        "Comproba que figuras como titular do contrato e que dura polo menos un ano.",
+        "Localiza a referencia catastral se non figura no contrato e prepara o certificado ou volante de empadroamento colectivo.",
+        "Revisa os límites de alugueiro e de ingresos da unidade de convivencia e as excepcións da convocatoria.",
+        "Comproba o anexo III e que xustificantes de ingresos che corresponden. Revisa a lista oficial completa."
+      ]
+    }
+  },
+  {
+    "id": "VI482E",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2026-12-26",
+    "canPrepareAhead": true,
+    "keywords": [
+      "alquiler para la emancipación",
+      "alugamento para a emancipación"
+    ],
+    "es": {
+      "title": "Alquiler para la emancipación de jóvenes",
+      "summary": "La línea B contempla el alquiler de vivienda o habitación para menores de 36 años al solicitarla. El crédito puede agotarse antes de la fecha de cierre.",
+      "steps": [
+        "Comprueba la edad y los límites de ingresos y de alquiler aplicables a tu caso.",
+        "Revisa que figuras como titular del contrato de vivienda o habitación y que dura al menos un año.",
+        "Busca la referencia catastral si falta en el contrato y comprueba cómo acreditar el empadronamiento habitual.",
+        "Revisa si debes aportar el anexo V por tus ingresos y qué otros justificantes exige la ficha."
+      ]
+    },
+    "gl": {
+      "title": "Alugamento para a emancipación da mocidade",
+      "summary": "A liña B inclúe o alugamento de vivenda ou habitación para menores de 36 anos no momento da solicitude. O crédito pode esgotarse antes da data de peche.",
+      "steps": [
+        "Comproba a idade e os límites de ingresos e de alugueiro aplicables ao teu caso.",
+        "Revisa que figuras como titular do contrato de vivenda ou habitación e que dura polo menos un ano.",
+        "Busca a referencia catastral se falta no contrato e comproba como acreditar o empadroamento habitual.",
+        "Revisa se debes achegar o anexo V polos teus ingresos e que outros xustificantes esixe a ficha."
+      ]
+    }
+  },
+  {
+    "id": "VI482F",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2026-12-26",
+    "canPrepareAhead": true,
+    "keywords": [
+      "bono de alquiler social",
+      "bono de alugueiro social"
+    ],
+    "es": {
+      "title": "Bono de alquiler social",
+      "summary": "Para situaciones concretas de vulnerabilidad. Puede aplicarse un plazo individual y el crédito puede agotarse antes del cierre general.",
+      "steps": [
+        "Comprueba en la ficha el supuesto que te corresponde, su plazo y la documentación específica.",
+        "Consulta con los servicios sociales de una administración pública cómo obtener el informe. La ficha incluye el anexo IV.",
+        "Revisa el contrato de alquiler y el volante de empadronamiento conjunto. Si aún no tienes contrato firmado, comprueba cuándo aportarlos.",
+        "Revisa con qué personas debes preparar los anexos II y III."
+      ]
+    },
+    "gl": {
+      "title": "Bono de alugueiro social",
+      "summary": "Para situacións concretas de vulnerabilidade. Pode aplicarse un prazo individual e o crédito pode esgotarse antes do peche xeral.",
+      "steps": [
+        "Comproba na ficha o suposto que che corresponde, o seu prazo e a documentación específica.",
+        "Consulta cos servizos sociais dunha administración pública como obter o informe. A ficha inclúe o anexo IV.",
+        "Revisa o contrato de alugueiro e o volante de empadroamento conxunto. Se aínda non tes contrato asinado, comproba cando achegalos.",
+        "Revisa con que persoas debes preparar os anexos II e III."
+      ]
+    }
+  },
+  {
+    "id": "VI483B",
+    "year": "2023",
+    "pub": "1",
+    "reviewedOn": "2026-12-26",
+    "canPrepareAhead": true,
+    "keywords": [
+      "renovación de la ayuda al alquiler",
+      "renovación da axuda ao alugueiro"
+    ],
+    "es": {
+      "title": "Renovar la ayuda al alquiler del Plan estatal 2022–2025",
+      "summary": "Es una renovación. Comprueba que la ayuda que tienes concedida pertenece a este plan y qué período corresponde a tu renovación.",
+      "steps": [
+        "Localiza la resolución de concesión y comprueba la anualidad.",
+        "Prepara la solicitud del anexo III y, si conviven varias personas, revisa el anexo II.",
+        "Reúne el justificante de empadronamiento conjunto y comprueba si necesitas la declaración de prórroga del contrato.",
+        "Revisa los justificantes de ingresos y los demás documentos que te pide la ficha."
+      ]
+    },
+    "gl": {
+      "title": "Renovar a axuda ao alugueiro do Plan estatal 2022–2025",
+      "summary": "É unha renovación. Comproba que a axuda que tes concedida pertence a este plan e que período corresponde á túa renovación.",
+      "steps": [
+        "Localiza a resolución de concesión e comproba a anualidade.",
+        "Prepara a solicitude do anexo III e, se conviven varias persoas, revisa o anexo II.",
+        "Reúne o xustificante de empadroamento conxunto e comproba se precisas a declaración de prórroga do contrato.",
+        "Revisa os xustificantes de ingresos e os demais documentos que che pide a ficha."
+      ]
+    }
+  },
+  {
+    "id": "PR212A",
+    "year": "2024",
+    "pub": "1",
+    "reviewedOn": "2026-12-26",
+    "keywords": [
+      "hacernos pareja de hecho",
+      "facernos parella de feito"
+    ],
+    "es": {
+      "title": "Inscribir una pareja de hecho",
+      "summary": "Para inscribiros en el Registro de Parejas de Hecho de Galicia. Si ya constáis en el registro y necesitáis acreditarlo, consultad PR212D.",
+      "steps": [
+        "Comprobad los requisitos de convivencia, edad, estado civil y parentesco.",
+        "Revisad la vecindad civil gallega de al menos una persona y el empadronamiento de ambas en el mismo domicilio de Galicia.",
+        "Revisad la solicitud del anexo I, la declaración de voluntad y la autorización del anexo VII.",
+        "Consultad qué datos comprueba la Administración y qué documentos debéis aportar según vuestro caso."
+      ]
+    },
+    "gl": {
+      "title": "Inscribir unha parella de feito",
+      "summary": "Para inscribirvos no Rexistro de Parellas de Feito de Galicia. Se xa constades no rexistro e precisades acreditalo, consultade PR212D.",
+      "steps": [
+        "Comprobade os requisitos de convivencia, idade, estado civil e parentesco.",
+        "Revisade a veciñanza civil galega de polo menos unha persoa e o empadroamento de ambas no mesmo domicilio de Galicia.",
+        "Revisade a solicitude do anexo I, a declaración de vontade e a autorización do anexo VII.",
+        "Consultade que datos comproba a Administración e que documentos debedes achegar segundo o voso caso."
+      ]
+    }
+  },
+  {
+    "id": "PR212D",
+    "year": "2024",
+    "pub": "1",
+    "reviewedOn": "2026-12-26",
+    "keywords": [
+      "certificado de pareja de hecho",
+      "certificado de parella de feito"
+    ],
+    "es": {
+      "title": "Certificado de inscripción de pareja de hecho",
+      "summary": "Acredita una inscripción existente. Para una primera inscripción, revisa PR212A.",
+      "steps": [
+        "Comprueba que buscas la certificación de la inscripción en el registro gallego.",
+        "Localiza el formulario del anexo V. Indica en él el motivo de la solicitud.",
+        "Si no formas parte de la pareja inscrita, comprueba cómo justificar documentalmente tu interés legítimo.",
+        "Revisa en la ficha los datos que la Administración puede consultar."
+      ]
+    },
+    "gl": {
+      "title": "Certificado de inscrición de parella de feito",
+      "summary": "Acredita unha inscrición existente. Para unha primeira inscrición, revisa PR212A.",
+      "steps": [
+        "Comproba que buscas a certificación da inscrición no rexistro galego.",
+        "Localiza o formulario do anexo V. Indica nel o motivo da solicitude.",
+        "Se non formas parte da parella inscrita, comproba como xustificar documentalmente o teu interese lexítimo.",
+        "Revisa na ficha os datos que a Administración pode consultar."
+      ]
+    }
+  },
+  {
+    "id": "BS611B",
+    "year": "2016",
+    "pub": "1",
+    "reviewedOn": "2026-12-26",
+    "keywords": [
+      "tarjeta de discapacidad",
+      "tarxeta de discapacidade",
+      "tarjeta acreditativa del grado de discapacidad"
+    ],
+    "es": {
+      "title": "Tarjeta acreditativa del grado de discapacidad",
+      "summary": "Para acreditar un grado ya reconocido o pedir un duplicado. Para solicitar la valoración del grado, consulta BS210A.",
+      "steps": [
+        "Comprueba el grado mínimo exigido y si la tarjeta se expide de oficio en tu caso.",
+        "Revisa el formulario del anexo II y las indicaciones para resoluciones anteriores a octubre de 2016.",
+        "En caso de pérdida o robo, prepara una copia de la denuncia.",
+        "Si actúas mediante representante, revisa el anexo III."
+      ]
+    },
+    "gl": {
+      "title": "Tarxeta acreditativa do grao de discapacidade",
+      "summary": "Para acreditar un grao xa recoñecido ou pedir un duplicado. Para solicitar a valoración do grao, consulta BS210A.",
+      "steps": [
+        "Comproba o grao mínimo esixido e se a tarxeta se expide de oficio no teu caso.",
+        "Revisa o formulario do anexo II e as indicacións para resolucións anteriores a outubro de 2016.",
+        "En caso de perda ou roubo, prepara unha copia da denuncia.",
+        "Se actúas mediante representante, revisa o anexo III."
+      ]
+    }
+  },
+  {
+    "id": "BS427A",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2026-12-26",
+    "keywords": [
+      "familia monoparental",
+      "certificado monoparental",
+      "familia monomarental",
+      "familias monoparentales",
+      "familias monoparentais"
+    ],
+    "es": {
+      "title": "Certificado de familia monoparental",
+      "summary": "Consulta los supuestos de familia monoparental que reconoce la Xunta y la documentación de cada uno.",
+      "steps": [
+        "Comprueba la composición de la unidad familiar y los requisitos de convivencia.",
+        "Prepara la solicitud del anexo I y revisa quién debe firmar el anexo II.",
+        "Para la primera solicitud, reúne el libro de familia o las certificaciones de nacimiento correspondientes.",
+        "Revisa los justificantes específicos de tu situación y los datos que puede consultar la Administración."
+      ]
+    },
+    "gl": {
+      "title": "Certificado de familia monoparental",
+      "summary": "Consulta os supostos de familia monoparental que recoñece a Xunta e a documentación de cada un.",
+      "steps": [
+        "Comproba a composición da unidade familiar e os requisitos de convivencia.",
+        "Prepara a solicitude do anexo I e revisa quen debe asinar o anexo II.",
+        "Para a primeira solicitude, reúne o libro de familia ou as certificacións de nacemento correspondentes.",
+        "Revisa os xustificantes específicos da túa situación e os datos que pode consultar a Administración."
+      ]
+    }
+  },
+  {
+    "id": "EMENDA",
+    "url": "https://sede.xunta.gal/es/como-podo/responder-emenda",
+    "glUrl": "https://sede.xunta.gal/gl/como-podo/responder-emenda",
+    "reviewedOn": "2026-12-26",
+    "keywords": [
+      "subsanar",
+      "subsanación",
+      "subsane",
+      "subsanación de mi solicitud",
+      "enmendar mi solicitud",
+      "emenda",
+      "emendar",
+      "emendar a solicitude",
+      "emendar unha solicitude",
+      "requirimento de emenda",
+      "corrixir a miña solicitude"
+    ],
+    "es": {
+      "title": "Responder a una subsanación",
+      "summary": "Revisa el plazo y los documentos que indica la notificación. Atallo no necesita ver tu expediente.",
+      "steps": [
+        "Entra en tu área privada de la sede de la Xunta y abre «Expedientes».",
+        "En el expediente correspondiente, selecciona «Acciones» y después «Enmienda».",
+        "Si falta el expediente o esa opción, revisa la alternativa que explica la guía oficial antes de usar una solicitud genérica.",
+        "Adjunta lo que te pidan, revisa el contenido, pulsa «Firmar y enviar» y descarga el justificante."
+      ]
+    },
+    "gl": {
+      "title": "Responder a unha emenda",
+      "summary": "Revisa o prazo e os documentos que indica a notificación. Atallo non precisa ver o teu expediente.",
+      "steps": [
+        "Entra na túa área privada da sede da Xunta e abre «Expedientes».",
+        "No expediente correspondente, escolle «Accións» e despois «Emenda».",
+        "Se falta o expediente ou esa opción, revisa a alternativa que explica a guía oficial antes de usar unha solicitude xenérica.",
+        "Achega o que che pidan, revisa o contido, preme «Asinar e enviar» e descarga o xustificante."
+      ]
+    }
+  },
+  {
+    "id": "CITASERGAS",
+    "url": "https://www.sergas.gal/Asistencia-sanitaria/Cita-previa-atenci%C3%B3n-primaria?idioma=es",
+    "glUrl": "https://www.sergas.gal/Asistencia-sanitaria/Cita-previa-atenci%C3%B3n-primaria?idioma=ga",
+    "reviewedOn": "2026-12-26",
+    "keywords": [
+      "cita sergas",
+      "cita previa sergas",
+      "cita en el sergas",
+      "cita no sergas",
+      "cita previa en el sergas",
+      "cita previa no sergas",
+      "cita en atención primaria",
+      "cita de atención primaria",
+      "cita médica",
+      "cita con el médico de cabecera",
+      "cita co médico de cabeceira",
+      "cita para o médico de familia",
+      "cita con mi médica de familia"
+    ],
+    "es": {
+      "title": "Cita de atención primaria del Sergas",
+      "summary": "El Sergas gestiona las citas de atención primaria. Comprueba en el servicio las opciones y horarios disponibles.",
+      "steps": [
+        "Abre «Cita atención primaria» del Sergas. Identifícate solo en el canal oficial.",
+        "Elige el servicio y comprueba la fecha y la hora antes de confirmar allí la cita."
+      ]
+    },
+    "gl": {
+      "title": "Cita de atención primaria do Sergas",
+      "summary": "O Sergas xestiona as citas de atención primaria. Comproba no servizo as opcións e horarios dispoñibles.",
+      "steps": [
+        "Abre «Cita atención primaria» do Sergas. Identifícate só na canle oficial.",
+        "Escolle o servizo e comproba a data e a hora antes de confirmar alí a cita."
+      ]
+    }
+  },
+  {
+    "id": "TARXETASERGAS",
+    "url": "https://www.sergas.gal/Tarxeta-sanitaria?idioma=es",
+    "glUrl": "https://www.sergas.gal/Tarxeta-sanitaria?idioma=ga",
+    "reviewedOn": "2026-12-26",
+    "keywords": [
+      "tarjeta sanitaria gallega",
+      "tarxeta sanitaria galega",
+      "tarjeta sanitaria del sergas",
+      "tarxeta sanitaria do sergas",
+      "solicitar la tarjeta sanitaria",
+      "pedir a tarxeta sanitaria",
+      "conseguir la tarjeta sanitaria",
+      "tarjeta sanitaria",
+      "tarxeta sanitaria"
+    ],
+    "es": {
+      "title": "Tarjeta sanitaria del Sergas",
+      "summary": "La tarjeta sanitaria individual de Galicia se gestiona a través del Sergas.",
+      "steps": [
+        "Abre «Solicitudes y trámites» en el portal de tarjeta sanitaria.",
+        "Elige tu gestión y revisa qué documentos y canales admite el Sergas. Facilita tus datos solo en el servicio oficial."
+      ]
+    },
+    "gl": {
+      "title": "Tarxeta sanitaria do Sergas",
+      "summary": "A tarxeta sanitaria individual de Galicia xestiónase a través do Sergas.",
+      "steps": [
+        "Abre «Solicitudes e trámites» no portal da tarxeta sanitaria.",
+        "Escolle a túa xestión e revisa que documentos e canles admite o Sergas. Facilita os teus datos só no servizo oficial."
+      ]
+    }
+  },
+  {
+    "id": "FNMT",
+    "url": "https://www.sede.fnmt.gob.es/certificados/persona-fisica",
+    "reviewedOn": "2026-12-26",
+    "keywords": [
+      "pedir el certificado digital",
+      "obtener certificado digital",
+      "certificado digital de persona física",
+      "certificado dixital de persoa física",
+      "sacar el certificado digital",
+      "certificado digital fnmt",
+      "certificado dixital fnmt",
+      "pedir certificado digital",
+      "pedir certificado dixital",
+      "obter o certificado dixital"
+    ],
+    "es": {
+      "title": "Certificado digital de persona física de la FNMT",
+      "summary": "La FNMT ofrece varias vías para obtener el certificado electrónico de ciudadano.",
+      "steps": [
+        "Elige cómo acreditar tu identidad en el portal de la FNMT. Revisa antes los requisitos del dispositivo y el posible coste.",
+        "Completa allí la identificación y la descarga. Guarda el certificado en privado y no compartas tus claves ni copias."
+      ]
+    },
+    "gl": {
+      "title": "Certificado dixital de persoa física da FNMT",
+      "summary": "A FNMT ofrece varias vías para obter o certificado electrónico de cidadán.",
+      "steps": [
+        "Escolle como acreditar a túa identidade no portal da FNMT. Revisa antes os requisitos do dispositivo e o posible custo.",
+        "Completa alí a identificación e a descarga. Garda o certificado en privado e non compartas as túas claves nin copias."
+      ]
+    }
+  },
+  {
+    "id": "COMPRAVIVENDA",
+    "url": "https://igvs.xunta.gal/es/ayudas?categoria%5B5%5D=5&prazo=All",
+    "glUrl": "https://igvs.xunta.gal/gl/axudas?categoria%5B5%5D=5&prazo=All",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "ayudas a la compra de vivienda",
+      "ayudas para comprar una vivienda",
+      "axudas para mercar unha vivenda",
+      "axudas para a compra de vivenda",
+      "axudas á adquisición de vivenda"
+    ],
+    "es": {
+      "title": "Ayudas para comprar vivienda",
+      "summary": "El Instituto Galego da Vivenda e Solo (IGVS) reúne los programas de adquisición de vivienda. El listado incluye convocatorias anteriores.",
+      "steps": [
+        "En «Adquisición de vivienda» filtra por estado y comprueba el año y el plazo de cada convocatoria.",
+        "Revisa en la ficha el municipio, el tipo de vivienda y las condiciones de la compra. Si encuentras un código, búscalo en Atallo para ver sus documentos."
+      ]
+    },
+    "gl": {
+      "title": "Axudas para mercar vivenda",
+      "summary": "O Instituto Galego da Vivenda e Solo (IGVS) reúne os programas de adquisición de vivenda. A listaxe inclúe convocatorias anteriores.",
+      "steps": [
+        "En «Adquisición de vivenda» filtra por estado e comproba o ano e o prazo de cada convocatoria.",
+        "Revisa na ficha o concello, o tipo de vivenda e as condicións da compra. Se atopas un código, búscao en Atallo para ver os seus documentos."
+      ]
+    }
+  },
+  {
+    "id": "AUTONOMOS",
+    "url": "https://oficinadoautonomo.gal/es/ayudas-para-personas-trabajadoras-autonomas",
+    "glUrl": "https://oficinadoautonomo.gal/gl/axudas-para-persoas-traballadoras-autonomas",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "ayudas para autónomos",
+      "ayudas a autónomos",
+      "ayudas para autónomas",
+      "ayudas al trabajo autónomo",
+      "axudas para autónomos",
+      "axudas para autónomas",
+      "axudas ao emprego autónomo",
+      "bono autónomo"
+    ],
+    "es": {
+      "title": "Ayudas al trabajo autónomo",
+      "summary": "La Oficina do Autónomo de Galicia organiza las ayudas según la etapa del negocio.",
+      "steps": [
+        "Elige si buscas iniciar, consolidar o modernizar la actividad. Abre las convocatorias de esa sección.",
+        "Comprueba el año, las fechas de alta y los gastos admitidos en la ficha oficial antes de contar con la ayuda."
+      ]
+    },
+    "gl": {
+      "title": "Axudas ao traballo autónomo",
+      "summary": "A Oficina do Autónomo de Galicia organiza as axudas segundo a etapa do negocio.",
+      "steps": [
+        "Escolle se buscas iniciar, consolidar ou modernizar a actividade. Abre as convocatorias desa sección.",
+        "Comproba o ano, as datas de alta e os gastos admitidos na ficha oficial antes de contar coa axuda."
+      ]
+    }
+  },
+  {
+    "id": "CITAEMPREGO",
+    "url": "https://emprego.xunta.gal/es/demandantes/contacto-personas-demandantes",
+    "glUrl": "https://emprego.xunta.gal/gl/demandantes/contacto-persoas-demandantes",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "apuntarme al paro",
+      "apuntarme ao paro",
+      "inscribirme como demandante de empleo",
+      "inscribirme como demandante de emprego",
+      "cita previa en la oficina de empleo",
+      "cita en emprego galicia",
+      "alta como demandante de empleo",
+      "alta como demandante de emprego"
+    ],
+    "es": {
+      "title": "Inscribirme como demandante de empleo",
+      "summary": "Emprego Galicia ofrece cita previa y un buscador de oficinas para personas demandantes.",
+      "steps": [
+        "Localiza tu oficina y consulta cómo tramitar la inscripción y qué documentos llevar.",
+        "Si además necesitas una prestación por desempleo, comprueba los plazos del SEPE por separado."
+      ]
+    },
+    "gl": {
+      "title": "Inscribirme como demandante de emprego",
+      "summary": "Emprego Galicia ofrece cita previa e un buscador de oficinas para persoas demandantes.",
+      "steps": [
+        "Localiza a túa oficina e consulta como tramitar a inscrición e que documentos levar.",
+        "Se ademais precisas unha prestación por desemprego, comproba os prazos do SEPE por separado."
+      ]
+    }
+  },
+  {
+    "id": "RENOVARDEMANDA",
+    "url": "https://emprego.xunta.gal/es/demandantes/renueva-la-demanda-de-empleo/renueva-la-demanda",
+    "glUrl": "https://emprego.xunta.gal/gl/demandantes/renova-demanda-de-emprego/renova-demanda",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "sellar el paro",
+      "selar o paro",
+      "fichar en el paro",
+      "renovar o paro",
+      "renovar el paro",
+      "renovar la demanda de empleo",
+      "renovar a demanda de emprego",
+      "renovar el darde",
+      "renovar o darde"
+    ],
+    "es": {
+      "title": "Renovar la demanda de empleo",
+      "summary": "Comprueba en tu documento la fecha de renovación que te ha asignado Emprego Galicia.",
+      "steps": [
+        "Elige uno de los canales de Emprego Galicia, como la oficina virtual o las aplicaciones oficiales. Introduce el PIN solo en el canal oficial si lo requiere.",
+        "Guarda el comprobante y revisa la nueva fecha de renovación."
+      ]
+    },
+    "gl": {
+      "title": "Renovar a demanda de emprego",
+      "summary": "Comproba no teu documento a data de renovación que che asignou Emprego Galicia.",
+      "steps": [
+        "Escolle unha das canles de Emprego Galicia, como a oficina virtual ou as aplicacións oficiais. Introduce o PIN só na canle oficial se o require.",
+        "Garda o comprobante e revisa a nova data de renovación."
+      ]
+    }
+  },
+  {
+    "id": "SEPE",
+    "url": "https://www.sepe.es/HomeSepe/prestaciones-desempleo.html",
+    "glUrl": "https://www.sepe.es/HomeSepe/gl/prestaciones-desempleo.html",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "prestación por desempleo",
+      "prestación por desemprego",
+      "subsidio por desempleo",
+      "subsidio por desemprego",
+      "cobrar el paro",
+      "cobrar o paro",
+      "solicitar el paro",
+      "solicitar o paro"
+    ],
+    "es": {
+      "title": "Prestaciones y subsidios por desempleo",
+      "summary": "El Servicio Público de Empleo Estatal (SEPE) informa de las prestaciones y los subsidios por desempleo.",
+      "steps": [
+        "Elige la situación laboral que te corresponde en el SEPE. Comprueba cuanto antes el plazo y la documentación de esa modalidad.",
+        "Revisa si debes estar inscrito como demandante de empleo en Emprego Galicia. Presenta la solicitud por un canal admitido y conserva el justificante."
+      ]
+    },
+    "gl": {
+      "title": "Prestacións e subsidios por desemprego",
+      "summary": "O Servizo Público de Emprego Estatal (SEPE) informa das prestacións e dos subsidios por desemprego.",
+      "steps": [
+        "Escolle a situación laboral que che corresponde no SEPE. Comproba canto antes o prazo e a documentación desa modalidade.",
+        "Revisa se debes estar inscrito como demandante de emprego en Emprego Galicia. Presenta a solicitude por unha canle admitida e conserva o xustificante."
+      ]
+    }
+  },
+  {
+    "id": "RECUPERARCHAVE",
+    "url": "https://sede.xunta.gal/es/como-podo/recuperar-mina-clave-chave365",
+    "glUrl": "https://sede.xunta.gal/gl/como-podo/recuperar-mina-clave-chave365",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "recuperar clave de Chave365",
+      "recuperar contrasinal de Chave365",
+      "olvidé mi Chave365",
+      "esquecín a miña Chave365",
+      "recuperar clave Chave365"
+    ],
+    "es": {
+      "title": "Recuperar la clave de Chave365",
+      "summary": "La sede de la Xunta ofrece varias formas de recuperar el acceso a Chave365.",
+      "steps": [
+        "Sigue la opción de recuperación desde la sede. Introduce los datos de identificación y el código SMS únicamente en el servicio oficial.",
+        "Si tienes otro método de identificación admitido, revisa «Mi perfil» en el área privada. La guía recoge también el soporte del 012 y la atención presencial."
+      ]
+    },
+    "gl": {
+      "title": "Recuperar a clave de Chave365",
+      "summary": "A sede da Xunta ofrece varias formas de recuperar o acceso a Chave365.",
+      "steps": [
+        "Segue a opción de recuperación desde a sede. Introduce os datos de identificación e o código SMS unicamente no servizo oficial.",
+        "Se tes outro método de identificación admitido, revisa «O meu perfil» na área privada. A guía recolle tamén o soporte do 012 e a atención presencial."
+      ]
+    }
+  },
+  {
+    "id": "XUSTIFICAR",
+    "url": "https://sede.xunta.gal/es/como-podo/achegar-documentacion-xustificativa",
+    "glUrl": "https://sede.xunta.gal/gl/como-podo/achegar-documentacion-xustificativa",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "aportar documentación justificativa",
+      "achegar documentación xustificativa",
+      "justificar una subvención",
+      "xustificar unha subvención",
+      "justificar una ayuda concedida",
+      "xustificar unha axuda concedida"
+    ],
+    "es": {
+      "title": "Aportar documentación justificativa",
+      "summary": "Si ya te concedieron una ayuda, revisa el plazo de justificación y los modelos de esa convocatoria.",
+      "steps": [
+        "Reúne los justificantes que pida la resolución. Entra en el área privada de la sede y localiza el expediente.",
+        "Comprueba la opción «Aportación de documentación justificativa» en «Acciones». Si falta, sigue las alternativas de la guía oficial.",
+        "Revisa los archivos, firma y envía en la sede. Descarga el justificante de registro."
+      ]
+    },
+    "gl": {
+      "title": "Achegar documentación xustificativa",
+      "summary": "Se xa che concederon unha axuda, revisa o prazo de xustificación e os modelos desa convocatoria.",
+      "steps": [
+        "Reúne os xustificantes que pida a resolución. Entra na área privada da sede e localiza o expediente.",
+        "Comproba a opción «Achega de documentación xustificativa» en «Accións». Se falta, segue as alternativas da guía oficial.",
+        "Revisa os ficheiros, asina e envía na sede. Descarga o xustificante de rexistro."
+      ]
+    }
+  },
+  {
+    "id": "CITAXUNTA",
+    "url": "https://012.xunta.gal/es/servizos-destacados/cita-previa",
+    "glUrl": "https://012.xunta.gal/servizos-destacados/cita-previa",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "cita en la Xunta",
+      "cita na Xunta",
+      "cita previa Xunta",
+      "cita para el registro de la Xunta",
+      "cita para o rexistro da Xunta",
+      "cita en una oficina de atención a la ciudadanía",
+      "cita nunha oficina de atención á cidadanía"
+    ],
+    "es": {
+      "title": "Cita en una oficina de la Xunta",
+      "summary": "El portal 012 reúne las citas de atención a la ciudadanía, registro, consellerías y otros servicios de la Xunta.",
+      "steps": [
+        "Elige la oficina y el servicio. Las citas de registro, Chave365 y acreditación de la FNMT pueden tener opciones distintas.",
+        "Abre «Solicitar cita» en el portal oficial. Comprueba el lugar, la fecha y los documentos que debes llevar.",
+        "Conserva la confirmación. Reservar una cita no equivale a presentar una solicitud."
+      ]
+    },
+    "gl": {
+      "title": "Cita nunha oficina da Xunta",
+      "summary": "O portal 012 reúne as citas de atención á cidadanía, rexistro, consellerías e outros servizos da Xunta.",
+      "steps": [
+        "Escolle a oficina e o servizo. As citas de rexistro, Chave365 e acreditación da FNMT poden ter opcións distintas.",
+        "Abre «Solicitar cita» no portal oficial. Comproba o lugar, a data e os documentos que debes levar.",
+        "Garda a confirmación. Reservar unha cita non equivale a presentar unha solicitude."
+      ]
+    }
+  },
+  {
+    "id": "CITAINSS",
+    "url": "https://www.seg-social.es/wps/portal/wss/internet/OficinaSeguridadSocial?changeLanguage=es",
+    "glUrl": "https://www.seg-social.es/wps/portal/wss/internet/OficinaSeguridadSocial?changeLanguage=gl",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "cita en la Seguridad Social",
+      "cita na Seguridade Social",
+      "cita previa Seguridad Social",
+      "cita previa Seguridade Social",
+      "cita previa INSS",
+      "cita con el INSS",
+      "cita co INSS"
+    ],
+    "es": {
+      "title": "Atención y cita en la Seguridad Social",
+      "summary": "La Seguridad Social distingue entre pensiones y prestaciones del INSS o el ISM y las gestiones de la Tesorería.",
+      "steps": [
+        "Busca el organismo que lleva tu gestión en la página de oficinas. Para pensiones y prestaciones consulta la opción de cita previa.",
+        "Comprueba si se ofrece atención presencial o telefónica. Reserva en el servicio oficial y guarda la confirmación."
+      ]
+    },
+    "gl": {
+      "title": "Atención e cita na Seguridade Social",
+      "summary": "A Seguridade Social distingue entre pensións e prestacións do INSS ou o ISM e as xestións da Tesouraría.",
+      "steps": [
+        "Busca o organismo que leva a túa xestión na páxina de oficinas. Para pensións e prestacións consulta a opción de cita previa.",
+        "Comproba se se ofrece atención presencial ou telefónica. Reserva no servizo oficial e garda a confirmación."
+      ]
+    }
+  },
+  {
+    "id": "CERTNACEMENTO",
+    "url": "https://sede.mjusticia.gob.es/es/tramites/certificado-nacimiento",
+    "glUrl": "https://sede.mjusticia.gob.es/gl/tramites/certificado-nacimiento",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "certificado de nacimiento",
+      "certificado de nacemento",
+      "certificado literal de nacimiento",
+      "certificado literal de nacemento",
+      "partida de nacimiento",
+      "partida de nacemento"
+    ],
+    "es": {
+      "title": "Certificado de nacimiento del Registro Civil",
+      "summary": "La sede de Justicia permite pedir una certificación de un nacimiento ya inscrito. El trámite depende de para quién se solicita y de la identificación elegida.",
+      "steps": [
+        "Comprueba el tipo de certificado que necesitas. La opción de un clic es para la propia persona inscrita cuando sea posible emitirlo en línea.",
+        "Para otra persona, revisa las solicitudes generales y la representación o autorización que corresponda.",
+        "Introduce los datos solo en la sede oficial. El certificado solicitado sin identificación mediante Cl@ve se envía por correo ordinario."
+      ]
+    },
+    "gl": {
+      "title": "Certificado de nacemento do Rexistro Civil",
+      "summary": "A sede de Xustiza permite pedir unha certificación dun nacemento xa inscrito. O trámite depende de para quen se solicita e da identificación elixida.",
+      "steps": [
+        "Comproba o tipo de certificado que precisas. A opción dun clic é para a propia persoa inscrita cando sexa posible emitilo en liña.",
+        "Para outra persoa, revisa as solicitudes xerais e a representación ou autorización que corresponda.",
+        "Introduce os datos só na sede oficial. O certificado solicitado sen identificación mediante Cl@ve envíase por correo ordinario."
+      ]
+    }
+  },
+  {
+    "id": "COIDADOMENOR",
+    "url": "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/6b96a085-4dc0-47af-b2cb-97e00716791e?changeLanguage=es",
+    "glUrl": "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/6b96a085-4dc0-47af-b2cb-97e00716791e?changeLanguage=gl",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "prestación por nacimiento y cuidado de menor",
+      "prestación por nacemento e coidado de menor",
+      "baja de maternidad",
+      "baja de paternidad",
+      "baixa de maternidade",
+      "baixa de paternidade",
+      "permiso por nacimiento",
+      "permiso por nacemento"
+    ],
+    "es": {
+      "title": "Prestación por nacimiento y cuidado de menor",
+      "summary": "La Seguridad Social explica la prestación vinculada al descanso por nacimiento, adopción, guarda o acogimiento. El INSS o el ISM gestionan esta prestación.",
+      "steps": [
+        "Revisa la situación protegida y los requisitos de alta y cotización en tu régimen.",
+        "Comprueba los periodos de descanso aplicables, las fechas y la documentación para solicitar la prestación.",
+        "Sigue las indicaciones del INSS o del ISM para tu caso. Si buscas también la Tarxeta Benvida, consulta por separado su convocatoria autonómica."
+      ]
+    },
+    "gl": {
+      "title": "Prestación por nacemento e coidado de menor",
+      "summary": "A Seguridade Social explica a prestación vinculada ao descanso por nacemento, adopción, garda ou acollemento. O INSS ou o ISM xestionan esta prestación.",
+      "steps": [
+        "Revisa a situación protexida e os requisitos de alta e cotización no teu réxime.",
+        "Comproba os períodos de descanso aplicables, as datas e a documentación para solicitar a prestación.",
+        "Segue as indicacións do INSS ou do ISM para o teu caso. Se buscas tamén a Tarxeta Benvida, consulta por separado a súa convocatoria autonómica."
+      ]
+    }
+  },
+  {
+    "id": "ALTAUTONOMO",
+    "url": "https://oficinadoautonomo.gal/es/5-pasos-para-darte-de-alta",
+    "glUrl": "https://oficinadoautonomo.gal/gl/5-pasos-para-darte-de-alta",
+    "reviewedOn": "2026-12-27",
+    "keywords": [
+      "alta de autónomo",
+      "alta como autónomo",
+      "alta como autónoma",
+      "hacerme autónomo",
+      "hacerme autónoma",
+      "darme de alta de autónomo",
+      "darme de alta de autónoma",
+      "alta en autónomos",
+      "facerme autónomo",
+      "facerme autónoma",
+      "empezar a trabajar por mi cuenta",
+      "empezar a traballar pola miña conta",
+      "iniciar una actividad por cuenta propia",
+      "iniciar unha actividade por conta propia",
+      "alta de autónoma"
+    ],
+    "es": {
+      "title": "Darme de alta como autónomo",
+      "summary": "La Oficina do Autónomo de Galicia explica las gestiones para iniciar una actividad por cuenta propia.",
+      "steps": [
+        "Comprueba qué altas debes realizar en Hacienda y la Seguridad Social y sus plazos en los servicios oficiales.",
+        "Revisa los permisos de tu actividad, la apertura del centro de trabajo y, si vas a contratar, los trámites adicionales."
+      ]
+    },
+    "gl": {
+      "title": "Darme de alta como autónomo",
+      "summary": "A Oficina do Autónomo de Galicia explica as xestións para iniciar unha actividade por conta propia.",
+      "steps": [
+        "Comproba que altas debes realizar en Facenda e na Seguridade Social e os seus prazos nos servizos oficiais.",
+        "Revisa os permisos da túa actividade, a apertura do centro de traballo e, se vas contratar, os trámites adicionais."
       ]
     }
   }

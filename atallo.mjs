@@ -6,11 +6,12 @@ import {guiaURL} from './web/motor.mjs'
 import {buscarArquivo,fichaArquivo} from './web/arquivo.mjs'
 import {icalendar} from './web/calendario.mjs'
 import {crearSincronizacion} from './sincronizacion.mjs'
-import {lerCatalogo,lerDatos,lerInicial,calendario,evento,itinerario,remate,periodo,preparacion} from './consultas.mjs'
+import {lerCatalogo,lerDatos,lerInicial,calendario,evento,itinerario,remate,periodo,preparacion,
+  orientar,comparar,contexto,consultaPublica} from './consultas.mjs'
 import {crearAccesoModelos,crearAccesoRequisitos} from './modelos.mjs'
 import {servir} from './servidor.mjs'
 const args=process.argv.slice(2)
-const option=n=>args.find(a=>a.startsWith('--'+n+'='))?.split('=')[1]
+const option=n=>args.find(a=>a.startsWith('--'+n+'='))?.slice(n.length+3)
 const positional=args.filter(a=>!a.startsWith('--'))
 const command=positional[0]||'ayuda', q=positional.slice(1).join(' ').trim()
 const lang=args.includes('--es')?'es':'gl', gl=lang==='gl', json=args.includes('--json')
@@ -20,6 +21,8 @@ const print=o=>output(JSON.stringify(o,null,2))
 const t=(es,galego)=>gl?galego:es
 const showHelp=()=>output(gl?`Atallo · Guía independente de trámites de Galicia
 
+node atallo.mjs orientar "Axudas ao alugueiro"    Guía ou pregunta, sen conexión
+node atallo.mjs comparar VI482H VI482E      Compara de 2 a 4 códigos actuais
 node atallo.mjs buscar "Como renovo o título de familia numerosa?"
 node atallo.mjs ficha BS423A                Información e ligazóns oficiais
 node atallo.mjs preparar PR004A             Lista e borrador pola saída estándar
@@ -29,6 +32,7 @@ node atallo.mjs abrir BS423A                Abre a ficha oficial no navegador
 node atallo.mjs web                         Serve a web e a API en 127.0.0.1
 node atallo.mjs catalogo                    Amosa os códigos da Xunta
 node atallo.mjs calendario [AAAA-MM]        Aperturas e peches. --ics para exportar
+node atallo.mjs calendario --dias=7 --tipo=peche --buscar=vivenda
 node atallo.mjs cambios                     Altas, baixas e revisións detectadas
 node atallo.mjs arquivo [texto ou código]   Consulta convocatorias anteriores
 node atallo.mjs actualizar [--completo]     Actualiza a guía e revisa as aperturas
@@ -40,6 +44,8 @@ node atallo.mjs actualizar [--completo]     Actualiza a guía e revisa as apertu
 Non escribas datos persoais nin contrasinais. Se cómpre asinar, faino no servizo oficial.
 As consultas son locais. Atallo non envía solicitudes.`:`Atallo · Guía independiente de trámites de Galicia
 
+node atallo.mjs orientar "Ayudas al alquiler" --es   Guía o pregunta, sin conexión
+node atallo.mjs comparar VI482H VI482E --es  Compara de 2 a 4 códigos actuales
 node atallo.mjs buscar "¿Cómo renuevo el título de familia numerosa?"
 node atallo.mjs ficha BS423A                Información y enlaces oficiales
 node atallo.mjs preparar PR004A             Lista y plantilla de escrito por stdout
@@ -49,6 +55,7 @@ node atallo.mjs abrir BS423A                Abre la ficha oficial en el navegado
 node atallo.mjs web                         Sirve la web y API en 127.0.0.1
 node atallo.mjs catalogo                    Lista los códigos de la Xunta
 node atallo.mjs calendario [AAAA-MM]        Aperturas y cierres. --ics para exportar
+node atallo.mjs calendario --dias=7 --tipo=cierre --buscar=vivienda
 node atallo.mjs cambios                     Altas, bajas y revisiones detectadas
 node atallo.mjs archivo [texto o código]    Consulta convocatorias anteriores
 node atallo.mjs actualizar [--completo]     Actualiza la guía y revisa las aperturas
@@ -80,7 +87,7 @@ async function main(){
     return
   }
   if(!Number.isInteger(limit)||limit<1||limit>5000)throw Error(t('Límite fuera de rango (1–5000)','Límite fóra do intervalo (1–5000)'))
-  if(!['web','calendario','cambios','catalogo','buscar','ficha','preparar','tramitar','abrir','archivo','arquivo'].includes(command))
+  if(!['web','calendario','cambios','catalogo','buscar','orientar','comparar','ficha','preparar','tramitar','abrir','archivo','arquivo'].includes(command))
     throw Error(t('Comando desconocido. Usa --help.','Orde descoñecida. Usa --help.'))
   let actual
   try {actual=lerCatalogo()}catch{
@@ -89,6 +96,49 @@ async function main(){
     try {actual=lerCatalogo(lerInicial)}catch{}
     if(actual)console.error(t('No se pudo leer la copia local. Se usa el catálogo incluido con Atallo.',
       'Non se puido ler a copia local. Úsase o catálogo incluído con Atallo.'))
+  }
+  if(command==='orientar'||command==='comparar'){
+    if(command==='orientar'&&!consultaPublica(q))throw Error(t('Usa un código o una pregunta sin datos personales.','Usa un código ou unha pregunta sen datos persoais.'))
+    if(!actual)throw Error(t('No se pudo leer la guía local.','Non se puido ler a guía local.'))
+    const consulta=command==='comparar'?comparar(actual,positional.slice(1),lang):orientar(actual,q,lang)
+    if(consulta.error)throw Error(consulta.error)
+    const r={...contexto(actual,lang),...consulta}
+    if(json)return print(r)
+    if(command==='comparar'){
+      for(const f of r.items){
+        output(f.id+' · '+f.title)
+        if(f.summary)output(f.summary)
+        else if(f.audience.length)output(f.audience.join(', '))
+        output(f.period)
+        if(f.steps.length)output('  '+f.steps[0])
+        output(f.url+'\n')
+      }
+    }else if(r.kind==='clarify'){
+      output(r.question)
+      for(const f of r.items){
+        output('  '+(f.official?f.id:new URL(f.url).hostname)+' · '+f.title)
+        if(f.summary)output('    '+f.summary)
+        if(f.period)output('    '+f.period)
+      }
+      if(r.total>r.items.length)output(t('Más opciones con «buscar».','Máis opcións con «buscar».'))
+      const codes=r.items.filter(f=>f.official).map(f=>f.id).slice(0,4)
+      if(codes.length>=2)output('node atallo.mjs comparar '+codes.join(' ')+(gl?'':' --es'))
+      else output(t('Ejemplo de consulta','Exemplo de consulta')+' · node atallo.mjs orientar '+r.items[0].id+(gl?'':' --es'))
+    }else if(r.kind==='archived'){
+      output(r.id+' · '+r.title+'\n'+t('Solo consulta','Só consulta')+' · '+[r.status,r.period].filter(Boolean).join(' · ')+'\n'+r.url)
+    }else if(r.kind==='not_found')output(r.summary+'\n'+r.url)
+    else{
+      output((r.official?r.id:t('Orientación','Orientación'))+' · '+r.title)
+      if(r.guided)output(r.summary)
+      if(periodo(r))output(r.period)
+      r.steps.forEach((s,i)=>output('  '+(i+1)+'. '+s))
+      output(remate(r))
+      if(r.atalloUrl)output('Atallo · '+r.atalloUrl)
+    }
+    output(t('Guía del ','Guía do ')+r.sourceDate+' · '+r.timeZone)
+    if(r.refreshDue)output(t('Copia pendiente de actualizar.','Copia pendente de actualizar.')+' · node atallo.mjs actualizar')
+    output(r.notice)
+    return
   }
   const sincronizacion=crearSincronizacion({segundoPlano:command!=='web'&&!!actual,leerCatalogo:()=>{
     const data=lerDatos('catalogo')
@@ -108,7 +158,7 @@ async function main(){
     if(estado.status==='error')console.error(t('Sin actualizar. Se usa la copia local.','Sen actualizar. Úsase a copia local.'))
   }
   actual??=lerCatalogo()
-  const {data,anteriores,engine:{buscar,ficha}}=actual
+  const {data,anteriores,engine:{ficha}}=actual
   if(command==='archivo'||command==='arquivo'){
     const rows=buscarArquivo(anteriores(),q)
     const items=rows.slice(0,limit).map(r=>fichaArquivo(r,lang))
@@ -120,10 +170,17 @@ async function main(){
   }
   if(command==='calendario'){
     if(q&&!/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(q))throw Error(t('Usa AAAA-MM para indicar el mes.','Usa AAAA-MM para indicar o mes.'))
-    const eventos=calendario(actual,q)
+    const dias=option('dias'),tipo=option('tipo'),filtro=option('buscar')
+    if(dias!==undefined&&(q||!/^[1-9]\d{0,2}$/.test(dias)||Number(dias)>366)||args.includes('--dias'))
+      throw Error(t('Usa un mes o --dias=1…366, contando hoy.','Usa un mes ou --dias=1…366, contando hoxe.'))
+    if(tipo!==undefined&&!['apertura','cierre','peche'].includes(tipo)||args.includes('--tipo'))
+      throw Error(t('Usa --tipo=apertura o --tipo=cierre.','Usa --tipo=apertura ou --tipo=peche.'))
+    if(filtro!==undefined&&!consultaPublica(filtro)||args.includes('--buscar'))
+      throw Error(t('Usa --buscar con un código o título público.','Usa --buscar cun código ou título público.'))
+    const eventos=calendario(actual,q,filtro,{days:Number(dias),type:tipo&&(tipo==='apertura'?'start':'end')})
     if(args.includes('--ics'))return process.stdout.write(icalendar(eventos,lang))
     const items=eventos.slice(0,limit).map(e=>evento(e,ficha,lang))
-    if(json)return print({date:data.date,timeZone:'Europe/Madrid',total:eventos.length,items})
+    if(json)return print({date:data.date,...contexto(actual,lang),total:eventos.length,items})
     for(const i of items)output(i.date+(i.time?' '+i.time+' (Madrid)':'')+'  '+(i.type==='start'?'Apertura':t('Cierre','Peche'))+' · '+i.id+'  '+i.title+(i.unconfirmed?t(' · Confirmar en la sede',' · Confirmar na sede'):''))
     if(!items.length)output(t('No hay fechas publicadas para este período.','Non hai datas publicadas para este período.'))
     if(eventos.length>items.length)output('…  --limite='+eventos.length)
@@ -165,8 +222,8 @@ async function main(){
   if(command==='web')return server(null)
   if(command==='catalogo'||command==='buscar'){
     if(!q&&command==='buscar')throw Error(t('Indica una pregunta o código.','Escribe unha pregunta ou un código.'))
-    const list=buscar(q,lang), result=list.slice(0,limit)
-    if(json)print({date:data.date,total:list.length,items:result})
+    const {items:list,question}=actual.engine.consultar(q,lang), result=list.slice(0,limit)
+    if(json)print({date:data.date,total:list.length,items:result,question})
     else if(!list.length){
       const previas=buscarArquivo(anteriores(),q)
       if(previas.length){
@@ -174,8 +231,9 @@ async function main(){
         for(const r of previas.slice(0,limit))output(r.id+'  '+r[lang].title+'\n  '+fichaArquivo(r,lang).url)
       }else output((gl?'Sen resultados. Consulta ':'Sin resultados. Consulta ')+guiaURL(lang))
     }
-    else if(command==='buscar'&&(result[0].best||list.length===1))describe(itinerario(actual,result[0]).ficha)
+    else if(command==='buscar'&&!question)describe(itinerario(actual,result[0]).ficha)
     else{
+      if(question)output(question)
       output(list.length+' · '+data.date)
       for(const r of result)output(r.id.padEnd(13)+r.title)
       if(result.length<list.length)output('…  --limite='+list.length)
@@ -184,13 +242,10 @@ async function main(){
   }
   let r=ficha(q,lang)
   if(command==='tramitar'&&!r&&q){
-    const hits=buscar(q,lang)
-    if(hits.length===1||hits[0]?.best)r=hits[0]
-    else if(hits.length>1){
-      const ids=hits.slice(0,2).map(h=>h.id)
-      const fish=ids.includes('PE405A')&&ids.includes('MT806A')
-      const options=fish?['MT806A','PE405A'].map(id=>ficha(id,lang)):hits.slice(0,6)
-      const question=fish?(gl?'Onde queres pescar?':'¿Dónde quieres pescar?'):(gl?'Que trámite precisas?':'¿Qué trámite necesitas?')
+    const {items:hits,question}=actual.engine.consultar(q,lang)
+    if(!question)r=hits[0]
+    else{
+      const options=hits.slice(0,6)
       if(json){print({question,items:options});return}
       output(question)
       options.forEach((f,i)=>output('  '+(i+1)+'. '+f.title+' · '+f.id))

@@ -43,7 +43,7 @@ test('A CLI recupera a copia distribuída sen sobrescribir unha caché local dan
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   mkdirSync(join(dir,'web'))
   mkdirSync(join(dir,'.atallo'))
-  for(const nome of ['atallo','servidor','sincronizacion','consultas','modelos','web/motor','web/itinerario','web/documentos','web/calendario','web/arquivo']){
+  for(const nome of ['atallo','servidor','sincronizacion','consultas','actualidade','modelos','web/motor','web/lingua','web/orientacion','web/pesca','web/itinerario','web/documentos','web/calendario','web/arquivo']){
     copyFileSync(new URL('../'+nome+'.mjs',import.meta.url),join(dir,nome+'.mjs'))
   }
   const es={title:'Prueba',topics:[],audience:[]}

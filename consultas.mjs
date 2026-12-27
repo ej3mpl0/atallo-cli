@@ -1,12 +1,23 @@
 // Local snapshot and read-only queries shared by the CLI and the stdio server.
 import {existsSync,readFileSync} from 'node:fs'
-import {motor,texto,situacion} from './web/motor.mjs'
-import {resolver,pasos,comoRematar} from './web/itinerario.mjs'
+import {motor,texto,situacion,guiaURL,horaValida,normal,horaMadrid} from './web/motor.mjs'
+import {precisaActualizar} from './actualidade.mjs'
+import {resolver,pasos,comoRematar,sensible} from './web/itinerario.mjs'
 import {conDocumentos} from './web/documentos.mjs'
 import {arquivo,fichaArquivo,datasArquivo} from './web/arquivo.mjs'
-import {prazos,hoxeMadrid,horaEvento,axendaDatas} from './web/calendario.mjs'
+import {prazos,hoxeMadrid,horaEvento,axendaDatas,proximosDias} from './web/calendario.mjs'
 
 const datos = new Set(['catalogo','servizos','documentos','cambios'])
+
+// Admitir dúas frases, sen aceptar dominios ou nomes de ficheiro.
+export const patronConsulta=/^(?:[A-Za-z0-9À-ÖØ-öø-ÿ\u0300-\u036f ¿?¡!,'’"()–-]|\. )+\.?$/u
+export function consultaPublica(q){
+  return q.length<=200&&patronConsulta.test(q)&&!!normal(q)&&!sensible(q)&&!/(?:\d[ .-]*){7}/.test(q)
+}
+
+export const patronCodigo=/^[A-Za-z]{2}[0-9]{3}[A-Za-z]$/
+export const codigosValidos=codes=>Array.isArray(codes)&&codes.length>=2&&codes.length<=4&&
+  codes.every(c=>typeof c==='string'&&patronCodigo.test(c))&&new Set(codes.map(c=>c.toUpperCase())).size===codes.length
 
 export function lerInicial(nome,base=import.meta.url) {
   if(!datos.has(nome)&&!['guias','arquivo'].includes(nome))throw Error('Datos')
@@ -46,17 +57,20 @@ export function lerCatalogo(read=lerDatos,data=read('catalogo')){
     servizos:conDocumentos(servizos,documentos),publicos:{catalogo:data,servizos,documentos,cambios}}
 }
 
-export function calendario({data,anteriores},mes='',query=''){
-  const hoy=hoxeMadrid()
-  const previas=mes&&mes<=hoy.slice(0,7)?datasArquivo(anteriores(),mes,hoy):[]
-  const {datas}=prazos([...data.items,...previas],hoy,query)
-  const agenda=axendaDatas(datas,{mes},hoy)
-  return mes?agenda.mes:agenda.proximas
+export function calendario({data,anteriores},mes='',query='',{days,type}={},agora=new Date()){
+  const hoy=hoxeMadrid(agora),hora=horaMadrid(agora)
+  const previas=mes&&mes<=hoy.slice(0,7)?datasArquivo(anteriores(),mes,hoy,hora):[]
+  const {datas}=prazos([...data.items,...previas],hoy,query,hora)
+  const tipo=type==='start'?'apertura':type==='end'?'peche':''
+  const agenda=axendaDatas(datas,{mes,tipo},hoy,hora)
+  if(mes)return agenda.mes
+  if(!days)return agenda.proximas
+  return proximosDias(agenda.proximas,hoy,days)
 }
 
 export function evento({dia,tipo,reg},ficha,lang){
   return {date:dia,time:horaEvento({reg,tipo})||null,
-    ...(situacion(reg).pendiente||reg.timeUnconfirmed?{unconfirmed:true}:{}),
+    ...(situacion(reg).pendiente?{unconfirmed:true}:{}),
     type:tipo==='apertura'?'start':'end',id:reg.id,title:reg[lang].title,
     url:reg.archived?fichaArquivo(reg,lang).url:ficha(reg.id,lang).url,...(reg.archived?{archived:true}:{})}
 }
@@ -72,6 +86,70 @@ export function itinerario(actual,f){
   const ficha={...f,steps,finishSteps,startUrl:c.ruta||null,formUrl:c.modelo||null,
     printUrl:c.impreso||null,annexes:c.anexos}
   return {ficha,canle:c,reg}
+}
+
+export function contexto(actual,lang){
+  const {data}=actual
+  return {lang,sourceDate:data.date,checkedAt:data.checkedAt??null,refreshDue:precisaActualizar(data),
+    bundledFallback:actual.inicial,timeZone:'Europe/Madrid',notice:traducir(lang)(
+      'Guía local. Confirma los requisitos y plazos en la fuente oficial. No se ha presentado nada.',
+      'Guía local. Confirma os requisitos e prazos na fonte oficial. Non se presentou nada.')}
+}
+
+export function detalle(actual,f){
+  const {ficha,canle,reg}=itinerario(actual,f)
+  const annexes=ficha.annexes.map(({title,stage,format,url,later})=>({title,stage,format,url,later}))
+  return {...ficha,archived:false,annexes,year:reg?.year,pub:reg?.pub,
+    agency:canle.organo||null,paperListed:canle.oficina,
+    start:reg?.start||null,end:reg?.end||null,
+    startTime:horaValida(reg?.startTime)?reg.startTime:null,endTime:horaValida(reg?.endTime)?reg.endTime:null,
+    unconfirmed:canle.pendiente,
+    requirementsUrl:f.official?f.url+'#DS005':null,
+    audienceUrl:f.official?f.url+'#DS002':null,deadlineUrl:f.official?f.url+'#DS003':null}
+}
+
+// Unha única consulta, sen abrir unha sesión, gardar preguntas nin buscar
+// na rede. As opcións aínda non elixidas non inclúen ligazóns de presentación.
+export function orientar(actual,q,lang){
+  const {items,question}=actual.engine.consultar(q,lang)
+  if(question)return {kind:'clarify',question,total:items.length,items:items.slice(0,6)
+    .map(({id,title,url,period,official,deadlineStatus,summary,guided,reviewedOn})=>({
+      id,title,url,period,official,deadlineStatus,summary:guided?summary:null,reviewedOn
+    }))}
+  if(items.length){
+    const f=items[0]
+    return {kind:f.official?'procedure':'shortcut',...detalle(actual,f)}
+  }
+  const codes=[...new Set(normal(q).match(/\b[a-z]{2}\d{3}[a-z]\b/g))]
+  if(codes.length===1){
+    const old=actual.anteriores().find(r=>r.id===codes[0].toUpperCase())
+    if(old)return {kind:'archived',...fichaArquivo(old,lang)}
+  }
+  return {kind:'not_found',url:guiaURL(lang),summary:traducir(lang)(
+    'No hay una coincidencia segura. Prueba con un solo código o con el nombre del trámite.',
+    'Non hai unha coincidencia segura. Proba cun só código ou co nome do trámite.')}
+}
+
+// Comparar sempre na mesma revisión. Non mesturar baixas, atallos ou
+// edicións descoñecidas con convocatorias actuais, nin ofrecer presentación.
+export function comparar(actual,codes,lang){
+  const t=traducir(lang)
+  if(!codigosValidos(codes))return {error:t('Indica de dos a cuatro códigos oficiales distintos.',
+    'Indica de dous a catro códigos oficiais distintos.')}
+  const items=[]
+  for(const code of codes){
+    const f=actual.engine.ficha(code,lang)
+    if(!f?.official)return {error:t('Algún código no figura en el catálogo actual. Comprueba los códigos o consulta el archivo.',
+      'Algún código non figura no catálogo actual. Comproba os códigos ou consulta o arquivo.')}
+    const r=detalle(actual,f)
+    items.push({id:r.id,title:r.title,officialTitle:r.officialTitle,year:r.year,pub:r.pub,
+      url:r.url,audienceUrl:r.audienceUrl,deadlineUrl:r.deadlineUrl,requirementsUrl:r.requirementsUrl,
+      audience:r.audience,agency:r.agency,summary:r.guided?r.summary:null,reviewedOn:r.reviewedOn,
+      period:r.period,deadlineStatus:r.deadlineStatus,unconfirmed:r.unconfirmed,
+      start:r.start,startTime:r.startTime,end:r.end,endTime:r.endTime,
+      steps:r.guided?r.steps:[]})
+  }
+  return {items}
 }
 
 export function remate(f,previo=''){

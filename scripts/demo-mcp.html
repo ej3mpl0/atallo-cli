@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'">
+<title>Atallo · Demo MCP</title>
+<link rel="icon" href="data:image/svg+xml;base64,@@LOGO@@">
+<style>
+@font-face{font-family:DM;src:url(data:font/woff2;base64,@@DM@@) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Source;src:url(data:font/woff2;base64,@@SERIF@@) format("woff2");font-weight:500;font-display:swap}
+:root{--ink:#112444;--blue:#204ed7;--faint:#f1f5ff;--gray:#4c5f7c;--line:#d6e0ef;font:100%/1.5 DM,system-ui,sans-serif;color:var(--ink);background:#fff}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,pre{margin:0}
+body{max-width:1180px;padding:0 clamp(16px,5vw,58px);margin:auto;overflow-wrap:anywhere}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{border:none;background:none;padding:0;line-height:1.35}
+a{color:var(--blue);text-underline-offset:3px}
+a:hover,button:hover{color:#1436a2}
+:focus-visible{outline:3px solid #995900;outline-offset:3px}
+header,nav,.brand,.langs,.bar,footer,.actions,.dates{display:flex;align-items:center;gap:12px}
+header,.bar,footer{justify-content:space-between}
+header{height:84px;border-bottom:1px solid var(--line)}
+.brand{font-size:1.62rem;font-weight:750;letter-spacing:-.06em;gap:9px}
+.brand img{width:37px}
+.muted,.date,footer,.note{font-size:.91rem;line-height:1.5;color:var(--gray)}
+.date{margin-left:auto}
+.list a svg{display:inline-block;width:.92em;height:.92em;margin-left:.29em;vertical-align:-.05em}
+.langs{border:1px solid var(--line);border-radius:11px;padding:3px;gap:0}
+.langs button{border-radius:8px;min-width:42px;padding:8px 10px;font-size:.86rem;font-weight:700}
+.langs [aria-pressed=true]{color:var(--blue);background:var(--faint)}
+nav{gap:8px;flex-wrap:wrap;margin:32px 0 24px}
+nav button,.outline{padding:10px 16px;border:1px solid var(--line);border-radius:25px;font-weight:600;letter-spacing:-.015em;font-size:.96rem}
+nav [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+nav button:hover:not([aria-pressed=true]),.outline:hover{background:var(--faint)}
+main{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(0,1fr);gap:clamp(25px,5.6vw,80px);align-items:start}
+h1{font:500 clamp(2.1rem,3.8vw,3.15rem)/1.07 Source,Georgia,serif;letter-spacing:-.045em;text-wrap:pretty;margin:6px 0 17px}
+.lead{font-size:1.08rem;line-height:1.48;margin-bottom:12px}
+.bar{margin:16px 0 8px;align-items:baseline}
+.bar a,.link,.copy,.actions a{font-weight:650;font-size:.92rem;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.bar a{display:none}
+.list{border-bottom:1px solid var(--line);margin:16px 0}
+details,.event{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.list summary{display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:1.125rem;line-height:1.32;letter-spacing:-.015em;font-weight:680;padding:18px 0}
+.list summary:after{content:"+";font:500 1.4rem/1 DM;color:var(--blue)}
+.list details[open] summary{color:var(--blue);padding-bottom:10px}
+.list details[open] summary:after{content:"−"}
+.list summary:hover{color:var(--blue)}
+.info{font-size:.985rem;line-height:1.55}
+.period{font-size:.92rem;color:#764200;font-weight:550;margin:12px 0}
+.steps{padding-left:22px;font-size:.938rem;margin:14px 0}
+li+li{margin-top:7px}
+li::marker{font-weight:700;color:var(--blue)}
+.actions{flex-wrap:wrap;gap:12px 20px;margin:17px 0 21px}
+.actions .mainlink{color:white;background:var(--blue);padding:11px 15px;border-radius:10px;text-decoration:none}
+.actions .mainlink:hover,.primary:hover{color:#fff;background:#1740bd}
+.note{padding:8px 0}
+aside{background:#f5f8fe;border-radius:20px;padding:clamp(18px,2.4vw,27px);border:1px solid #e1e9fa;min-width:0}
+h2{font-size:1.25rem;font-weight:680;line-height:1.3;letter-spacing:-.03em}
+h3,label{display:block;font-size:.95rem;font-weight:700;margin-bottom:7px}
+aside .muted{margin:8px 0 18px}
+.box,pre,select{border:1px solid var(--line);border-radius:11px;background:white;padding:13px;width:100%}
+.box{font-size:.95rem}
+.box b{color:var(--blue)}
+.copy{margin-top:10px;display:inline-block;text-align:left}
+hr{margin:22px 0;border:none;border-top:1px solid var(--line)}
+select,pre,code{font:500 .84rem/1.55 ui-monospace,monospace}
+select{padding:10px;color:var(--blue);font-weight:650}
+pre{margin-top:10px;overflow:auto;max-height:360px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+pre[tabindex]{background:var(--ink);color:#e2edff;font-size:.78rem}
+aside summary{color:var(--blue);font-size:.94rem;font-weight:650;list-style:revert}
+aside details{padding-top:16px;margin-top:18px}
+aside details summary::-webkit-details-marker{display:inline}
+aside .bar{margin:10px 0}
+aside .bar .copy{margin:0}
+.status{font-size:.88rem;color:#224e47;font-weight:650}
+.event{padding:14px 0}
+.event a{color:var(--ink);font-weight:580;display:block;margin-top:4px;text-decoration:none}
+.event a:hover{text-decoration:underline}
+.dates{color:var(--blue);font-size:.9rem;font-weight:650;gap:6px;flex-wrap:wrap}
+.dates code{color:var(--gray);margin-left:auto}
+footer{flex-wrap:wrap;border-top:1px solid var(--line);margin:42px 0 30px;padding:19px 0;gap:8px 20px;font-size:.86rem}
+footer a{color:var(--gray)}
+footer>div{display:flex;flex-wrap:wrap;gap:6px 15px}
+@media(max-width:850px){
+ main{display:block}
+ aside{margin-top:22px}
+ .bar a{display:block}
+}
+@media(max-width:570px){
+ header{height:65px;gap:5px}
+ .brand{font-size:1.29rem;gap:5px}
+ .brand img{width:29px}
+ .date{font-size:.78rem}
+ .langs button{min-width:33px;padding:7px}
+ nav{margin:23px 0 16px;gap:6px}
+ nav button{padding:9px 12px;font-size:.89rem}
+ .lead{font-size:1rem}
+ .list summary{font-size:1.06rem}
+ .list .info{font-size:.955rem}
+ footer{margin-top:25px}
+}
+@media(max-width:380px){
+ nav{gap:4px}
+ nav button{padding:9px 8px;font-size:.82rem}
+ .date{font-size:.72rem}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><img alt="" src="data:image/svg+xml;base64,@@LOGO@@">Atallo</div>
+ <div class="date" id="stamp"></div>
+ <div class="langs"><button id="gl" lang="gl" aria-label="GL · Galego">GL</button><button id="es" lang="es" aria-label="ES · Castellano">ES</button></div>
+</header>
+<nav id="cases"><button></button><button></button><button></button></nav>
+<main>
+ <section aria-labelledby="heading">
+  <h1 id="heading" aria-live="polite"></h1>
+  <p class="lead" id="question"></p>
+  <div class="bar"><span class="muted" id="notice"></span><a href="#agent" id="skip"></a></div>
+  <div class="list" id="list"></div>
+  <p class="note" id="review"></p>
+ </section>
+ <aside id="agent" tabindex="-1" aria-labelledby="agent-title">
+  <h2 id="agent-title"></h2>
+  <p class="muted" id="explain"></p>
+  <h3 id="skill-label"></h3>
+  <div id="skill" class="box"></div>
+  <button class="copy" id="copy-skill"></button>
+  <hr>
+  <label for="tools" id="tool-label"></label>
+  <select id="tools"></select>
+  <pre id="payload"></pre>
+  <div class="bar"><button class="copy" id="copy-input"></button></div>
+  <details id="raw"><summary id="output-label"></summary><pre tabindex="0" id="output"></pre></details>
+  <details><summary id="template-label"></summary><p class="muted" id="template"></p><button class="copy" id="copy-template"></button></details>
+  <div class="status" id="status" role="status"></div>
+ </aside>
+</main>
+<footer><span id="credit"></span><div>
+ <a href="https://abertos.xunta.gal/catalogo/administracion-publica/-/dataset/0035/guia-procedementos-servizos-xunta-galicia" target="_blank" rel="noopener noreferrer" id="source"></a>
+ <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>
+ <a href="https://github.com/ej3mpl0/atallo-cli" target="_blank" rel="noopener noreferrer">GitHub</a>
+</div></footer>
+<noscript>Activa JavaScript para explorar a mostra de Atallo.</noscript>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const data=JSON.parse($('data').textContent)
+let lang='es', current=0
+const t=(es,gl)=>lang==='es'?es:gl
+const put=(id,v)=>$(id).textContent=v
+const question=()=>data[lang][current]
+const fecha=iso=>iso.split('-').reverse().join('/')
+function el(tag,css,text){
+  const n=document.createElement(tag)
+  if(css)n.className=css
+  if(text)n.textContent=text
+  return n
+}
+function link(text,url,css=''){
+  const dest=new URL(url)
+  if(dest.protocol!=='https:'||dest.username||dest.password)throw Error('URL')
+  const a=el('a',css,text)
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  const path=document.createElementNS(svg.namespaceURI,'path')
+  svg.setAttribute('viewBox','0 0 16 16')
+  svg.setAttribute('aria-hidden','true')
+  path.setAttribute('d','M3 13 13 3M4 3H13V12')
+  path.setAttribute('stroke','currentColor')
+  path.setAttribute('stroke-width','1.65')
+  path.setAttribute('fill','none')
+  svg.append(path)
+  a.append(svg)
+  a.href=dest.href
+  a.target='_blank'
+  a.rel='noopener noreferrer'
+  return a
+}
+function opcion(f,aberta){
+  const panel=el('details')
+  panel.open=aberta
+  const title=f.id==='ALQUILER'?t('Otros programas del IGVS','Outros programas do IGVS'):f.title
+  panel.append(el('summary','',title))
+  if(f.summary)panel.append(el('p','info',f.summary))
+  if(f.period)panel.append(el('p','period',f.id+' · '+f.period))
+  if(f.steps?.length){
+    const steps=el('ol','steps')
+    for(const text of f.steps)steps.append(el('li','',text))
+    panel.append(steps)
+  }
+  const actions=el('div','actions')
+  actions.append(link(f.official?t('Ficha oficial','Ficha oficial'):t('Servicio oficial','Servizo oficial'),f.url,'mainlink'))
+  if(f.requirementsUrl)actions.append(link(t('Requisitos','Requisitos'),f.requirementsUrl))
+  panel.append(actions)
+  return panel
+}
+function axenda(r){
+  put('question',t('Del ','Do ')+fecha(data.from)+t(' al ',' ao ')+fecha(data.to)+t(' · Hora de Madrid',' · Hora de Madrid'))
+  put('notice',t('Cierres en la muestra','Peches na mostra')+' · '+(r.items.length===r.total?r.total:r.items.length+' de '+r.total))
+  for(const entry of r.items){
+    const div=el('div','event'),when=el('div','dates',fecha(entry.date)+(entry.time?' · '+entry.time:''))
+    when.append(el('code','',entry.id))
+    div.append(when,link(entry.title,entry.url))
+    if(entry.unconfirmed)div.append(el('p','period',t('Confirmar en la sede','Confirmar na sede')))
+    $('list').append(div)
+  }
+  if(!r.total)$('list').append(el('p','note',t('No hay cierres en la copia para estos días.','Non hai peches na copia para estes días.')))
+}
+function tools(){
+  const item=question().calls[$('tools').selectedIndex]
+  put('payload',JSON.stringify({name:item.name,arguments:item.arguments},null,2))
+  put('output',JSON.stringify(item.output,null,2))
+  $('output').scrollTop=0
+  put('status','')
+}
+function render(){
+  const s=question(),first=s.calls[0].output
+  document.documentElement.lang=lang
+  for(const l of ['es','gl'])$(l).setAttribute('aria-pressed',String(l===lang))
+  put('stamp','Demo · '+fecha(data.from))
+  $('cases').setAttribute('aria-label',t('Ejemplos','Exemplos'))
+  const names=t(['Alquiler','Cierres','Nacimiento'],['Alugueiro','Peches','Nacemento'])
+  Array.from($('cases').children).forEach((b,i)=>{
+    b.textContent=names[i]
+    b.setAttribute('aria-pressed',String(i===current))
+    b.onclick=()=>{current=i;render()}
+  })
+  put('heading',s.question)
+  put('skip',t('Ver MCP','Ver MCP'))
+  put('review',t('Ejemplo de una consulta pasada. Confirma los requisitos, plazos y disponibilidad en la fuente oficial. Atallo no presenta solicitudes.',
+    'Exemplo dunha consulta pasada. Confirma os requisitos, prazos e dispoñibilidade na fonte oficial. Atallo non presenta solicitudes.'))
+  $('list').replaceChildren()
+  if(s.calls[0].name==='atallo_calendar')axenda(first)
+  else{
+    put('question',first.question||first.summary||'')
+    put('notice',t('Abre las opciones para comparar','Abre as opcións para comparar'))
+    if(first.kind==='clarify'){
+      for(const row of first.items){
+        const detail=s.calls.find(c=>c.name==='atallo_procedure'&&c.arguments.code===row.id)
+        $('list').append(opcion(detail.output,row===first.items[0]))
+      }
+    }else if(first.kind==='procedure'||first.kind==='shortcut')$('list').append(opcion(first,true))
+    else $('list').append(link(t('Guía de la Xunta','Guía da Xunta'),first.url))
+  }
+  put('agent-title',t('Probar con un asistente','Probar cun asistente'))
+  put('explain',t('Respuestas guardadas del MCP local. Esta demo funciona sin conexión y sin enviar preguntas a un modelo.',
+    'Respostas gardadas do MCP local. Esta demo funciona sen conexión e sen enviar preguntas a un modelo.'))
+  put('skill-label',t('Pregunta para la Skill','Pregunta para a Skill'))
+  $('skill').replaceChildren(el('b','','$atallo '),s.question+' '+t('Incluye las fuentes oficiales.','Inclúe as fontes oficiais.'))
+  put('copy-skill',t('Copiar pregunta','Copiar pregunta'))
+  put('tool-label',t('Herramienta MCP','Ferramenta MCP'))
+  $('tools').replaceChildren()
+  for(const c of s.calls){
+    const title=c.name+(c.arguments.code?' · '+c.arguments.code:'')
+    $('tools').append(el('option','',title))
+  }
+  put('copy-input',t('Copiar llamada JSON','Copiar chamada JSON'))
+  put('output-label',t('Ver respuesta JSON','Ver resposta JSON'))
+  put('template-label',t('Plantilla','Modelo')+' · '+s.name)
+  put('template',s.prompt)
+  put('copy-template',t('Copiar plantilla','Copiar modelo'))
+  for(const d of document.querySelectorAll('aside details'))d.open=false
+  put('credit',t('Guía independiente · Datos adaptados por Atallo · ','Guía independente · Datos adaptados por Atallo · ')+fecha(first.sourceDate))
+  put('source',t('Datos de la Xunta de Galicia','Datos da Xunta de Galicia'))
+  tools()
+}
+for(const l of ['es','gl'])$(l).onclick=()=>{lang=l;render()}
+$('tools').onchange=tools
+function copy(id,target){
+  $(id).onclick=async()=>{
+    const part=$(target)
+    try{
+      await navigator.clipboard.writeText(part.textContent)
+      put('status',t('Copiado.','Copiado.'))
+    }catch{
+      const selection=getSelection(),range=document.createRange()
+      range.selectNodeContents(part)
+      selection.removeAllRanges()
+      selection.addRange(range)
+      put('status',t('Texto seleccionado. Usa la opción de copiar de tu dispositivo.',
+        'Texto seleccionado. Usa a opción de copiar do teu dispositivo.'))
+    }
+  }
+}
+copy('copy-skill','skill')
+copy('copy-input','payload')
+copy('copy-template','template')
+render()
+</script>
+</body>
+</html>

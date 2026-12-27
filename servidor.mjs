@@ -11,7 +11,7 @@ import { randomBytes, createHash, timingSafeEqual } from 'node:crypto'
 const tipos = {
   'text/html; charset=utf-8': ['index.html'],
   'text/javascript; charset=utf-8': [
-    'app.js', 'motor.mjs', 'chat.mjs', 'itinerario.mjs', 'folla.mjs', 'perfil.mjs',
+    'app.js', 'motor.mjs', 'lingua.mjs', 'orientacion.mjs', 'chat.mjs', 'itinerario.mjs', 'folla.mjs', 'perfil.mjs',
     'pesca.mjs', 'pesca-pdf.mjs', 'rio-pdf.mjs', 'gl-pesca-pdf.mjs', 'gl-rio-pdf.mjs',
     'simulacion.mjs', 'modelo.mjs', 'modelo-core.mjs', 'modelo-worker.mjs', 'pdf-lib.mjs',
     'documentos.mjs','calendario.mjs','cambios.mjs','arquivo.mjs','publicacion.mjs','impresos.mjs','impreso-editor.mjs',
@@ -23,14 +23,14 @@ const tipos = {
   'application/octet-stream': [
     'pesca-base.bin', 'rio-base.bin', 'gl-pesca-base.bin', 'gl-rio-base.bin', 'pe405a-demo.bin'
   ],
-  'image/png': ['costa.png'],
+  'image/png': ['costa.png','portada.png'],
   'image/svg+xml': ['marca.svg'],
   'font/woff2': ['dm.woff2', 'source.woff2', 'italic.woff2'],
   'text/plain; charset=utf-8': ['OFL-DMSans.txt', 'OFL-SourceSerif.txt', 'pdf-lib-licenses.txt','pdfjs-LICENSE.txt']
 }
 export const recursos = Object.freeze(Object.values(tipos).flat())
 const files = new Map(Object.entries(tipos).flatMap(([mime,names])=>names.map(name=>['/'+name,mime])))
-const entrada = /^\/(?:index\.html)?(?:\?(?:chat=(?:pesca|[A-Z]{2}\d{3}[A-Z]|[A-Z]{3,30})|simular=PE405A|vista=(?:calendario|cambios)))?$/
+const entrada = /^\/(?:index\.html)?(?:\?(?:chat=(?:pesca|[A-Z]{2}\d{3}[A-Z]|[A-Z]{3,30})|simular=PE405A|vista=(?:calendario|cambios|peches|alugueiro)))?$/
 const routes = new Set(['/api/buscar', '/api/vincular', '/api/estado', '/api/progreso', '/api/cerrar',
   '/api/sincronizacion','/api/actualizar','/api/modelo','/api/requisitos'])
 const languages = new Set(['es', 'gl'])

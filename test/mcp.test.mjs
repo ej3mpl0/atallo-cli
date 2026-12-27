@@ -9,7 +9,7 @@ import {createInterface} from 'node:readline'
 import {fileURLToPath} from 'node:url'
 
 const server=fileURLToPath(new URL('../mcp.mjs',import.meta.url))
-const names=['atallo_search','atallo_procedure','atallo_prepare','atallo_calendar','atallo_changes','atallo_archive']
+const names=['atallo_search','atallo_procedure','atallo_prepare','atallo_calendar','atallo_changes','atallo_archive','atallo_guide','atallo_compare']
 const rpc=(id,method,params)=>({jsonrpc:'2.0',id,method,params})
 const initialize=(protocolVersion='2025-11-25')=>rpc(0,'initialize',{
   protocolVersion,capabilities:{},clientInfo:{name:'Atallo test',version:'1'}
@@ -63,7 +63,7 @@ test('Legacy negotiation, readiness, notifications and ID correlation over stdio
     assert.deepEqual(replies.map(r=>r.id),[0,'early',2,3,'search'])
     const [init,early,ping,list,search]=replies
     assert.equal(init.result.protocolVersion,version==='2099-01-01'?'2025-11-25':version)
-    assert.deepEqual(init.result.capabilities,{tools:{}})
+    assert.deepEqual(init.result.capabilities,{tools:{},prompts:{}})
     assert.equal(init.result.serverInfo.name,'atallo')
     assert.equal(early.error.code,-32602)
     assert.deepEqual(ping.result,{})
@@ -80,7 +80,7 @@ test('Modern requests negotiate independently and support discovery without a ha
   assert.equal(data(replies[0]).lang,'gl')
   const discovery=replies[1].result
   assert.deepEqual(discovery.supportedVersions,['2026-07-28','2025-11-25','2025-06-18'])
-  assert.deepEqual(discovery.capabilities,{tools:{}})
+  assert.deepEqual(discovery.capabilities,{tools:{},prompts:{}})
   assert.equal(replies[2].error.code,-32022)
   assert.deepEqual(replies[2].error.data,{requested:'2099-01-01',supported:discovery.supportedVersions})
   assert.equal(replies[3].error.code,-32602)
@@ -96,6 +96,52 @@ test('Modern requests negotiate independently and support discovery without a ha
   }
 })
 
+test('Desktop bundle advertises the same eight tools and version as stdio',()=>{
+  const manifest=JSON.parse(readFileSync(new URL('../.agents/skills/atallo/assets/atallo-mcpb.json',import.meta.url),'utf8'))
+  const [discovery,listing]=run([modern(0,'server/discover'),modern(1,'tools/list')])
+  const info=discovery.result._meta['io.modelcontextprotocol/serverInfo']
+  assert.equal(manifest.name,info.name)
+  assert.equal(manifest.version,info.version)
+  assert.equal(manifest.prompts_generated,true)
+  assert.deepEqual(manifest.tools.map(t=>t.name).sort(),listing.result.tools.map(t=>t.name).sort())
+})
+
+test('Clients can explicitly choose three bilingual prompts without sending personal data or calling a tool',()=>{
+  const names=['atallo_alugueiro','atallo_peches','atallo_nacemento']
+  const tasks=[/atallo_compare/,/atallo_calendar.*days 7.*type end/,/atallo_guide/]
+  for(const send of [modern,rpc]){
+    const handshake=send===rpc?[initialize(),initialized]:[]
+    const [list,...replies]=run([...handshake,send(1,'prompts/list'),
+      ...names.flatMap((name,i)=>[send(2+2*i,'prompts/get',{name}),
+        send(3+2*i,'prompts/get',{name,arguments:{lang:'es'}})])]).slice(send===rpc?1:0)
+    assert.deepEqual(list.result.prompts.map(p=>p.name),names)
+    assert.ok(list.result.prompts.every(p=>p.arguments.length===1&&p.arguments[0].name==='lang'&&!p.arguments[0].required))
+    if(send===modern)assert.ok(list.result.ttlMs>=0&&list.result.cacheScope==='private')
+    for(const [i,{result}] of replies.entries()){
+      assert.equal(result.messages.length,1)
+      const [{role,content}]=result.messages
+      assert.equal(role,'user')
+      assert.equal(content.type,'text')
+      assert.match(content.text,tasks[Math.floor(i/2)])
+      assert.match(content.text,i%2?/en castellano/:/en galego/)
+      assert.match(content.text,/Madrid/)
+      assert.match(content.text,/oficia(?:is|les)/)
+      assert.ok(!result.structuredContent)
+    }
+  }
+})
+
+test('Prompts reject unknown names, free text, invalid language and cursors without echoing input',()=>{
+  const name='atallo_peches'
+  const replies=run([modern(0,'prompts/list',{cursor:'secret'}),
+    ...[{name:'secret'},{name:'constructor'},{},{name,arguments:[]},{name,arguments:null},
+      ...[{query:'secret'},{lang:null},{lang:'secret'},{lang:['es']}].map(args=>({name,arguments:args}))]
+      .map((args,i)=>modern(i+1,'prompts/get',args))])
+  assert.equal(replies.length,10)
+  assert.ok(replies.every(r=>r.error.code===-32602))
+  assert.doesNotMatch(JSON.stringify(replies),/secret/)
+})
+
 test('Protocol failures stay separate from tool errors and do not echo private input',()=>{
   const invalid=run(['{','null','[]',rpc(null,'ping'),rpc(5,'initialize',{}),modern(6,'missing'),
     modern(7,'tools/call',{name:'atallo_submit'}),modern(8,'tools/call',{name:'atallo_search',arguments:[]}),
@@ -106,6 +152,12 @@ test('Protocol failures stay separate from tool errors and do not echo private i
   const bad=[['procedure',{}],['procedure',{code:'ZZ999Z'}],['procedure',{code:'../secret'}],
     ['prepare',{code:'PR004A',fields:['secret']}],['prepare',{code:'PR004A',submit:true}],
     ['calendar',{month:'0000-01'}],['calendar',{month:'2026-13'}],['calendar',{month:202601}],
+    ['calendar',{days:7,month:'2027-01'}],['calendar',{days:0}],['calendar',{days:367}],['calendar',{days:1.5}],
+    ['calendar',{type:'other'}],['guide',{}],['guide',{query:'12345678X'}],['guide',{query:'foo',submit:true}],
+    ['compare',{}],['compare',{codes:[]}],['compare',{codes:'PR212A PR212D'}],['compare',{codes:['PR212A']}],
+    ['compare',{codes:['PE405A','pe405a']}],['compare',{codes:['ALQUILER','VI482E']}],
+    ['compare',{codes:['PE405A',12345678]}],['compare',{codes:['PE405A','secret@example.org']}],
+    ['compare',{codes:['PR212A','PR212B','PR212C','PR212D','PR212E']}],['compare',{codes:['PR212A','ZZ999Z']}],
     ['changes',{lang:'en'}],['changes',{offset:-1}],['archive',{limit:'1'}],
     ['search',{limit:0}],['search',{limit:21}],['search',{limit:1.5}],['search',{query:null}],
     ['search',{query:'a'.repeat(201)}],['archive',{url:'https://example.org/secret'}],
@@ -139,14 +191,16 @@ test('Valid UTF-8 across chunks and replies before stdin closes', {timeout:20000
   assert.equal((await closed)[0],0)
 })
 
-test('Advertised schemas, annotations, bilingual results and CLI parity for all six tools',()=>{
+test('Advertised schemas, annotations, bilingual results and CLI parity for all eight tools',()=>{
   const [discovery,...results]=run([modern(0,'tools/list'),
     call(1,'search',{query:'Quero pescar',limit:2}),
     call(2,'procedure',{code:'pe405a',lang:'es'}),
     call(3,'prepare',{code:'PR004A'}),
     call(4,'calendar',{month:'2026-12',lang:'es'}),
     call(5,'changes',{limit:1}),
-    call(6,'archive',{query:'formación',lang:'es',limit:3})])
+    call(6,'archive',{query:'formación',lang:'es',limit:3}),
+    call(7,'guide',{query:'Quero pescar nun encoro'}),
+    call(8,'compare',{codes:['pr212d','PR212A'],lang:'es'})])
   const {tools}=discovery.result
   assert.deepEqual(tools.map(t=>t.name),names)
   const values=results.map(data)
@@ -156,23 +210,36 @@ test('Advertised schemas, annotations, bilingual results and CLI parity for all 
     assert.equal(input.additionalProperties,false)
     assert.deepEqual(input.properties.lang.enum,['gl','es'])
     assert.equal(input.properties.lang.default,'gl')
-    assert.deepEqual(input.required,i===1||i===2?['code']:[])
+    assert.deepEqual(input.required,i===1||i===2?['code']:i===6?['query']:i===7?['codes']:[])
     for(const spec of Object.values(input.properties)){
       if(spec.pattern)new RegExp(spec.pattern,'u')
     }
     assert.equal(output.type,'object')
     for(const field of output.required)assert.ok(Object.hasOwn(values[i],field),field)
     if(values[i].items){
-      assert.equal(input.properties.limit.maximum,20)
-      assert.equal(output.properties.items.maxItems,20)
+      if(input.properties.codes){
+        assert.equal(input.properties.codes.minItems,2)
+        assert.equal(input.properties.codes.maxItems,4)
+        assert.equal(output.properties.items.maxItems,4)
+      }else{
+        assert.equal(input.properties.limit.maximum,20)
+        assert.equal(output.properties.items.maxItems,20)
+      }
       for(const row of values[i].items)for(const key of output.properties.items.items.required)
         assert.ok(Object.hasOwn(row,key),key)
     }
     assert.equal(values[i].timeZone,'Europe/Madrid')
+    assert.equal(typeof values[i].refreshDue,'boolean')
     assert.match(values[i].sourceDate,/^\d{4}-\d\d-\d\d$/)
     assert.match(values[i].notice,values[i].lang==='gl'?/Non se presentou/:/No se ha presentado/)
   }
-  const [search,sea,prep,calendar,changes,archive]=values
+  const [search,sea,prep,calendar,changes,archive,guide,comparison]=values
+  assert.equal(guide.kind,'procedure')
+  assert.equal(guide.id,'MT806A')
+  assert.deepEqual(guide,cli('orientar','Quero pescar nun encoro'))
+  assert.deepEqual(comparison,cli('comparar','pr212d','PR212A','--es'))
+  assert.deepEqual(comparison.items.map(i=>i.id),['PR212D','PR212A'])
+  assert.ok(comparison.items.every(i=>!('startUrl' in i)&&i.requirementsUrl===i.url+'#DS005'))
   assert.deepEqual(search.items.map(r=>r.id).sort(),['MT806A','PE405A'])
   assert.ok(search.items.every(r=>!r.best&&!r.startUrl))
   assert.equal(new URL(sea.startUrl).hostname,'sipmar.xunta.gal')
@@ -187,6 +254,23 @@ test('Advertised schemas, annotations, bilingual results and CLI parity for all 
   assert.deepEqual(calendar.items,cli('calendario','2026-12','--es','--limite=5').items)
   assert.ok(changes.items.length<=1)
   assert.deepEqual(archive.items,cli('archivo','formación','--es','--limite=3').items)
+})
+
+test('Rental calendar, archive and change filters agree across languages and with the CLI',()=>{
+  const month='2027-01', options={month,type:'start'}
+  const asks=[
+    ['calendar',options],['archive',{}],['changes',{}]
+  ].flatMap(([name,args],i)=>[
+    call(2*i+1,name,{...args,query:'Axudas ao alugueiro'}),
+    call(2*i+2,name,{...args,query:'Ayudas al alquiler',lang:'es'})
+  ])
+  const results=run(asks).map(data)
+  const ids=r=>r.items.map(i=>i.id)
+  for(let i=0;i<results.length;i+=2){
+    assert.equal(results[i].total,results[i+1].total)
+    assert.deepEqual(ids(results[i]),ids(results[i+1]))
+  }
+  assert.deepEqual(results[0].items,cli('calendario',month,'--tipo=apertura','--buscar=axudas ao aluguer','--limite=5').items)
 })
 
 test('Paging, shortcuts, archive-only codes and the difference between forms and online filing',()=>{
@@ -214,7 +298,7 @@ test('Paging, shortcuts, archive-only codes and the difference between forms and
 
 test('All project search examples keep their ranking and ambiguities through MCP',()=>{
   const examples=JSON.parse(readFileSync(new URL('../consultas.json',import.meta.url),'utf8'))
-  const answers=run(examples.map(({q,lang},i)=>call(i,'search',{query:q,lang,limit:2})))
+  const answers=run(examples.map(({q,lang,expected},i)=>call(i,'search',{query:q,lang,limit:Math.max(2,expected.length)})))
   assert.equal(answers.length,examples.length)
   for(const [i,{q,expected}] of examples.entries()){
     const {items}=data(answers[i])
@@ -223,11 +307,96 @@ test('All project search examples keep their ranking and ambiguities through MCP
   }
 })
 
+test('Guide exposes only the next decision and handles all five response shapes over stdio',()=>{
+  const past=cli('arquivo','--limite=1').items[0]
+  const replies=run([
+    call(1,'guide',{query:'¿Puedo pescar en Galicia?',lang:'es'}),
+    call(2,'guide',{query:'PE405A',lang:'es'}),
+    call(3,'guide',{query:'Me piden subsanar la solicitud BS423A',lang:'es'}),
+    call(4,'guide',{query:past.id}),
+    call(5,'guide',{query:'ZZ999Z familia numerosa'}),
+    call(6,'guide',{query:'Me he quedado en paro',lang:'es'}),
+    call(7,'guide',{query:'SMS 1234'}),
+    call(8,'guide',{query:'600 123 456'})
+  ])
+  const [ask,route,link,archive,missing,employment]=replies.slice(0,6).map(data)
+  assert.equal(ask.kind,'clarify')
+  assert.match(ask.question,/pescar/)
+  assert.equal(ask.total,2)
+  assert.ok(ask.items.every(r=>!('startUrl' in r)&&!('steps' in r)))
+  assert.equal(route.kind,'procedure')
+  assert.equal(route.id,'PE405A')
+  assert.equal(route.atalloUrl,'https://atallo-cli.vercel.app/?chat=PE405A#es')
+  assert.equal(route.requirementsUrl,route.url+'#DS005')
+  assert.equal(link.kind,'shortcut')
+  assert.equal(link.id,'EMENDA')
+  assert.equal(link.official,false)
+  assert.equal(link.startUrl,null)
+  assert.equal(archive.kind,'archived')
+  assert.equal(archive.archived,true)
+  assert.equal(archive.url,past.url)
+  assert.ok(!('startUrl' in archive))
+  assert.equal(missing.kind,'not_found')
+  assert.match(missing.url,/guia-de-procedementos-e-servizos/)
+  assert.equal(employment.kind,'clarify')
+  assert.deepEqual(employment.items.map(r=>r.id),['CITAEMPREGO','RENOVARDEMANDA','SEPE'])
+  for(const entry of replies.slice(6)){
+    assert.equal(entry.result.isError,true)
+    assert.doesNotMatch(JSON.stringify(entry),/600 123|1234/)
+  }
+})
+
+test('Public multi-sentence requests work over MCP and CLI with first-step explanations and no filing instructions',()=>{
+  const query='Alquilo una habitación. ¿Qué ayuda miro y cuándo abre?'
+  const [a,b]=run([call(1,'guide',{query,lang:'es'}),call(2,'guide',{query:'Acabo de ser pai. Preciso a partida de nacemento.'})]).map(data)
+  assert.deepEqual(a,cli('orientar',query,'--es'))
+  assert.equal(b.id,'CERTNACEMENTO')
+  if(a.kind==='clarify'){
+    for(const i of a.items){
+      assert.ok(i.summary===null||typeof i.summary==='string')
+      assert.ok(!('startUrl' in i)&&!('steps' in i))
+    }
+  }else assert.equal(a.id,'ALQUILER')
+})
+
+test('Calendar windows, type and query use the same selection in MCP, CLI and iCalendar',()=>{
+  const [week,openings,filtered]=run([
+    call(1,'calendar',{lang:'es',days:7,type:'end',limit:20}),
+    call(2,'calendar',{days:30,type:'start'}),
+    call(3,'calendar',{lang:'es',month:'2027-01',type:'start',query:'alquiler',limit:20})
+  ]).map(data)
+  const closings=cli('calendario','--dias=7','--tipo=cierre','--es','--limite=20')
+  assert.equal(week.total,closings.total)
+  assert.deepEqual(week.items,closings.items)
+  assert.ok(week.items.every(i=>i.type==='end'))
+  assert.deepEqual(openings.items,cli('calendario','--dias=30','--tipo=apertura','--limite=5').items)
+  assert.deepEqual(filtered.items,cli('calendario','2027-01','--tipo=apertura','--buscar=alquiler','--es','--limite=20').items)
+  const ics=execFileSync(process.execPath,[join(dirname(server),'atallo.mjs'),'calendario','--dias=7','--tipo=peche','--ics'],{
+    env:{...process.env,ATALLO_OFFLINE:'1'},encoding:'utf8'
+  })
+  assert.equal((ics.match(/BEGIN:VEVENT/g)||[]).length,week.total)
+  assert.doesNotMatch(ics,/-apertura@atallo/)
+  for(const row of week.items)assert.ok(ics.includes('UID:'+row.id+'-'))
+})
+
+test('CLI validates public guide and calendar inputs without echoing them',()=>{
+  for(const args of [['orientar','12345678X'],['orientar'],['calendario','2026-01','--dias=1'],
+    ['calendario','--dias=0'],['calendario','--dias=367'],['calendario','--dias=1.5'],
+    ['calendario','--tipo=otro'],['calendario','--buscar=600 123 456'],
+    ['comparar','PE405A','12345678X'],['comparar','PE405A','pe405a'],['comparar','PR212A','ZZ999Z']]){
+    const r=spawnSync(process.execPath,[join(dirname(server),'atallo.mjs'),...args,'--json'],{
+      env:{...process.env,ATALLO_OFFLINE:'1'},encoding:'utf8'
+    })
+    assert.equal(r.status,1,args[0])
+    assert.doesNotMatch(r.stdout+r.stderr,/12345678X|600 123|at file:/)
+  }
+})
+
 function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'atallo-mcp-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   for(const sub of ['web','.atallo'])mkdirSync(join(dir,sub))
-  for(const name of ['mcp','mcp-tools','consultas','web/motor','web/itinerario','web/documentos','web/calendario','web/arquivo'])
+  for(const name of ['mcp','mcp-tools','mcp-prompts','consultas','actualidade','web/motor','web/lingua','web/orientacion','web/pesca','web/itinerario','web/documentos','web/calendario','web/arquivo'])
     copyFileSync(new URL('../'+name+'.mjs',import.meta.url),join(dir,name+'.mjs'))
   return dir
 }
@@ -291,10 +460,13 @@ test('Only local data is read, including pending, closed, changed and removed ed
   ],path).map(data)
   assert.equal(pending.bundledFallback,false)
   assert.equal(pending.sourceDate,'2001-03-01')
+  assert.equal(pending.refreshDue,true)
+  assert.equal(pending.deadlineStatus,'unconfirmed')
   assert.ok(pending.unconfirmed)
   assert.equal(pending.startUrl,null)
   assert.equal(pending.paperListed,false)
   assert.equal(past.startUrl,null)
+  assert.equal(past.deadlineStatus,'closed')
   assert.equal(past.end,closed.end)
   assert.match(past.period,/Prazo pechado/)
   assert.equal(dates.total,0) // An old opening without a known end is not a recurring event.

@@ -1,4 +1,5 @@
-import {normal,dataConHora} from './motor.mjs'
+import {dataConHora} from './motor.mjs'
+import {filtroTitulo,tituloBuscable} from './lingua.mjs'
 
 const lote = 20
 const zona = 'Europe/Madrid'
@@ -59,8 +60,7 @@ function ler(historial) {
         erro = true
         return
       }
-      const nomes = [r,antes].filter(Boolean).flatMap(f => idiomas.map(k => f[k].title))
-      filas.push({tipo,r,antes,instante,busca:normal([r.id,...nomes].join(' '))})
+      filas.push({tipo,r,antes,instante,busca:tituloBuscable(r,antes)})
     }
     for (const r of added) engadir('added',r)
     for (const r of removed) engadir('removed',r)
@@ -218,10 +218,10 @@ export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,esta
 
   function filtrar(limite = lote) {
     estado.q = busca.value
-    const termos = normal(estado.q).split(' ')
+    const coincide = filtroTitulo(estado.q)
     const contas = {all:0,added:0,removed:0,updated:0}
     resultados = filas.filter(f => {
-      if (!termos.every(s => f.busca.includes(s))) return false
+      if (!coincide(f.busca)) return false
       contas.all++
       contas[f.tipo]++
       return estado.tipo === 'all' || estado.tipo === f.tipo

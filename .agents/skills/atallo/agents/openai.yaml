@@ -1,4 +1,7 @@
 interface:
-  display_name: "Atallo"
-  short_description: "Find Xunta procedures and prepare a filing checklist"
-  default_prompt: "Use $atallo to find the right fishing licence in Galicia and explain how to apply."
+  display_name: "Atallo · Trámites en Galicia"
+  icon_small: "./assets/marca.png"
+  icon_large: "./assets/marca.png"
+  brand_color: "#204ED7"
+  short_description: "Trámites, axudas e prazos de Galicia en galego e castelán"
+  default_prompt: "Usa $atallo para orientarme sobre axudas ao alugueiro en Galicia. Se hai varias, axúdame a distinguilas e dime onde comprobar o prazo."

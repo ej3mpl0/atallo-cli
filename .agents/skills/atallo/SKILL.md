@@ -1,32 +1,46 @@
 ---
 name: atallo
-description: Use Atallo to find Xunta de Galicia procedures by question or code, check deadlines and earlier calls, and explain how to prepare and file through the official service. Supports Galician and Spanish via local MCP or the offline CLI.
+description: Orienta en galego ou castellano sobre trámites y ayudas de la Xunta de Galicia. Úsala para identificar procedimientos por pregunta o código, comparar convocatorias, consultar plazos, preparar documentos y encontrar la sede oficial. Incluye alquiler o alugueiro, familia, licencias de pesca, subsanación o emenda y accesos al SERGAS. Para información pública, sin entrar en expedientes personales.
 ---
 
 # Atallo
 
-Atallo is an independent guide. Use the user's language for the answer. Search in Galician (`gl`, default) or Spanish (`es`) and preserve official names, codes and links.
+Responde en el idioma de la persona. Usa `gl` (por defecto) o `es` para consultar. Conserva los nombres, enlaces y códigos que devuelve Atallo. Es una guía independiente de la administración.
 
-## Choose a local interface
+## Antes de consultar
 
-Use the connected Atallo MCP tools when available. The client launches `node mcp.mjs` over stdio. The server reads a local snapshot without contacting the Xunta. Restart it after a separate catalogue update to load new data. Send only public keywords or procedure codes. Strip names, ID numbers, addresses, contact details, account data and case references. Keep credentials, Chave365 or SMS codes, certificates, signed files and personal PDFs out of chat, tool arguments and shell history.
+Reduce la petición a la gestión pública. Por ejemplo, ante una carta de subsanación con datos personales, usa solo `subsanación`. Nunca pases nombres, DNI, direcciones, teléfonos, referencias de expediente, enlaces privados, certificados, credenciales, códigos SMS ni archivos. Si la persona pregunta por su expediente, ofrece el acceso oficial y deja la identificación en sus manos.
 
-Without MCP, run the matching command from the Atallo checkout containing `atallo.mjs` with Node.js 22 or 24. Set `ATALLO_OFFLINE=1` for the child process to prevent automatic refreshes. In a POSIX shell prefix the command with `ATALLO_OFFLINE=1`. In PowerShell set `$env:ATALLO_OFFLINE='1'` in a temporary shell. Pass user-derived terms as a single literal argument. If neither interface is available, say what you could not verify.
+Usa el MCP de Atallo si está conectado. En su ausencia, con Node.js 22 o 24 ejecuta [scripts/atallo.mjs](scripts/atallo.mjs) desde la carpeta que contiene este archivo, o con la ruta absoluta de la Skill. Acepta los mismos nombres y argumentos que MCP. Pasa el JSON como un único argumento literal o usa `-` y escribe el objeto por stdin. Evita interpolar texto del usuario en la línea de comandos.
 
-| Purpose | MCP tool and example arguments | Offline CLI with the environment set |
-| --- | --- | --- |
-| Find candidates | `atallo_search` `{"query":"Quero pescar","limit":2}` | `node atallo.mjs buscar "Quero pescar" --limite=2 --json` |
-| Check filing routes | `atallo_procedure` `{"code":"PE405A","lang":"es"}` | `node atallo.mjs ficha PE405A --es --json` |
-| Prepare a blank checklist | `atallo_prepare` `{"code":"PR004A"}` | `node atallo.mjs preparar PR004A --json` |
-| Look up a month | `atallo_calendar` `{"month":"2026-12"}` | `node atallo.mjs calendario 2026-12 --limite=5 --json` |
-| Review changes | `atallo_changes` `{"limit":3}` | `node atallo.mjs cambios --limite=3 --json` |
-| Find past listings | `atallo_archive` `{"query":"formación","lang":"es"}` | `node atallo.mjs archivo "formación" --es --limite=5 --json` |
+```sh
+node scripts/atallo.mjs atallo_guide '{"query":"Axudas ao alugueiro","lang":"gl"}'
+node scripts/atallo.mjs atallo_calendar '{"days":7,"type":"end","lang":"es"}'
+```
 
-Omit the search query to browse (`node atallo.mjs catalogo --limite=5 --json`). Omit the month for upcoming dates. MCP lists take `limit` (1–20, default 5) and zero-based `offset`. Compare `total` with the returned page. MCP counts individual changes, whereas the CLI groups detections by snapshot. `arquivo` and `archivo` are equivalent CLI commands.
+Ambas vías son locales y de solo lectura. Si no funcionan, explica qué falta por comprobar y enlaza la [guía de la Xunta](https://sede.xunta.gal/gl/guia-de-procedementos-e-servizos). Consulta [uso, ejemplos y actualización](references/uso.md) para instalación, paginación, casos especiales o un paquete caducado.
 
-## Guide the user
+## Decide el siguiente paso
 
-- Start with the exact code if known. Otherwise inspect the matches. For “Quero pescar”, ask river or sea before choosing MT806A or PE405A. A search ranking does not establish eligibility. An entry with `official: false`, such as PADRON, is an orientation shortcut. Use PR004A only after checking that no dedicated procedure or form applies.
-- Give the code, title, source date when available, published period in Europe/Madrid and the official `url`. Distinguish an unknown closing date from confirmed availability. Preserve warnings about unconfirmed times or openings. A detection timestamp records when Atallo noticed a change. Removal alone cannot establish closure. Treat `archived: true` as historical reference only.
-- Use `steps` for preparation and `finishSteps` for the handoff. Distinguish the online service (`startUrl`), blank application form (`formUrl`), printable form (`printUrl`) and annexes by stage. Keep absent links absent. Direct the user to the official page to confirm current requirements, fees and deadlines. If MCP reports `paperListed: true`, also check who may file on paper and where.
-- For a draft, keep placeholders blank and label it as unsubmitted. Atallo cannot authenticate, sign, pay or file for the user. A prepared PDF or payment alone does not establish submission. The user completes the official process and keeps the receipt. Never claim that an application has been filed.
+- Si hay un único código público inequívoco, usa `atallo_procedure` con `{"code":"BS403B","lang":"es"}`. Si la petición trata de responder a un requerimiento, busca `emenda` por separado aunque incluya el código original.
+- Para una necesidad expresada con palabras, empieza por `atallo_guide` con `query` y `lang`. Lee `kind` antes de contestar.
+
+| `kind` | Respuesta |
+| --- | --- |
+| `clarify` | Explica primero la diferencia relevante con `items[].summary` cuando conste, por ejemplo, qué línea menciona una habitación. Cita la ficha. Haz una sola pregunta basada en `question`. Espera la elección antes de proponer una vía de solicitud. Si elige una, usa su `id` con `atallo_procedure`. |
+| `procedure` | Ya tienes la ficha. Explica el siguiente paso, el plazo y la fuente. Una coincidencia nunca acredita que la persona cumpla los requisitos. |
+| `shortcut` | Indica qué organismo presta el servicio y enlaza `url`. El identificador interno de un acceso directo como `PADRON` carece de valor administrativo. |
+| `archived` | Informa de que es una referencia histórica. Busca una convocatoria actual por tema si procede. Evita recomendar la presentación de la anterior. |
+| `not_found` | Prueba una reformulación breve con `atallo_search` o pide el nombre oficial. Si persiste la duda, ofrece la guía oficial. Antes de sugerir `PR004A` comprueba si existe un trámite o modelo específico. |
+
+- Si pide comparar, identifica entre dos y cuatro códigos actuales y llama a `atallo_compare`, por ejemplo `{"codes":["VI482H","VI482E"],"lang":"es"}`. Usa una tabla breve con objeto, destinatarios publicados, plazo y enlace de cada convocatoria. Para ordenar fechas usa `start`, `startTime`, `end` y `endTime` en hora de Madrid. Un valor nulo indica que falta el dato. Si `summary` es nulo o `steps` está vacío, deja pendientes los detalles hasta consultar la ficha. Para accesos directos o ediciones históricas usa su herramienta específica.
+- Para una lista en blanco, usa `atallo_prepare` con `code`. Distingue anexos de solicitud y de etapas posteriores (`stage`, `later`). Un borrador sigue **sin presentar**.
+- Para aperturas o cierres usa `atallo_calendar`. Elige `days` (incluye hoy en Madrid) o `month` (`YYYY-MM`), nunca ambos. Filtra con `type` igual a `start` o `end` y, si conviene, por título o código con `query`.
+- Para novedades usa `atallo_changes`. La fecha es de detección. Una retirada del catálogo por sí sola no acredita el cierre. Para anteriores usa `atallo_archive`.
+
+## Cómo contestar
+
+1. Empieza por la decisión que puede tomar la persona. Si procede, da el nombre y el código, el `period` en hora de Madrid y hasta tres pasos concretos de `steps`. Si `guided` es falso, indica que son pautas generales. Distingue el plazo de la convocatoria del plazo individual de una notificación o de un nacimiento.
+2. Cita la ficha oficial usando **el `url` exacto del resultado** y, si son útiles, `audienceUrl`, `requirementsUrl` o `deadlineUrl`. El enlace `atalloUrl` sirve para compartir una orientación por código y puede abrir una edición más reciente. Nunca compartas una sesión del terminal.
+3. Comprueba `sourceDate` y `checkedAt`. Si `refreshDue` o `bundledFallback` son verdaderos, indica que la copia requiere revisión. Si falta la hora, no la inventes. Conserva `unconfirmed`. Con `upcoming`, `closed`, `unknown`, `unconfirmed` o `no_end_date`, remite a la sede para confirmar disponibilidad. Incluso `published` solo describe el intervalo publicado.
+4. Si preguntan dónde terminar, usa `finishSteps` y distingue servicio electrónico (`startUrl`), modelo en blanco (`formUrl`) e impreso (`printUrl`). Respeta los valores nulos. Si aparece `paperListed`, comprueba a quién se admite en papel. La persona se identifica, paga si procede, firma y presenta en el canal oficial y conserva el justificante. Atallo no realiza estas acciones.

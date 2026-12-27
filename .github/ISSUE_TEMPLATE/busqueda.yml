@@ -1,0 +1,43 @@
+name: Una búsqueda que se puede mejorar
+description: Propón un ejemplo ficticio en galego o castellano para mejorar una respuesta de Atallo.
+title: "[Búsqueda] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Esta incidencia será pública. Usa un ejemplo inventado y solo datos públicos.
+        Evita nombres, DNI, direcciones, referencias de expediente, documentos, capturas, enlaces de sesión y credenciales.
+        Podes escribir en galego ou en castelán.
+  - type: dropdown
+    id: canal
+    attributes:
+      label: ¿Dónde lo probaste?
+      options:
+        - Web móvil
+        - Web de escritorio
+        - Terminal
+        - Servidor MCP
+        - Skill
+    validations:
+      required: true
+  - type: input
+    id: ejemplo
+    attributes:
+      label: ¿Qué gestión tendría que entender Atallo?
+      placeholder: Quiero saber qué ayuda admite el alquiler de una habitación.
+    validations:
+      required: true
+  - type: textarea
+    id: diferencia
+    attributes:
+      label: ¿Qué respuesta apareció y qué esperabas encontrar?
+      description: Resume el problema con tus palabras. Si sabes el código público del trámite, inclúyelo.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacidad
+    attributes:
+      label: Privacidad
+      options:
+        - label: He usado un ejemplo ficticio y he omitido todos los datos personales.
+          required: true
