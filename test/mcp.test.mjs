@@ -112,8 +112,9 @@ test('Web and README link to the same release as the MCP bundle',()=>{
   const web=read('web/app.js')
   assert.equal(web.match(/const version\s*=\s*['"]([^'"]+)['"]/)?.[1],version)
   const readme=read('README.md')
-  for(const name of ['atallo-skill.zip','atallo.mcpb','atallo-cli-v'+version+'.zip','SHA256SUMS.txt']){
-    assert.ok(readme.includes('/releases/download/v'+version+'/'+name),name)
+  assert.ok(readme.includes('/archive/refs/tags/v'+version+'.zip'))
+  for(const name of ['atallo-skill.zip','atallo.mcpb','atallo-demo.html','SHA256SUMS.txt']){
+    assert.ok(readme.includes('/descargas/v'+version+'/'+name),name)
   }
 })
 

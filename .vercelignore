@@ -12,3 +12,9 @@
 !/web/*.svg
 !/web/*.woff2
 !/web/*.txt
+!/web/descargas/
+!/web/descargas/*/
+!/web/descargas/*/atallo.mcpb
+!/web/descargas/*/atallo-skill.zip
+!/web/descargas/*/atallo-demo.html
+!/web/descargas/*/SHA256SUMS.txt

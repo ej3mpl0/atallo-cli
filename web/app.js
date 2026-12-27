@@ -22,7 +22,7 @@ const format = n => new Intl.NumberFormat('de-DE').format(n)
 const version='1.1.0'
 const repo='https://github.com/ej3mpl0/atallo-cli'
 const release=repo+'/releases/tag/v'+version
-const download=repo+'/releases/download/v'+version+'/'
+const download='https://atallo-cli.vercel.app/descargas/v'+version+'/'
 const small = matchMedia('(max-width: 550px)')
 const paths = {
   history:'M3 11a9 9 0 1 1 2.5 7.3M3 5v6h6m3-4v5l3 2',
@@ -1056,6 +1056,7 @@ function agentes(){
       'Los paquetes incluyen una copia fija. Confirma los plazos en la sede oficial. Evita datos personales.',
       'Os paquetes inclúen unha copia fixa. Confirma os prazos na sede oficial. Evita datos persoais.')),
     el('div','agentLinks',
+      link('Descargar demo (.html)',download+'atallo-demo.html'),
       link('Guía de instalación',repo+'/blob/v'+version+'/.agents/skills/atallo/references/uso.md'),
       link(t('Versión y sumas SHA-256','Versión e sumas SHA-256'),release)))
 }
@@ -1076,7 +1077,7 @@ function terminal() {
     }
   },'secondary','copy')
   const actions = el('div','btnline',copy)
-  if (!loopback) actions.prepend(link('Descargar Atallo (.zip)',download+'atallo-cli-v'+version+'.zip','primary'))
+  if (!loopback) actions.prepend(link('Descargar Atallo (.zip)',repo+'/archive/refs/tags/v'+version+'.zip','primary'))
   modal(t('Atallo en la terminal','Atallo no terminal'),
     p(loopback?t('Ejecuta este comando desde la carpeta de Atallo.','Executa esta orde desde o cartafol de Atallo.'):t('Descomprime el archivo y ejecuta el comando dentro de la carpeta de Atallo con Node.js 22 o 24. Para actualizar la guía y consultar requisitos instala Python 3.9 o posterior.','Descomprime o ficheiro e executa a orde no cartafol de Atallo con Node.js 22 ou 24. Para actualizar a guía e consultar requisitos instala Python 3.9 ou posterior.')),
     pre,actions,

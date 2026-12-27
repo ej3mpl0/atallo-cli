@@ -2,6 +2,9 @@
 *.png binary
 *.jpg binary
 *.woff2 binary
+*.mcpb binary
+*.zip binary
+web/descargas/*/atallo-demo.html -diff
 *.mjs text eol=lf
 *.js text eol=lf
 *.json text eol=lf

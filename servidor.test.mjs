@@ -215,7 +215,7 @@ test('Vercel publica só os recursos estáticos, sen activar a API local',async 
   for(const key of ['functions','images','crons','builds','rewrites','routes'])assert.ok(!(key in config),key)
   const dir=new URL('./'+config.outputDirectory+'/',import.meta.url)
   const files=(await readdir(dir)).filter(n=>!n.startsWith('.')&&!n.endsWith('.tmp'))
-  assert.deepEqual(files.sort(),[...recursos].sort())
+  assert.deepEqual(files.sort(),[...recursos,'descargas'].sort())
   const html=await readFile(new URL('index.html',dir),'utf8')
   assert.doesNotMatch(html,/atallo-(?:local|sesion)|\/_vercel\//)
   const {origin}=await setup(t,{caso:null})
@@ -226,6 +226,26 @@ test('Vercel publica só os recursos estáticos, sen activar a API local',async 
     assert.equal(headers.get(key),local.headers.get(key),key)
   }
   assert.equal(headers.get('vercel-cdn-cache-control'),'no-store')
+  assert.equal((await fetch(origin+'/descargas/v1.1.0/atallo.mcpb')).status,404)
+})
+test('Só se publican os paquetes versionados, a demo e as súas sumas',async()=>{
+  const {readFile,readdir}=await import('node:fs/promises')
+  const {createHash}=await import('node:crypto')
+  const base=new URL('./web/descargas/',import.meta.url)
+  const {version}=JSON.parse(await readFile(new URL('./.agents/skills/atallo/assets/atallo-mcpb.json',import.meta.url)))
+  const versions=await readdir(base)
+  assert.ok(versions.includes('v'+version))
+  for(const name of versions){
+    assert.match(name,/^v\d+\.\d+\.\d+$/)
+    const dir=new URL(name+'/',base)
+    const packages=['atallo.mcpb','atallo-skill.zip','atallo-demo.html']
+    assert.deepEqual((await readdir(dir)).sort(),[...packages,'SHA256SUMS.txt'].sort())
+    const sums=await readFile(new URL('SHA256SUMS.txt',dir),'utf8')
+    for(const file of packages){
+      const digest=createHash('sha256').update(await readFile(new URL(file,dir))).digest('hex')
+      assert.ok(sums.split('\n').includes(digest+'  '+file),name+'/'+file)
+    }
+  }
 })
 test('O galego é o idioma predeterminado do servidor e do CLI',async t=>{
   const {server,url}=await servir({caso,buscar:()=>[]})
