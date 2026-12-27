@@ -19,6 +19,10 @@ const loopback = location.hostname === '127.0.0.1' && location.protocol === 'htt
 let lang = location.hash === '#es' ? 'es' : 'gl'
 const t = (es, gl) => lang === 'gl' ? gl : es
 const format = n => new Intl.NumberFormat('de-DE').format(n)
+const version='1.1.0'
+const repo='https://github.com/ej3mpl0/atallo-cli'
+const release=repo+'/releases/tag/v'+version
+const download=repo+'/releases/download/v'+version+'/'
 const small = matchMedia('(max-width: 550px)')
 const paths = {
   history:'M3 11a9 9 0 1 1 2.5 7.3M3 5v6h6m3-4v5l3 2',
@@ -323,6 +327,7 @@ function drawLabels() {
   $('about').textContent = 'Cómo funciona'
   if (lang==='gl') $('about').textContent='Como funciona'
   $('sources').textContent = t('Fuentes','Fontes')
+  $('agents').textContent = t('MCP y Skill','MCP e Skill')
   $('close').setAttribute('aria-label',t('Cerrar','Pechar'))
   $('close').replaceChildren(icon('close',20))
   drawSession()
@@ -1036,6 +1041,24 @@ function modal(heading,...nodes) {
   $('contents').replaceChildren(name,...nodes)
   $('dialog').showModal()
 }
+function agentes(){
+  const paquete=(nome,axuda,etiqueta,ficheiro)=>el('div','agentDownload',
+    el('div','',el('strong','',nome),el('p','small',axuda)),
+    link(etiqueta,download+ficheiro,'secondary','file'))
+  modal(t('Atallo con tu asistente','Atallo co teu asistente'),
+    p(t('Compara ayudas y consulta plazos en gallego y castellano. Elige cómo conectar Atallo.',
+      'Compara axudas e consulta prazos en galego e castelán. Escolle como conectar Atallo.')),
+    paquete('Skill · Codex',t('Extrae la carpeta atallo en .agents/skills/ de tu proyecto. Funciona también sin MCP.',
+      'Extrae o cartafol atallo en .agents/skills/ do teu proxecto. Funciona tamén sen MCP.'),'Skill (.zip)','atallo-skill.zip'),
+    paquete('Extensión MCP',t('Importa el paquete en un cliente compatible con MCPB. Incluye ocho herramientas de solo lectura. Sin firma.',
+      'Importa o paquete nun cliente compatible con MCPB. Inclúe oito ferramentas de só lectura. Sen sinatura.'),'MCP (.mcpb)','atallo.mcpb'),
+    el('p','small','Atallo '+version+' · Node.js 22 '+t('o','ou')+' 24. '+t(
+      'Los paquetes incluyen una copia fija. Confirma los plazos en la sede oficial. Evita datos personales.',
+      'Os paquetes inclúen unha copia fixa. Confirma os prazos na sede oficial. Evita datos persoais.')),
+    el('div','agentLinks',
+      link('Guía de instalación',repo+'/blob/v'+version+'/.agents/skills/atallo/references/uso.md'),
+      link(t('Versión y sumas SHA-256','Versión e sumas SHA-256'),release)))
+}
 function terminal() {
   const id = (typeof chat?.id==='function'?chat.id():chat?.id) || view?.id || 'BS423A'
   const cmd = 'node atallo.mjs tramitar '+id+' --abrir'+t(' --es',' --gl')
@@ -1053,14 +1076,13 @@ function terminal() {
     }
   },'secondary','copy')
   const actions = el('div','btnline',copy)
-  if (!loopback) actions.prepend(link('Descargar Atallo (.zip)','https://github.com/ej3mpl0/atallo-cli/archive/refs/heads/main.zip','primary'))
+  if (!loopback) actions.prepend(link('Descargar Atallo (.zip)',download+'atallo-cli-v'+version+'.zip','primary'))
   modal(t('Atallo en la terminal','Atallo no terminal'),
     p(loopback?t('Ejecuta este comando desde la carpeta de Atallo.','Executa esta orde desde o cartafol de Atallo.'):t('Descomprime el archivo y ejecuta el comando dentro de la carpeta de Atallo con Node.js 22 o 24. Para actualizar la guía y consultar requisitos instala Python 3.9 o posterior.','Descomprime o ficheiro e executa a orde no cartafol de Atallo con Node.js 22 ou 24. Para actualizar a guía e consultar requisitos instala Python 3.9 ou posterior.')),
     pre,actions,
     p(t('Se abre una web local para preparar el trámite. El enlace funciona una vez durante dos minutos. La sesión dura 20 minutos y comparte con tu terminal únicamente el progreso de esa lista.','Abrirase unha páxina local para preparar o trámite. Tes dous minutos para usar a ligazón unha soa vez. A sesión dura 20 minutos. O terminal só recibe información sobre os pasos que marcas na lista.')),
     el('p','small',t('La sesión de Atallo no da acceso a tu cuenta de la Xunta.','A sesión de Atallo non dá acceso á túa conta da Xunta.')),
-    p(link(t('Usar la Skill y el servidor MCP','Usar a Skill e o servidor MCP'),
-      'https://github.com/ej3mpl0/atallo-cli#agent-skill-and-mcp')))
+    p(link(t('Descargar la Skill y el servidor MCP','Descargar a Skill e o servidor MCP'),release)))
 }
 function sources() {
   modal(t('Fuentes y datos','Fontes e datos'),
@@ -1140,6 +1162,7 @@ async function start() {
   $('es').onclick=()=>changeLanguage('es')
   $('gl').onclick=()=>changeLanguage('gl')
   $('cli').onclick=terminal
+  $('agents').onclick=agentes
   $('about').onclick=about
   $('sources').onclick=sources
   $('close').onclick=()=>$('dialog').close()
@@ -1153,6 +1176,17 @@ async function start() {
   if (section)verSeccion(section)
   else if (vista==='peches')verPeches()
   else if (vista==='alugueiro')await search(t('Ayudas al alquiler','Axudas ao alugueiro'))
+  else if (vista==='agentes'){
+    agentes()
+    $('dialog').addEventListener('close',()=>{
+      const url=new URL(location.href)
+      if(url.searchParams.get('vista')==='agentes'){
+        url.searchParams.delete('vista')
+        history.replaceState(null,'',url)
+        $('agents').focus({preventScroll:true})
+      }
+    },{once:true})
+  }
   else if (esDemo()) await search('PE405A',true)
   else if (new URL(location.href).searchParams.get('chat')==='pesca')abrirChat()
   else if (session) await search(session.id,false,true)

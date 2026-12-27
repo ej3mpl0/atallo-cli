@@ -4,6 +4,10 @@
 
 **[Abrir en galego](https://atallo-cli.vercel.app/)** · **[Abrir en castellano](https://atallo-cli.vercel.app/#es)** · [Guía rápida GL / ES](docs/guia.md) · [Skill y MCP](#agent-skill-and-mcp)
 
+**[Atallo 1.1.0](https://github.com/ej3mpl0/atallo-cli/releases/tag/v1.1.0)** · [Skill para Codex (.zip)](https://github.com/ej3mpl0/atallo-cli/releases/download/v1.1.0/atallo-skill.zip) · [Extensión MCP (.mcpb)](https://github.com/ej3mpl0/atallo-cli/releases/download/v1.1.0/atallo.mcpb) · [Proxecto completo (.zip)](https://github.com/ej3mpl0/atallo-cli/releases/download/v1.1.0/atallo-cli-v1.1.0.zip)
+
+Os paquetes inclúen unha copia fixa dos datos. A extensión vai sen asinar. [Instalación](.agents/skills/atallo/references/uso.md) · [Sumas SHA-256](https://github.com/ej3mpl0/atallo-cli/releases/download/v1.1.0/SHA256SUMS.txt)
+
 | Proba en galego | Prueba en castellano |
 | --- | --- |
 | Que axudas ao alugueiro hai? | ¿Qué ayudas hay para pagar el alquiler? |
@@ -109,6 +113,8 @@ Official codes follow the pattern `AA000A`. Names such as `PADRON`, `ALQUILER`, 
 </details>
 
 ## Agent skill and MCP
+
+**[Download the portable Skill or MCP extension](https://atallo-cli.vercel.app/?vista=agentes#es)** · [Interactive demo (.html)](https://github.com/ej3mpl0/atallo-cli/releases/download/v1.1.0/atallo-demo.html) · [Set up a client](.agents/skills/atallo/references/uso.md)
 
 Open this checkout in Codex to use the [Atallo skill](.agents/skills/atallo/SKILL.md). It can call the local [Model Context Protocol](https://modelcontextprotocol.io/) server or run the same read-only tools without MCP. Try one of these prompts.
 

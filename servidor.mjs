@@ -30,7 +30,7 @@ const tipos = {
 }
 export const recursos = Object.freeze(Object.values(tipos).flat())
 const files = new Map(Object.entries(tipos).flatMap(([mime,names])=>names.map(name=>['/'+name,mime])))
-const entrada = /^\/(?:index\.html)?(?:\?(?:chat=(?:pesca|[A-Z]{2}\d{3}[A-Z]|[A-Z]{3,30})|simular=PE405A|vista=(?:calendario|cambios|peches|alugueiro)))?$/
+const entrada = /^\/(?:index\.html)?(?:\?(?:chat=(?:pesca|[A-Z]{2}\d{3}[A-Z]|[A-Z]{3,30})|simular=PE405A|vista=(?:calendario|cambios|peches|alugueiro|agentes)))?$/
 const routes = new Set(['/api/buscar', '/api/vincular', '/api/estado', '/api/progreso', '/api/cerrar',
   '/api/sincronizacion','/api/actualizar','/api/modelo','/api/requisitos'])
 const languages = new Set(['es', 'gl'])

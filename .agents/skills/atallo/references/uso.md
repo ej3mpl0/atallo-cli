@@ -2,6 +2,10 @@
 
 ## Instalar y comprobar
 
+[Atallo 1.1.0](https://github.com/ej3mpl0/atallo-cli/releases/tag/v1.1.0) · [Descargar Skill](https://github.com/ej3mpl0/atallo-cli/releases/download/v1.1.0/atallo-skill.zip) · [Descargar MCP](https://github.com/ej3mpl0/atallo-cli/releases/download/v1.1.0/atallo.mcpb) · [Proyecto completo](https://github.com/ej3mpl0/atallo-cli/releases/download/v1.1.0/atallo-cli-v1.1.0.zip)
+
+**Integridad de las descargas.** Compara el resultado de `sha256sum atallo.mcpb` en Linux, `shasum -a 256 atallo.mcpb` en macOS o `Get-FileHash .\atallo.mcpb -Algorithm SHA256` en PowerShell con la línea correspondiente de [SHA256SUMS.txt](https://github.com/ej3mpl0/atallo-cli/releases/download/v1.1.0/SHA256SUMS.txt). Para verificar la Skill o el proyecto, cambia el nombre del archivo en el comando.
+
 **Extensión de escritorio.** Si tu cliente admite [MCP Bundles](https://github.com/modelcontextprotocol/mcpb), importa `atallo.mcpb` desde el gestor de extensiones. Revisa el origen del paquete y las ocho herramientas de solo lectura antes de habilitarlo. Esta compilación carece de firma. Algunos clientes o equipos pueden requerir una firma válida. También puedes usar el servidor `stdio` del repositorio. Usa una sola instalación para evitar registros duplicados. Comprueba el funcionamiento con «¿Qué convocatorias cierran en los próximos siete días?».
 
 **Skill para Codex.** Si has elegido `atallo-skill.zip`, sigue estos pasos.

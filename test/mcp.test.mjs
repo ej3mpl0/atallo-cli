@@ -106,6 +106,17 @@ test('Desktop bundle advertises the same eight tools and version as stdio',()=>{
   assert.deepEqual(manifest.tools.map(t=>t.name).sort(),listing.result.tools.map(t=>t.name).sort())
 })
 
+test('Web and README link to the same release as the MCP bundle',()=>{
+  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
+  const {version}=JSON.parse(read('.agents/skills/atallo/assets/atallo-mcpb.json'))
+  const web=read('web/app.js')
+  assert.equal(web.match(/const version\s*=\s*['"]([^'"]+)['"]/)?.[1],version)
+  const readme=read('README.md')
+  for(const name of ['atallo-skill.zip','atallo.mcpb','atallo-cli-v'+version+'.zip','SHA256SUMS.txt']){
+    assert.ok(readme.includes('/releases/download/v'+version+'/'+name),name)
+  }
+})
+
 test('Clients can explicitly choose three bilingual prompts without sending personal data or calling a tool',()=>{
   const names=['atallo_alugueiro','atallo_peches','atallo_nacemento']
   const tasks=[/atallo_compare/,/atallo_calendar.*days 7.*type end/,/atallo_guide/]
