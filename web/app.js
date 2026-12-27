@@ -324,8 +324,8 @@ function drawLabels() {
   ].map(([symbol,q])=>button(q,()=>search(q),'chip',symbol)),
   button(t('Cierres en 7 días','Peches en 7 días'),verPeches,'chip','calendar'))
   $('disclosure').replaceChildren(icon('info',16),t('Proyecto independiente · No oficial','Proxecto independente · Non oficial'))
-  $('about').textContent = 'Cómo funciona'
-  if (lang==='gl') $('about').textContent='Como funciona'
+  $('credit').textContent = t('Hecho por','Feito por')
+  $('about').textContent = t('Cómo funciona','Como funciona')
   $('sources').textContent = t('Fuentes','Fontes')
   $('agents').textContent = t('MCP y Skill','MCP e Skill')
   $('close').setAttribute('aria-label',t('Cerrar','Pechar'))

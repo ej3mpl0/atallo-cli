@@ -58,7 +58,7 @@ node atallo.mjs calendario --dias=7 --tipo=cierre --es
 node atallo.mjs calendario --dias=7 --tipo=peche --ics > peches.ics
 ```
 
-`orientar` y `comparar` son locales. El resto de la CLI puede actualizar la copia automáticamente. Para pedir una comprobación manual, usa `node atallo.mjs actualizar` con Python 3.9 o posterior e Internet. Consulta las [opciones sin conexión](../README.md#offline-use).
+`orientar` y `comparar` son locales. El resto de la CLI puede actualizar la copia automáticamente. Para pedir una comprobación manual, usa `node atallo.mjs actualizar` con Python 3.9 o posterior e Internet. Consulta las [opciones sin conexión](../README.md#datos-y-privacidad).
 
 ## Atallo con un asistente
 
