@@ -337,8 +337,8 @@ function pintarRadar(){
   const b=$('radar')
   const total=count||rows.length
   b.replaceChildren(icon('radar',20),el('span','','Radar'))
-  if(total)b.append(el('b',count?'radarBadge hasAlert':'radarBadge',String(total)))
-  b.setAttribute('aria-label',label+(total?' · '+total+(count?t(' con novedades',' con novidades'):''):''))
+  if(total)b.append(' ',el('b',count?'radarBadge hasAlert':'radarBadge',String(total)))
+  b.setAttribute('aria-label',total?'Radar '+total+(count?t(' con novedades',' con novidades'):t(' en seguimiento',' en seguimento')):label)
   b.title=label
   const volver=$('radarReturn')
   volver.replaceChildren()

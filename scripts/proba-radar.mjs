@@ -72,6 +72,8 @@ try{
   assert.doesNotMatch(txt,/ALQUILER|cuarto|18-35|answers/)
   assert.equal(await registro(),null)
   await click('.planPanel .primary')
+  assert.match(await l('#radar').getAttribute('aria-label'),/^Radar 1 /)
+  assert.match(await l('#radar-VI482E .follow').getAttribute('aria-label'),/^Siguiendo · VI482E · Dejar de seguir$/)
   await click('#cli')
   assert.equal(await l('#dialog pre').textContent(),'node atallo.mjs radar --es')
   await click('#close')

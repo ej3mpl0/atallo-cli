@@ -91,7 +91,8 @@ export function crearRadar({actual,idioma,el,button,t,icon,checks,modal,ligada,c
     const id=b.dataset.seguir,activo=mapa.has(id)
     b.replaceChildren(icon(activo?'tick':'plus',16),activo?t('Siguiendo','Seguindo'):'Seguir')
     b.setAttribute('aria-pressed',String(activo))
-    b.setAttribute('aria-label',(activo?t('Dejar de seguir','Deixar de seguir'):t('Seguir en mi radar','Seguir no meu radar'))+' · '+id)
+    b.setAttribute('aria-label',activo?t('Siguiendo','Seguindo')+' · '+id+' · '+t('Dejar de seguir','Deixar de seguir'):
+      t('Seguir en mi radar','Seguir no meu radar')+' · '+id)
     b.title=activo?t('Dejar de seguir','Deixar de seguir'):mem.recordar?t('Guardar en el radar','Gardar no radar'):
       t('Seguir solo en esta pestaña','Seguir só nesta lapela')
   }
