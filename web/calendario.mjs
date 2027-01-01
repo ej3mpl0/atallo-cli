@@ -516,8 +516,11 @@ export function calendario({catalog,actual,anteriores=[],lang='gl',el,button,lin
     for(const k of ['proximas','senFin','senDatas']){
       if(grupos[k].length)lista.append(button(vistas[k]+' ('+n(grupos[k].length)+')',()=>verLista(k),'textLink','list'))
     }
-    if(estado.busca||estado.tipo)lista.append(button(t('Limpiar filtros','Limpar filtros'),()=>{
+    // O calendario persoal segue sendo persoal ao limpar unha busca sen resultados.
+    if(estado.busca||estado.tipo||estado.axudas||(tema&&tema.control.value!=='todo'))lista.append(button(t('Limpiar filtros','Limpar filtros'),()=>{
       estado.busca=busca.value=estado.tipo=''
+      estado.axudas=axudas.checked=false
+      if(tema)estado.area=tema.control.value='todo'
       actualizar()
       busca.focus()
     },'textLink','close'))
