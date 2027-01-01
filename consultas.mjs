@@ -116,7 +116,7 @@ export function detalle(actual,f){
 export function orientar(actual,q,lang){
   const destino=destinoConsulta(q,lang)
   if(destino){
-    const url='https://atallo-cli.vercel.app/?vista='+destino.view+(lang==='es'?'#es':'')
+    const url='https://atallo-cli.vercel.app/?vista='+(destino.route||destino.view)+(lang==='es'?'#es':'')
     if(['peches','aperturas','calendario'].includes(destino.view)){
       const lista=calendario(actual,'','',destino)
       return {kind:'calendar',...destino,url,total:lista.length,

@@ -11,6 +11,8 @@ import { calendario, hoxeMadrid, botonPrazos } from './calendario.mjs'
 import { subscricion } from './subscricions.mjs'
 import { cambios } from './cambios.mjs'
 import { crearRadar,vistaRadar } from './radar-vista.mjs'
+import { vistaAxudas,vistaPercorridos } from './plans-vista.mjs'
+import { nomePlan,percorridos } from './preguntas.mjs'
 import { fichaRadar } from './radar.mjs'
 import { captura,compararCopias,motivos } from './revision.mjs'
 import { arquivo, buscarArquivo, fichaArquivo, referencia } from './arquivo.mjs'
@@ -30,6 +32,11 @@ const release=repo+'/releases/tag/v'+version
 const download='https://atallo-cli.vercel.app/descargas/v'+version+'/'
 const small = matchMedia('(max-width: 550px)')
 const paths = {
+  route:'M7 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm10 14a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM7 5h10a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h10',
+  compass:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM16.5 7.5l-3 6-6 3 3-6 6-3Z',
+  briefcase:'M4 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm4 0V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M2 12q10 3 20 0m-10 0v3',
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  care:'M12 21 4 13C-2 6 6 0 12 7c6-7 14-1 8 6Z',
   history:'M3 11a9 9 0 1 1 2.5 7.3M3 5v6h6m3-4v5l3 2',
   refresh:'M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5M21 14a9 9 0 0 1-15 5l-3-3m0 5v-5h5',
   chevron:'M6 9l6 6 6-6',
@@ -119,9 +126,9 @@ small.addEventListener('change',placeholder)
 let engine, data, servizos, rexistros, session, view = null, pending = Promise.resolve()
 let historial, anteriores=[], syncState, updating=false, syncTimer, franxa, newData, copia
 let seguinteConsulta=0
-const sections={calendar:calendario,history:cambios,radar:vistaRadar}
-const areas={calendar:'calendario',history:'cambios',radar:'radar'}
-const estadoArea={calendar:{},history:{},radar:{}}
+const sections={calendar:calendario,history:cambios,radar:vistaRadar,aids:vistaAxudas,journeys:vistaPercorridos}
+const areas={calendar:'calendario',history:'cambios',radar:'radar',aids:'axudas',journeys:'percorridos'}
+const estadoArea={calendar:{},history:{},radar:{},aids:{},journeys:{}}
 const checks = new Map()
 const contextoActual=()=>({data,engine,registros:rexistros,servizos,anteriores:()=>anteriores,publicos:{cambios:historial}})
 const check=(id,n)=>{
@@ -368,6 +375,8 @@ function drawLabels() {
     ['family','Familia numerosa']
   ].map(([symbol,q])=>button(q,()=>search(q),'chip',symbol)),
   button(t('Cierres en 7 días','Peches en 7 días'),verPeches,'chip','calendar'))
+  $('aids').replaceChildren(icon('compass',22),t('¿Qué ayudas puedo solicitar?','Que axudas podo solicitar?'),icon('next',16))
+  $('journeys').replaceChildren(icon('route',22),t('Recorridos guiados','Percorridos guiados'),icon('next',16))
   $('disclosure').replaceChildren(icon('info',16),t('Proyecto independiente · No oficial','Proxecto independente · Non oficial'))
   $('credit').textContent = t('Hecho por','Feito por')
   $('about').textContent = t('Cómo funciona','Como funciona')
@@ -598,6 +607,7 @@ function marcarSeccion(id,ruta=areas[id]){
   const u=new URL(location.href)
   if(id==='calendar'&&estadoArea.calendar.vista==='semana'&&estadoArea.calendar.tipo)
     ruta=estadoArea.calendar.tipo==='peche'?'peches':'aperturas'
+  if(id==='journeys'&&estadoArea.journeys.ruta)ruta=estadoArea.journeys.ruta
   if(ruta)u.searchParams.set('vista',ruta)
   else u.searchParams.delete('vista')
   if(u.href!==location.href)history.replaceState(null,'',u)
@@ -611,6 +621,10 @@ function verSeccion(section){
   document.body.classList.remove('home')
   view={section,q:'',rows:[],id:null,page:0}
   render()
+}
+function verPercorrido(ruta){
+  if(estadoArea.journeys.ruta!==ruta)estadoArea.journeys={ruta}
+  verSeccion('journeys')
 }
 function renderSeccion(){
   const {section}=view
@@ -716,6 +730,7 @@ async function search(q, demo=false, soloFicha=false, historico=false) {
   const {items:rows,question,pesca,comparando,destino}=consultaWeb(q)
   if(destino&&!historico){
     if(destino.days)return verPeches(destino.type==='start')
+    if(destino.route)return verPercorrido(destino.route)
     if(destino.view==='calendario')estadoArea.calendar={tipo:destino.type==='start'?'apertura':destino.type==='end'?'peche':''}
     return verSeccion(Object.keys(areas).find(k=>areas[k]===destino.view))
   }
@@ -936,6 +951,12 @@ function renderList() {
       result.append(comparar)
     }
     result.append(choices)
+    const percorrido=rows.some(f=>['BS403B','CERTNACEMENTO','COIDADOMENOR'].includes(f.id))?'nacemento':
+      rows.some(f=>['ALQUILER','VI482E','VI436A','VI436B','VI406M','VI428C'].includes(f.id))?'vivenda':
+      rows.some(f=>['CITAEMPREGO','RENOVARDEMANDA','SEPE'].includes(f.id))?'desemprego':
+      rows.some(f=>['BS210A','BS611B','BS605A'].includes(f.id))?'dependencia':''
+    if(percorrido)result.append(button(t('Recorrido guiado','Percorrido guiado')+' · '+nomePlan(percorrido,lang),
+      ()=>verPercorrido(percorrido),'textLink center','route'))
     if(previas.length)result.append(button(t('Ver también convocatorias anteriores','Ver tamén convocatorias anteriores'),()=>{
       view.expanded=true;render()
     },'textLink center','history'))
@@ -1029,7 +1050,11 @@ function renderDetail(f) {
   const nav = el('div','aux')
   if (view.rows.length>1||view.section) nav.append(button(view.section?t('Volver','Volver'):view.q?t('Ver resultados','Ver resultados'):t('Volver al catálogo','Volver ao catálogo'),()=>{view.id=null;if(newData)aplicarPendiente();else render()},'textLink','list'))
   nav.append(button(t('Nueva consulta','Nova consulta'),goHome,'textLink','search'))
-  const content = el('article','detail',el('div','tag',f.official?el('span','',f.id):null,f.official?nomeFiltro(f.category):new URL(f.url).hostname,radar.boton(f.id)),title(f.title),el('p','summary',f.summary))
+  const seguir=radar.boton(f.id,()=>{
+    list.querySelectorAll('input').forEach((box,i)=>{box.checked=flags[i]})
+    refresh()
+  })
+  const content = el('article','detail',el('div','tag',f.official?el('span','',f.id):null,f.official?nomeFiltro(f.category):new URL(f.url).hostname,seguir),title(f.title),el('p','summary',f.summary))
   result.append(nav,content)
   if (f.period) content.append(el('p','period',f.period))
   const gardar=botonPrazos(rexistros.get(f.id),f.lang,button,t)
@@ -1236,9 +1261,12 @@ async function start() {
     const box=e.target.getBoundingClientRect()
     if (e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom) e.target.close()
   }
-  const vista=new URL(location.href).searchParams.get('vista')
+  const raw=new URL(location.href).searchParams.get('vista')
+  const vista=new Map([['ayudas','axudas'],['recorridos','percorridos'],['vivienda','vivenda'],
+    ['nacimiento','nacemento'],['desempleo','desemprego']]).get(raw)||raw
   const section=Object.keys(areas).find(k=>areas[k]===vista)
   if (section)verSeccion(section)
+  else if (percorridos.includes(vista))verPercorrido(vista)
   else if (vista==='peches'||vista==='aperturas')verPeches(vista==='aperturas')
   else if (vista==='alugueiro')await search(t('Ayudas al alquiler','Axudas ao alugueiro'))
   else if (vista==='agentes'){

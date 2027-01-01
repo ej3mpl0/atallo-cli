@@ -1,6 +1,7 @@
 import { normal, situacion } from './motor.mjs'
 import { avisoAnexoMar, documentos, idModelo } from './documentos.mjs'
 import { botonPrazos } from './calendario.mjs'
+import { accionExpediente, destinoConsulta } from './orientacion.mjs'
 
 // A guía e as canles cambian entre convocatorias, mesmo co mesmo código.
 export function resolver(f,reg,extra,hoxe,hora){
@@ -220,8 +221,14 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
         estado.textContent=t('Usa solo palabras del trámite, sin datos personales.','Escribe só palabras relacionadas co trámite, sen datos persoais.')
       }else{
         const k=resposta(v)
-        const code=normal(v).match(/\b[a-z]{2}\d{3}[a-z]\b/)?.[0]
-        if(code&&code.toUpperCase()!==id)return buscar(code)
+        const codes=normal(v).match(/\b[a-z]{2}\d{3}[a-z]\b/g)||[]
+        // Conservar o texto ao cambiar de código. Unha notificación ou
+        // unha emenda deben abrir o expediente, non outra solicitude.
+        if(codes.some(code=>code.toUpperCase()!==id)||destinoConsulta(v,get().lang))return buscar(v)
+        if(primeira.official){
+          const consulta=codes.length?v:v+' '+id
+          if(accionExpediente(normal(consulta),{conCodigo:true}))return buscar(consulta)
+        }
         if(k)return ir(k)
         estado.replaceChildren(t('Puedo ayudarte con plazos, requisitos, documentos y presentación.','Podo axudarche cos prazos, cos requisitos e coa documentación. Tamén che podo explicar como presentar a solicitude.'),button(t('Buscar en el catálogo','Buscar no catálogo'),()=>buscar(v),'textLink'))
       }
@@ -387,7 +394,8 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
     if(fase==='modelo')soltar()
     const chat=el('article','chatThread tramite')
     const top=el('div','chatTop',el('span','chatTopic',icon('file',19),f.official?f.id:t('Orientación','Orientación')),
-      seguir?.(id),button(t('Salir del chat','Saír da conversa'),home,'textLink','close'))
+      seguir?.(id,()=>chat.querySelectorAll('.checklist input').forEach((box,i)=>{box.checked=!!flags[i]})),
+      button(t('Salir del chat','Saír da conversa'),home,'textLink','close'))
     const primeiraMensaxe=query&&!([id,f.title].map(normal).includes(normal(query)))&&query.length<140?query:''
     const anteriorBtn=back?button(t('Volver a resultados','Volver aos resultados'),back,'textLink','list'):null
     chat.append(top)

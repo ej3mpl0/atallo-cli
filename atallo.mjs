@@ -26,6 +26,10 @@ const showHelp=()=>output(gl?`Atallo · Guía independente de trámites de Galic
 node atallo.mjs orientar "Axudas ao alugueiro"    Guía ou pregunta, sen conexión
 node atallo.mjs comparar VI482H VI482E      Compara de 2 a 4 códigos actuais
 node atallo.mjs buscar "Como renovo o título de familia numerosa?"
+node atallo.mjs axudas                      Cuestionario local. --json lista as opcións
+node atallo.mjs axudas vivenda --obxectivo=alugueiro --contrato=cuarto --idade=18-35
+node atallo.mjs percorridos                 Situacións e xestións complementarias
+node atallo.mjs percorrido nacemento --momento=antes --txt   Lista de pasos. --ics para datas
 node atallo.mjs ficha BS423A                Información e ligazóns oficiais
 node atallo.mjs preparar PR004A             Lista e borrador pola saída estándar
 node atallo.mjs tramitar BS423A             Indica os pasos e vincula a web co terminal
@@ -55,6 +59,10 @@ As consultas son locais. Atallo non envía solicitudes.`:`Atallo · Guía indepe
 node atallo.mjs orientar "Ayudas al alquiler" --es   Guía o pregunta, sin conexión
 node atallo.mjs comparar VI482H VI482E --es  Compara de 2 a 4 códigos actuales
 node atallo.mjs buscar "¿Cómo renuevo el título de familia numerosa?"
+node atallo.mjs ayudas --es                 Cuestionario local. --json lista las opciones
+node atallo.mjs ayudas vivienda --objetivo=alquiler --contrato=habitacion --edad=18-35 --es
+node atallo.mjs recorridos --es             Situaciones y gestiones complementarias
+node atallo.mjs recorrido nacimiento --momento=antes --txt --es  Lista de pasos. --ics para fechas
 node atallo.mjs ficha BS423A                Información y enlaces oficiales
 node atallo.mjs preparar PR004A             Lista y plantilla de escrito por stdout
 node atallo.mjs tramitar BS423A             Muestra cómo terminar y vincula la web local
@@ -102,7 +110,8 @@ async function main(){
   }
   if(!Number.isInteger(limit)||limit<1||limit>5000)throw Error(t('Límite fuera de rango (1–5000)','Límite fóra do intervalo (1–5000)'))
   const radar=['radar','seguir','dejar','deixar','progreso'].includes(command)
-  if(!radar&&!['web','calendario','cambios','catalogo','buscar','orientar','comparar','ficha','preparar','tramitar','abrir','archivo','arquivo'].includes(command))
+  const plans=['ayudas','axudas','recorrido','recorridos','percorrido','percorridos'].includes(command)
+  if(!radar&&!plans&&!['web','calendario','cambios','catalogo','buscar','orientar','comparar','ficha','preparar','tramitar','abrir','archivo','arquivo'].includes(command))
     throw Error(t('Comando desconocido. Usa --help.','Orde descoñecida. Usa --help.'))
   let actual
   try {actual=lerCatalogo()}catch{
@@ -111,6 +120,11 @@ async function main(){
     try {actual=lerCatalogo(lerInicial)}catch{}
     if(actual)console.error(t('No se pudo leer la copia local. Se usa el catálogo incluido con Atallo.',
       'Non se puido ler a copia local. Úsase o catálogo incluído con Atallo.'))
+  }
+  if(plans){
+    if(!actual)throw Error(t('No se pudo leer la guía local.','Non se puido ler a guía local.'))
+    const {plansCLI}=await import('./plans-cli.mjs')
+    return plansCLI(actual,{positional,lang,option,args,json,t,print,output})
   }
   if(radar){
     if(!actual)throw Error(t('No se pudo leer la guía local.','Non se puido ler a guía local.'))
@@ -135,6 +149,8 @@ async function main(){
       }
     }else if(r.kind==='explore'||r.kind==='calendar'){
       output(r.title+' · '+r.url)
+      const orden={axudas:t('ayudas','axudas'),percorridos:t('recorridos','percorridos'),radar:'radar',cambios:'cambios'}
+      if(orden[r.view])output('node atallo.mjs '+orden[r.view]+(r.route?' '+r.route:'')+(gl?'':' --es'))
       if(r.kind==='calendar'){
         for(const i of r.events)output(i.date+(i.time?' '+i.time:'')+' · '+(i.type==='start'?'Apertura':t('Cierre','Peche'))+' · '+i.id+' · '+i.title+(i.unconfirmed?t(' · Confirmar en la sede',' · Confirmar na sede'):''))
         if(!r.total)output(t('No hay fechas publicadas para este período.','Non hai datas publicadas para este período.'))

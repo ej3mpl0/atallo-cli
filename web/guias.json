@@ -37,7 +37,10 @@
         "Prepara o anexo II e revisa se precisas tamén o III ou o IV.",
         "Prepara o libro de familia ou as certificacións de nacemento e reúne os xustificantes que correspondan. Se xa os presentaches, indica cando e ante que órgano."
       ]
-    }
+    },
+    "year": "2015",
+    "pub": "1",
+    "reviewedOn": "2027-01-01"
   },
   {
     "id": "BS210A",
@@ -91,7 +94,10 @@
         "Se só solicitas o recoñecemento da situación de dependencia, prepara o anexo III sobre a túa unidade de apoio.",
         "Se só solicitas o recoñecemento do grao de discapacidade, o anexo IV é voluntario. Se a persoa é menor de idade, comproba que informe psicopedagóxico se require segundo a súa idade."
       ]
-    }
+    },
+    "year": "2025",
+    "pub": "1",
+    "reviewedOn": "2027-01-01"
   },
   {
     "id": "MT806A",
@@ -176,7 +182,10 @@
         "Achega unha copia do DNI ou do NIE só se non autorizas a súa consulta.",
         "Asina e presenta a solicitude na sede ou, se podes facer o trámite en persoa, entrégaa nun rexistro autorizado."
       ]
-    }
+    },
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2027-01-01"
   },
   {
     "id": "BS403B",
@@ -200,7 +209,7 @@
     ],
     "es": {
       "title": "Tarxeta Benvida",
-      "summary": "La convocatoria de 2026 cubre determinados casos de embarazo, nacimiento, adopción, guarda con fines adoptivos y acogimiento permanente. El plazo individual puede terminar antes del cierre general.",
+      "summary": "Para determinados supuestos de 2026. La solicitud por embarazo debía hacerse en 2026. Para nacimiento, adopción, guarda con fines adoptivos o acogimiento familiar permanente, comprueba el plazo individual de dos meses y las excepciones.",
       "steps": [
         "Revisa la convocatoria de tu año y los requisitos de residencia y renta familiar.",
         "En 2026, el plazo general es de dos meses desde el día siguiente al nacimiento o a la resolución. Consulta las reglas específicas para embarazo y retorno del extranjero.",
@@ -210,7 +219,7 @@
     },
     "gl": {
       "title": "Tarxeta Benvida",
-      "summary": "A convocatoria de 2026 cobre determinados casos de embarazo, nacemento, adopción, garda con fins adoptivos e acollemento permanente. O teu prazo pode rematar antes de que peche a convocatoria.",
+      "summary": "Para determinados supostos de 2026. A solicitude por embarazo debía facerse en 2026. Para nacemento, adopción, garda con fins adoptivos ou acollemento familiar permanente, comproba o prazo individual de dous meses e as excepcións.",
       "steps": [
         "Revisa a convocatoria do ano que che corresponda e os requisitos de residencia e de renda familiar.",
         "En 2026, o prazo xeral é de dous meses desde o día seguinte ao nacemento ou á resolución. Consulta as condicións específicas en caso de embarazo ou de retorno do estranxeiro.",
@@ -219,7 +228,8 @@
       ]
     },
     "year": "2026",
-    "pub": "1"
+    "pub": "1",
+    "reviewedOn": "2027-01-01"
   },
   {
     "id": "PE405A",
@@ -372,7 +382,10 @@
         "Se a inscrición é para dúas ou máis persoas, prepara o anexo II para os demais membros da unidade familiar ou de convivencia. Quen declara no anexo I non figura no II nin o asina.",
         "Tras presentar a declaración, comunica os cambios ao IGVS. A inscrición dura tres anos e renóvase nos tres meses anteriores ao vencemento."
       ]
-    }
+    },
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2027-01-01"
   },
   {
     "id": "ALQUILER",
@@ -1622,6 +1635,415 @@
         "Comproba as causas admitidas para a estadía temporal e o prazo para pedila.",
         "Prepara os informes de saúde e social e a representación, se procede.",
         "Revisa na ficha a solicitude do anexo III e as declaracións dos anexos IV e V."
+      ]
+    }
+  },
+  {
+    "id": "IMV",
+    "reviewedOn": "2027-01-01",
+    "url": "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/65850d68-8d06-4645-bde7-05374ee42ac7",
+    "keywords": [
+      "ingreso mínimo vital",
+      "ingreso mínimo",
+      "renda mínima vital"
+    ],
+    "es": {
+      "title": "Ingreso mínimo vital (IMV)",
+      "summary": "Prestación estatal para situaciones de vulnerabilidad económica. La Seguridad Social valora los ingresos, el patrimonio y la unidad de convivencia.",
+      "steps": [
+        "Consulta los requisitos de residencia, edad y convivencia y las excepciones previstas.",
+        "Usa el simulador oficial para orientarte. Comprueba qué documentos debes aportar y las obligaciones si se concede."
+      ]
+    },
+    "gl": {
+      "title": "Ingreso mínimo vital (IMV)",
+      "summary": "Prestación estatal para situacións de vulnerabilidade económica. A Seguridade Social valora os ingresos, o patrimonio e a unidade de convivencia.",
+      "steps": [
+        "Consulta os requisitos de residencia, idade e convivencia e as excepcións previstas.",
+        "Usa o simulador oficial para orientarte. Comproba que documentos debes achegar e as obrigas se se concede."
+      ]
+    }
+  },
+  {
+    "id": "BS626F",
+    "year": "2019",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "risga",
+      "renta de inclusión",
+      "renda de inclusión"
+    ],
+    "es": {
+      "title": "Renta de inclusión social de Galicia (RISGA)",
+      "summary": "Apoyo para personas en situación o riesgo de exclusión social que requiere una valoración técnica.",
+      "steps": [
+        "Consulta con los servicios sociales de tu ayuntamiento la valoración de la situación familiar y económica.",
+        "Revisa edad, residencia, recursos y compatibilidad con otras prestaciones.",
+        "Comprueba el formulario del anexo I y la documentación aplicable a tu unidad de convivencia."
+      ]
+    },
+    "gl": {
+      "title": "Renda de inclusión social de Galicia (RISGA)",
+      "summary": "Apoio para persoas en situación ou risco de exclusión social que require unha valoración técnica.",
+      "steps": [
+        "Consulta cos servizos sociais do concello a valoración da situación familiar e económica.",
+        "Revisa idade, residencia, recursos e compatibilidade con outras prestacións.",
+        "Comproba o formulario do anexo I e a documentación aplicable á túa unidade de convivencia."
+      ]
+    }
+  },
+  {
+    "id": "BS618D",
+    "year": "2019",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "ayuda de inclusión social",
+      "axuda de inclusión social",
+      "ayuda para gastos urgentes",
+      "axuda para gastos urxentes"
+    ],
+    "es": {
+      "title": "Ayudas de inclusión social (AIS)",
+      "summary": "Prestación económica no periódica para necesidades concretas de personas o familias vulnerables.",
+      "steps": [
+        "Consulta en los servicios sociales municipales si el gasto está cubierto.",
+        "Revisa los requisitos de residencia, convivencia, recursos económicos y las excepciones.",
+        "Prepara el anexo VIII y los justificantes que correspondan al gasto."
+      ]
+    },
+    "gl": {
+      "title": "Axudas de inclusión social (AIS)",
+      "summary": "Prestación económica non periódica para necesidades concretas de persoas ou familias vulnerables.",
+      "steps": [
+        "Consulta nos servizos sociais municipais se o gasto está cuberto.",
+        "Revisa os requisitos de residencia, convivencia, recursos económicos e as excepcións.",
+        "Prepara o anexo VIII e os xustificantes que correspondan ao gasto."
+      ]
+    }
+  },
+  {
+    "id": "BS613A",
+    "year": "2015",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "lismi",
+      "prestaciones por discapacidad",
+      "prestacións por discapacidade"
+    ],
+    "es": {
+      "title": "Prestaciones por discapacidad (LISMI)",
+      "summary": "Son prestaciones específicas con requisitos propios sobre discapacidad, actividad laboral, cobertura y compatibilidades.",
+      "steps": [
+        "Lee las condiciones de la prestación concreta y la cobertura de la Seguridad Social.",
+        "Revisa residencia, grado reconocido, recursos y compatibilidades.",
+        "Consulta los anexos I y II y prepara los justificantes familiares y de convivencia aplicables."
+      ]
+    },
+    "gl": {
+      "title": "Prestacións por discapacidade (LISMI)",
+      "summary": "Son prestacións específicas con requisitos propios sobre discapacidade, actividade laboral, cobertura e compatibilidades.",
+      "steps": [
+        "Le as condicións da prestación concreta e a cobertura da Seguridade Social.",
+        "Revisa residencia, grao recoñecido, recursos e compatibilidades.",
+        "Consulta os anexos I e II e prepara os xustificantes familiares e de convivencia aplicables."
+      ]
+    }
+  },
+  {
+    "id": "BS604A",
+    "year": "2014",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "traslado de residencia de mayores",
+      "traslado de residencia de maiores"
+    ],
+    "es": {
+      "title": "Pedir un traslado entre centros",
+      "summary": "Para personas mayores, con discapacidad o dependencia que necesitan cambiar de centro dentro de los servicios previstos.",
+      "steps": [
+        "Comprueba que el servicio de origen y el de destino están incluidos.",
+        "Revisa las condiciones y las obligaciones de pago pendientes.",
+        "Consulta el anexo II, el informe social y cómo acreditar la representación, si procede."
+      ]
+    },
+    "gl": {
+      "title": "Pedir un traslado entre centros",
+      "summary": "Para persoas maiores, con discapacidade ou dependencia que precisan cambiar de centro dentro dos servizos previstos.",
+      "steps": [
+        "Comproba que o servizo de orixe e o de destino están incluídos.",
+        "Revisa as condicións e as obrigas de pagamento pendentes.",
+        "Consulta o anexo II, o informe social e como acreditar a representación, se procede."
+      ]
+    }
+  },
+  {
+    "id": "IF306A",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "ayuda transporte escolar",
+      "axuda transporte escolar",
+      "gastos de transporte escolar"
+    ],
+    "es": {
+      "title": "Compensación de gastos de transporte escolar",
+      "summary": "Para el alumnado de los centros y niveles previstos. Hay un plazo ordinario ligado a la convocatoria y supuestos específicos.",
+      "steps": [
+        "Confirma el centro, la etapa, la necesidad de desplazamiento y la cobertura del transporte escolar.",
+        "Revisa la convocatoria del curso y la fecha individual aplicable antes de preparar la solicitud.",
+        "Comprueba quién debe presentar el anexo I y los documentos que corresponden."
+      ]
+    },
+    "gl": {
+      "title": "Compensación de gastos de transporte escolar",
+      "summary": "Para o alumnado dos centros e niveis previstos. Hai un prazo ordinario ligado á convocatoria e supostos específicos.",
+      "steps": [
+        "Confirma o centro, a etapa, a necesidade de desprazamento e a cobertura do transporte escolar.",
+        "Revisa a convocatoria do curso e a data individual aplicable antes de preparar a solicitude.",
+        "Comproba quen debe presentar o anexo I e os documentos que corresponden."
+      ]
+    }
+  },
+  {
+    "id": "BS321A",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "ayuda carnet de conducir",
+      "axuda carné de conducir",
+      "ayuda para el permiso de conducir",
+      "axuda para o permiso de conducir"
+    ],
+    "es": {
+      "title": "Ayuda para el permiso de conducir A2 o B",
+      "summary": "Para jóvenes de 18 a 30 años en Galicia. Revisa la situación laboral, la antigüedad del padrón y el período de obtención del permiso.",
+      "steps": [
+        "Verifica el requisito de empadronamiento de al menos un año y las reglas de actividad laboral y renta.",
+        "Comprueba que la fecha de inicio de validez del permiso está en el período admitido.",
+        "Revisa el crédito disponible, el anexo I y los justificantes aplicables."
+      ]
+    },
+    "gl": {
+      "title": "Axuda para o permiso de conducir A2 ou B",
+      "summary": "Para persoas de 18 a 30 anos en Galicia. Revisa a situación laboral, a antigüidade do padrón e o período de obtención do permiso.",
+      "steps": [
+        "Verifica o requisito de empadroamento de polo menos un ano e as regras de actividade laboral e renda.",
+        "Comproba que a data de inicio de validez do permiso está no período admitido.",
+        "Revisa o crédito dispoñible, o anexo I e os xustificantes aplicables."
+      ]
+    }
+  },
+  {
+    "id": "TR301V",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "becas cursos para desempleados",
+      "bolsas cursos para desempregados",
+      "ayuda para curso del paro",
+      "axuda para curso do paro"
+    ],
+    "es": {
+      "title": "Becas y ayudas para formación para el empleo",
+      "summary": "Para personas desempleadas en acciones formativas incluidas en la convocatoria. El plazo individual puede terminar antes del cierre general.",
+      "steps": [
+        "Comprueba que el curso está incluido y cuándo debes constar como demandante sin ocupación.",
+        "Revisa el plazo individual de un mes desde la incorporación o el hecho causante y sus excepciones.",
+        "Elige la modalidad de beca o ayuda, revisa el anexo I y los documentos específicos."
+      ]
+    },
+    "gl": {
+      "title": "Bolsas e axudas para formación para o emprego",
+      "summary": "Para persoas desempregadas en accións formativas incluídas na convocatoria. O prazo individual pode rematar antes do peche xeral.",
+      "steps": [
+        "Comproba que o curso está incluído e cando debes constar como demandante sen ocupación.",
+        "Revisa o prazo individual dun mes desde a incorporación ou o feito causante e as súas excepcións.",
+        "Escolle a modalidade de bolsa ou axuda, revisa o anexo I e os documentos específicos."
+      ]
+    }
+  },
+  {
+    "id": "VI406L",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "canPrepareAhead": true,
+    "keywords": [
+      "rehabilitación integral de edificio",
+      "rehabilitación dunha casa unifamiliar",
+      "rehabilitación de casa unifamiliar"
+    ],
+    "es": {
+      "title": "Rehabilitación integral de edificios y viviendas unifamiliares",
+      "summary": "La línea A se refiere al edificio en su conjunto. Incluye viviendas unifamiliares. Comprueba quién puede solicitarla y qué obras cubre.",
+      "steps": [
+        "Comprueba la antigüedad y el uso del inmueble y la fecha admitida para comenzar las obras.",
+        "Prepara la prueba de titularidad o usufructo y de representación cuando corresponda.",
+        "Si interviene una comunidad, revisa los acuerdos exigidos. Confirma la documentación técnica y los presupuestos."
+      ]
+    },
+    "gl": {
+      "title": "Rehabilitación integral de edificios e vivendas unifamiliares",
+      "summary": "A liña A refírese ao edificio no seu conxunto. Inclúe vivendas unifamiliares. Comproba quen pode solicitala e que obras cobre.",
+      "steps": [
+        "Comproba a antigüidade e o uso do inmoble e a data admitida para comezar as obras.",
+        "Prepara a proba de titularidade ou usufruto e de representación cando corresponda.",
+        "Se intervén unha comunidade, revisa os acordos esixidos. Confirma a documentación técnica e os orzamentos."
+      ]
+    }
+  },
+  {
+    "id": "VI406M",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "canPrepareAhead": true,
+    "keywords": [
+      "ayudas para reformar mi piso",
+      "axudas para reformar o meu piso",
+      "rehabilitar mi piso",
+      "rehabilitar o meu piso"
+    ],
+    "es": {
+      "title": "Rehabilitación de una vivienda en un edificio",
+      "summary": "La línea B contempla actuaciones en el domicilio habitual dentro de un edificio de vivienda colectiva. Revisa la relación exigida con el inmueble.",
+      "steps": [
+        "Verifica el uso y la antigüedad del inmueble y las obras que se admiten.",
+        "Revisa cómo acreditar el domicilio habitual y la propiedad, el usufructo, el alquiler o la cesión.",
+        "Comprueba si hacen falta autorizaciones, documentación técnica o presupuestos. Usa el índice de la edición vigente."
+      ]
+    },
+    "gl": {
+      "title": "Rehabilitación dunha vivenda nun edificio",
+      "summary": "A liña B contempla actuacións no domicilio habitual dentro dun edificio de vivenda colectiva. Revisa a relación esixida co inmoble.",
+      "steps": [
+        "Verifica o uso e a antigüidade do inmoble e as obras que se admiten.",
+        "Revisa como acreditar o domicilio habitual e a propiedade, o usufruto, o alugueiro ou a cesión.",
+        "Comproba se fan falta autorizacións, documentación técnica ou orzamentos. Usa o índice da edición vixente."
+      ]
+    }
+  },
+  {
+    "id": "VI435E",
+    "year": "2026",
+    "pub": "2",
+    "reviewedOn": "2027-01-01",
+    "canPrepareAhead": true,
+    "keywords": [
+      "rehabilitación de vivienda rural",
+      "rehabilitación de vivenda rural",
+      "reformar casa en el rural",
+      "reformar casa no rural"
+    ],
+    "es": {
+      "title": "Rehabilitar una vivienda en el rural",
+      "summary": "Para personas propietarias o usufructuarias en municipios que cumplan las condiciones de la convocatoria. El destino de la vivienda afecta a los requisitos.",
+      "steps": [
+        "Comprueba que el ayuntamiento y la actuación están incluidos y que las obras no empezaron antes de la fecha permitida.",
+        "Revisa los límites de ingresos según el uso de la vivienda y la documentación sobre la titularidad.",
+        "Si hay varias personas titulares, revisa el anexo II. Confirma las declaraciones y documentos técnicos que correspondan."
+      ]
+    },
+    "gl": {
+      "title": "Rehabilitar unha vivenda no rural",
+      "summary": "Para persoas propietarias ou usufrutuarias en concellos que cumpran as condicións da convocatoria. O destino da vivenda afecta aos requisitos.",
+      "steps": [
+        "Comproba que o concello e a actuación están incluídos e que as obras non comezaron antes da data permitida.",
+        "Revisa os límites de ingresos segundo o uso da vivenda e a documentación sobre a titularidade.",
+        "Se hai varias persoas titulares, revisa o anexo II. Confirma as declaracións e os documentos técnicos que correspondan."
+      ]
+    }
+  },
+  {
+    "id": "BS402A",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "escuelas infantiles agass",
+      "escolas infantís agass"
+    ],
+    "es": {
+      "title": "Escuelas infantiles de la Agencia Gallega de Servicios Sociales",
+      "summary": "Nuevo ingreso en el curso 2026/27. El plazo ordinario terminó el 7 de abril de 2026. El 12 de marzo de 2027 es el límite excepcional del artículo 3.2.b de la convocatoria.",
+      "steps": [
+        "Comprueba que el centro pertenece a esta red y que puedes usar el plazo aplicable.",
+        "Verifica el nacimiento, la edad de ingreso y los requisitos de residencia y empadronamiento.",
+        "Consulta las plazas, la documentación familiar y los justificantes que se tienen en cuenta para el baremo."
+      ]
+    },
+    "gl": {
+      "title": "Escolas infantís da Axencia Galega de Servizos Sociais",
+      "summary": "Novo ingreso no curso 2026/27. O prazo ordinario rematou o 7 de abril de 2026. O 12 de marzo de 2027 é o límite excepcional do artigo 3.2.b da convocatoria.",
+      "steps": [
+        "Comproba que o centro pertence a esta rede e que podes usar o prazo aplicable.",
+        "Verifica o nacemento, a idade de ingreso e os requisitos de residencia e empadroamento.",
+        "Consulta as prazas, a documentación familiar e os xustificantes que se teñen en conta para o baremo."
+      ]
+    }
+  },
+  {
+    "id": "BS404A",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "a galiña azul",
+      "galiña azul",
+      "consorcio escuelas infantiles",
+      "consorcio escolas infantís"
+    ],
+    "es": {
+      "title": "Escuelas infantiles del Consorcio · A Galiña Azul",
+      "summary": "Nuevo ingreso en el curso 2026/27. El plazo ordinario terminó el 7 de abril de 2026. El 12 de marzo de 2027 es el límite excepcional del artículo 3.2.b de la convocatoria.",
+      "steps": [
+        "Comprueba que el centro pertenece a esta red y que puedes usar el plazo aplicable.",
+        "Verifica el nacimiento, la edad de ingreso y los requisitos de residencia y empadronamiento.",
+        "Consulta las plazas, la documentación familiar y los justificantes que se tienen en cuenta para el baremo."
+      ]
+    },
+    "gl": {
+      "title": "Escolas infantís do Consorcio · A Galiña Azul",
+      "summary": "Novo ingreso no curso 2026/27. O prazo ordinario rematou o 7 de abril de 2026. O 12 de marzo de 2027 é o límite excepcional do artigo 3.2.b da convocatoria.",
+      "steps": [
+        "Comproba que o centro pertence a esta rede e que podes usar o prazo aplicable.",
+        "Verifica o nacemento, a idade de ingreso e os requisitos de residencia e empadroamento.",
+        "Consulta as prazas, a documentación familiar e os xustificantes que se teñen en conta para o baremo."
+      ]
+    }
+  },
+  {
+    "id": "BS402B",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "escuelas infantiles para empleados públicos de la xunta",
+      "escolas infantís para persoal da xunta"
+    ],
+    "es": {
+      "title": "Escuelas infantiles para personal del sector público autonómico",
+      "summary": "Curso 2026/27. El plazo ordinario terminó el 7 de abril de 2026. La excepción hasta el 30 de octubre de 2026 solo se amplía al 12 de marzo de 2027 para la Ciudad de la Justicia de Vigo. Depende de las vacantes.",
+      "steps": [
+        "Verifica que el centro y tu relación de servicio están incluidos. Comprueba las vacantes.",
+        "Verifica el nacimiento, la edad de ingreso y los requisitos de residencia y empadronamiento.",
+        "Consulta las plazas, la documentación familiar y los justificantes que se tienen en cuenta para el baremo."
+      ]
+    },
+    "gl": {
+      "title": "Escolas infantís para persoal do sector público autonómico",
+      "summary": "Curso 2026/27. O prazo ordinario rematou o 7 de abril de 2026. A excepción ata o 30 de outubro de 2026 só se amplía ao 12 de marzo de 2027 para a Cidade da Xustiza de Vigo. Depende das vacantes.",
+      "steps": [
+        "Verifica que o centro e a túa relación de servizo están incluídos. Comproba as vacantes.",
+        "Verifica o nacemento, a idade de ingreso e os requisitos de residencia e empadroamento.",
+        "Consulta as prazas, a documentación familiar e os xustificantes que se teñen en conta para o baremo."
       ]
     }
   }

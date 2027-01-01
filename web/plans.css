@@ -1,0 +1,112 @@
+#paths,#paths button,.planOption,.planTop,.planName,.planControls,.planRouteTitle,.planPrivacy,.planLinks,.planEnd,.planCode,.planCode label,.planPeriod,.planPhase{display:flex;align-items:center;gap:12px}
+#paths{justify-content:center;flex-wrap:wrap;margin-top:22px;gap:10px 24px}
+#paths button{min-height:44px;background:#ffffffdf;font-weight:625;font-size:.965rem;line-height:1.35;color:var(--blue);gap:8px;border-radius:12px;padding:8px 12px}
+#paths button:hover{background:var(--faint)}
+#paths button:hover svg:last-child{transform:translateX(2px)}
+.plan{margin-top:24px;scroll-margin-block:20px}
+.plan h2:focus{outline:none}
+.plan :is(h2,h3,h4,.summary){text-wrap:pretty}
+.plan :is(button,a){text-align:left}
+.plan .primary{min-height:48px}
+.planGrid,.planAreas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:28px}
+.planRoute,.planOption,.planItem{border:1px solid #d2deef;border-radius:16px;line-height:1.45}
+.planRoute,.planOption{transition:background .12s,border-color .12s;cursor:pointer}
+.planRoute{padding:24px;display:grid;align-content:start;gap:10px}
+.planRoute .small{max-width:38ch;font-size:.99rem}
+.planRouteTitle{font-size:1.25rem;font-weight:650;letter-spacing:-.02em}
+.planRouteTitle svg,.planOption svg,.planPeriod svg{color:var(--blue)}
+.planRouteTitle svg:last-child{margin-left:auto}
+.planRoute:hover,.planOption:hover,.planOption:has(input:checked),.planOption[aria-current]{background:var(--faint);border-color:#9bb4f3;color:var(--ink)}
+.planOption:has(input:checked),.planOption[aria-current]{border-color:var(--blue)}
+.planOption:has(input:focus-visible){outline:3px solid #6395ff;outline-offset:3px}
+.planTop,.planEnd,.planCode,.planControls{justify-content:space-between}
+.planEnd,.planTop{padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+.planEnd{border-bottom:0;border-top:1px solid var(--line);margin-block:28px 0}
+.planName{font-weight:620;font-size:1.04rem;gap:9px;color:var(--ink)}
+.planName svg{color:var(--blue)}
+.planStep{max-width:760px;margin:36px auto 0}
+.planStep>p.small:not(.planPrivacy){font-size:1.02rem}
+.planStep .planPrivacy{margin-top:24px}
+.planAnswers{display:grid;gap:10px;margin-block:24px 12px}
+.planAreas{gap:12px;margin-block:24px 18px}
+.planOption{font-size:1.025rem;font-weight:570;letter-spacing:-.011em;padding:14px 19px;min-height:60px;border-radius:13px;width:100%}
+.planOption span{flex:1}
+.planAreas .planOption{min-height:74px}
+.plan input[type=checkbox]{width:19px;height:19px;flex-shrink:0;accent-color:var(--blue);margin:0;cursor:pointer}
+.planControls .textLink,.planTop .textLink,.planEnd .textLink{min-height:40px}
+.planControls .primary,.planSkip{margin-left:auto}
+.plan :is(.notice,.planNotice){max-width:88ch}
+.plan .notice p+p{margin-top:8px}
+.planNotice{margin-bottom:10px}
+.planSheet{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(240px,28%);gap:clamp(20px,3vw,42px);margin-top:24px}
+.planItems{display:grid;gap:16px;min-width:0}
+.planPhase{margin-top:12px;font-size:1.1rem;letter-spacing:-.012em}
+.planPhase:first-child{margin-top:0}
+.planPhase span{font-size:.875rem;display:grid;place-items:center;min-height:28px;min-width:28px;border-radius:50%;background:var(--blue);color:white}
+.planPanel{border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:stretch;gap:13px;background:var(--faint);position:sticky;top:20px}
+.planPanel .small{font-size:.87rem}
+.planJump{display:none}
+.planPanel h3:focus{outline:none}
+.planPanel progress{display:block;width:100%;height:10px;accent-color:var(--blue)}
+.planTotal{font-size:.95rem;font-weight:540;margin-top:-7px}
+.planPanel .primary{padding:10px 12px}
+.planItem{padding:19px 22px}
+.planItem h3,.planItem h4{margin:9px 0;font-size:1.2rem;line-height:1.35;letter-spacing:-.02em;font-weight:675}
+.planCode label{font-size:.85rem;font-weight:650;line-height:1.25;color:var(--blue);gap:9px;min-height:40px;cursor:pointer}
+.planWhy{font-size:.99rem;margin-bottom:8px}
+.planVerify:empty{display:none}
+.planPeriod,.planPrivacy{align-items:flex-start;gap:8px}
+.planPeriod{margin-top:12px}
+.planPeriod svg,.planPrivacy svg{margin-top:2px}
+.planChecks{margin-top:16px;border-block:1px solid var(--line)}
+.planChecks summary{font-weight:610;cursor:pointer;padding:12px 0;font-size:.94rem}
+.planChecks summary span{float:right;color:var(--blue);font-variant-numeric:tabular-nums}
+.planChecks .check{font-size:.95rem;padding:12px 0}
+.planChecks .check:last-child{border-bottom:none}
+.planLinks{margin-top:14px;flex-wrap:wrap;gap:12px 20px}
+.planLinks .small{font-size:.875rem}
+@media(min-width:761px){.home main{padding-top:clamp(38px,calc(26svh - 148px),200px)}}
+@media(max-height:650px){.planPanel{position:static}}
+@media(max-width:800px){
+ .planSheet{display:flex;flex-direction:column}
+ .planPanel,.planItems{width:100%}
+ .planJump{display:flex;padding:7px 0}
+ .planPanel{position:static;scroll-margin:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px 16px}
+ .planPanel :is(progress,.small,.primary){grid-column:1/-1}
+ .planTotal{margin:0;text-align:right}
+ .planPanel .primary{grid-column:2;grid-row:3}
+ .planPanel .textLink{min-height:38px}
+ .planStep{margin-top:24px}
+ .planRoute{padding:18px}
+}
+@media(max-width:600px){
+ #paths{margin:16px auto 0;gap:2px;flex-direction:column}
+ #paths button{padding:8px;font-size:.93rem}
+ .plan{margin-top:18px}
+ .planTop,.planEnd{gap:4px 12px;padding:10px 0}
+ .planTop{margin-bottom:12px}
+ .planStep{margin-top:18px}
+ .planGrid,.planAreas{grid-template-columns:1fr;gap:10px;margin:18px 0}
+ .planRoute{gap:6px}
+ .planRouteTitle{font-size:1.125rem}
+ .planStep>p.small:not(.planPrivacy),.planOption,.planRoute .small{font-size:.96rem}
+ .planAreas .planOption,.planOption{min-height:54px;padding:12px 14px}
+ .planItem,.planPanel{padding:14px}
+ .planItem h3,.planItem h4{font-size:1.1rem}
+ .planControls .textLink,.planPanel .textLink{font-size:.88rem}
+ .planPanel .primary{grid-column:1/-1;grid-row:auto}
+ .planPanel .small{font-size:.83rem}
+ .planPanel .textLink:not([hidden]) + .textLink:not([hidden]){justify-content:flex-end}
+ .planTotal{font-size:.84rem}
+ .planPrivacy,.planCode label{font-size:.825rem}
+ .planLinks{gap:9px}
+}
+@media(max-width:370px){
+ #paths button{font-size:.86rem}
+ .planControls,.planCode{gap:8px}
+ .planControls button:last-child{max-width:60%;text-align:right}
+ .planPanel{gap:8px}
+ .planPanel .textLink{gap:5px;font-size:.83rem}
+ .planPanel .textLink{grid-column:1/-1;justify-content:flex-start!important}
+ .planTop .planName{font-size:.96rem}
+}

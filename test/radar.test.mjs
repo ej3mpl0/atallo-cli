@@ -10,7 +10,8 @@ import {actualizarMarca,datasRadar,estadoRadar,gardarRadar,lerRadar,memoriaRadar
 import {icalendar} from '../web/calendario.mjs'
 import {radarCLI,lerPrivado} from '../radar-cli.mjs'
 
-const rex={id:'VI406M',year:'2026',pub:'1',start:'2027-01-11',startTime:'09:00',end:'2027-03-11',endTime:'14:00',
+// Usar un código ficticio para non depender dos pasos dunha guía editorial.
+const rex={id:'VI900M',year:'2026',pub:'1',start:'2027-01-11',startTime:'09:00',end:'2027-03-11',endTime:'14:00',
   direct:true,es:{title:'Rehabilitación'},gl:{title:'Rehabilitación'}}
 const anexo={id:'1797204',title:'Anexo V',format:'pdf',stage:'Inicio'}
 const agora=new Date('2027-01-06T09:00:00Z')

@@ -121,7 +121,8 @@ export function motor(data, guides, anterior){
   function consultar(q,lang='es'){
     const full=normal(q)
     const codes=[...new Set(full.match(/\b[a-z]{2}\d{3}[a-z]\b/g))]
-    if(codes.length===1&&lookup.has(codes[0].toUpperCase())&&lookup.has('EMENDA')){
+    if(codes.length===1&&lookup.has('EMENDA')&&
+      (lookup.has(codes[0].toUpperCase())||anterior?.(codes[0].toUpperCase(),lang))){
       const accion=accionExpediente(full,{conCodigo:true})
       if(accion)return consultaGuiada(full,lang,ficha,data.items,accion)
     }

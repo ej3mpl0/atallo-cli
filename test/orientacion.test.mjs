@@ -319,6 +319,14 @@ const seguimento=copia([
 
 test('Un código non converte o seguimento ou a lectura dun aviso nunha solicitude nova',()=>{
   for(const [q,lang,id] of [
+    ['Seguimiento BS423A','es','EXPEDIENTES'],
+    ['Estado BS423A','es','EXPEDIENTES'],
+    ['Xa presentei BS423A, agora que?','gl','EXPEDIENTES'],
+    ['He presentado la solicitud BS423A','es','EXPEDIENTES'],
+    ['Ya solicité el título de familia numerosa, ¿cómo va?','es','EXPEDIENTES'],
+    ['Quero facer seguimento da Tarxeta Benvida','gl','EXPEDIENTES'],
+    ['Ya presenté BS423A y me llegó una notificación','es','NOTIFICA'],
+    ['Tengo que justificar VI482E','es','XUSTIFICAR'],
     ['Quiero consultar mi expediente BS423A','es','EXPEDIENTES'],
     ['Ya presenté la solicitud BS423A. ¿Cómo va mi expediente?','es','EXPEDIENTES'],
     ['Ya he solicitado la ayuda VI482E. ¿Cómo consulto su estado?','es','EXPEDIENTES'],
@@ -342,6 +350,8 @@ test('Un código non converte o seguimento ou a lectura dun aviso nunha solicitu
 
 test('O seguimento con código respecta a fase, o organismo e as preguntas ambiguas',()=>{
   for(const [q,lang,id] of [
+    ['Aún no he presentado BS423A','es','BS423A'],
+    ['Non solicitei BS423A','gl','BS423A'],
     ['Consultar los requisitos de BS423A','es','BS423A'],
     ['¿Dónde indico el domicilio de notificación en BS423A?','es','BS423A'],
     ['¿Tengo que indicar la dirección de notificación en BS423A?','es','BS423A'],
@@ -514,4 +524,33 @@ test('As preguntas de calendario abren exactamente o intervalo de Madrid e non o
     assert.equal(orientar(bundled,q,'es').view,'axudas',q)
   for(const q of ['Plazos del alquiler','¿Qué ayudas puedo solicitar para el alquiler?', 'Plazo VI482H', 'Mi expediente BS423A'])
     assert.equal(orientar(vivenda,q,'es').view,undefined,q)
+})
+test('O buscador filtra os requisitos de idade e contrato só nas edicións comprobadas',()=>{
+  for(const [q,lang] of [['Tengo 38 años y alquilo una habitación','es'],['Teño 16 anos e quero alugar un cuarto','gl']]){
+    const r=orientar(vivenda,q,lang)
+    assert.deepEqual(ids(r.items),['ALQUILER'])
+    assert.match(r.question,/18 a 35/)
+    const nova=orientar(copia([{...e,pub:'2'},{...h,year:'2027'}]),q,lang)
+    assert.ok(nova.items.some(i=>i.id==='VI482E'))
+    assert.ok(nova.items.some(i=>i.id==='VI482H'))
+  }
+  assert.ok(!ids(orientar(vivenda,'Tengo una habitación alquilada','es').items).includes('VI482H'))
+  assert.ok(ids(orientar(vivenda,'Tengo 35 años y quiero una ayuda al alquiler','es').items).includes('VI482E'))
+  assert.ok(!ids(orientar(vivenda,'Tengo 36 años y quiero una ayuda al alquiler','es').items).includes('VI482E'))
+})
+
+test('Unha gardaría, unha prestación e unha consulta xeral de axudas non abren unha opción ao azar',()=>{
+  const situacions=copia(['BS402A','BS402B','BS404A','BS613A','BS611B','BS210A'].map(id=>convocatoria(id,id)))
+  for(const q of ['guardería','Quero praza nunha escola infantil','Praza en gardaría']){
+    const r=orientar(situacions,q,'es')
+    assert.deepEqual(ids(r.items),['BS402A','BS404A','BS402B'])
+    assert.ok(r.items.every(i=>i.summary.includes('2026')))
+  }
+  assert.equal(orientar(situacions,'Escuela infantil A Galiña Azul','es').id,'BS404A')
+  assert.equal(orientar(situacions,'Quiero pedir el paro','es').id,'SEPE')
+  assert.deepEqual(ids(orientar(situacions,'Axudas por discapacidade','gl').items),['BS613A','BS210A','BS611B'])
+  for(const q of ['¿Hay ayudas para mí?','Que axudas hai?','¿A qué ayudas puedo optar en Galicia?'])
+    assert.equal(orientar(situacions,q,'gl').view,'axudas',q)
+  for(const q of ['Seguimiento','Quero facer seguimento de trámites'])
+    assert.equal(orientar(situacions,q,'es').view,'radar',q)
 })

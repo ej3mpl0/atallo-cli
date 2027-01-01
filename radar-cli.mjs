@@ -71,7 +71,8 @@ export function radarCLI(actual,{positional,lang,option,args,json,t,print,output
   const options=args.filter(a=>a.startsWith('--')).map(a=>a.split('=')[0])
   if(options.some(k=>!permitidos.includes(k))||new Set(options).size!==options.length||args.includes('--ics')&&json||
     args.some(a=>a.startsWith('--')&&a.includes('=')!==['--estado','--paso','--fecha','--data','--aviso'].includes(a.split('=')[0])))error()
-  const alias={preparando:'preparando',lista:'lista',presentada:'presentada',subsanacion:'emenda',emenda:'emenda',resuelta:'resolta',resolta:'resolta'}
+  const alias={preparando:'preparando',lista:'lista',presentada:'presentada',subsanacion:'emenda',emenda:'emenda',
+    resuelta:'resolta',resolta:'resolta',siguiendo:'seguindo',seguindo:'seguindo'}
   const stage=option('estado')===undefined?undefined:alias[option('estado')]
   const reminder=option('fecha')??option('data')
   const days=option('aviso')===undefined?undefined:Number(option('aviso'))
@@ -88,6 +89,7 @@ export function radarCLI(actual,{positional,lang,option,args,json,t,print,output
       if(!entry)throw Error(t('Código desconocido o sin seguir. Usa radar seguir CÓDIGO.',
         'Código descoñecido ou sen seguir. Usa radar seguir CÓDIGO.'))
       const s=estadoRadar(actual,entry,lang,agora)
+      if(action==='seguir'&&mapa.has(id)&&days===undefined)continue
       if(s.older||s.missing)throw Error(t('Actualiza el catálogo antes de modificar el seguimiento.',
         'Actualiza o catálogo antes de modificar o seguimento.'))
       if(action==='revisar')mapa.set(id,revisar(actual,s))

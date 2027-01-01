@@ -17,9 +17,10 @@ const tipos = {
     'simulacion.mjs', 'modelo.mjs', 'modelo-core.mjs', 'modelo-worker.mjs', 'pdf-lib.mjs',
     'documentos.mjs','calendario.mjs','cambios.mjs','arquivo.mjs','publicacion.mjs','impresos.mjs','impreso-editor.mjs',
     'impreso-worker.mjs','impreso-core.mjs','impreso-campos.mjs','impreso-paxina.mjs',
-    'pdf.min.mjs','pdf.worker.min.mjs','revision.mjs','radar.mjs','radar-vista.mjs','subscricions.mjs'
+    'pdf.min.mjs','pdf.worker.min.mjs','revision.mjs','radar.mjs','radar-vista.mjs','subscricions.mjs',
+    'preguntas.mjs','plans.mjs','plans-vista.mjs'
   ],
-  'text/css; charset=utf-8': ['estilo.css', 'conversa.css', 'perfil.css','calendario.css','cambios.css','catalogo.css','impreso.css','radar.css'],
+  'text/css; charset=utf-8': ['estilo.css', 'conversa.css', 'perfil.css','calendario.css','cambios.css','catalogo.css','impreso.css','radar.css','plans.css'],
   'application/json; charset=utf-8': ['catalogo.json', 'guias.json', 'servizos.json','cambios.json','documentos.json','arquivo.json'],
   'application/octet-stream': [
     'pesca-base.bin', 'rio-base.bin', 'gl-pesca-base.bin', 'gl-rio-base.bin', 'pe405a-demo.bin'
@@ -31,7 +32,7 @@ const tipos = {
 }
 export const recursos = Object.freeze(Object.values(tipos).flat())
 const files = new Map(Object.entries(tipos).flatMap(([mime,names])=>names.map(name=>['/'+name,mime])))
-const entrada = /^\/(?:index\.html)?(?:\?(?:chat=(?:pesca|[A-Z]{2}\d{3}[A-Z]|[A-Z]{3,30})|simular=PE405A|vista=(?:calendario|cambios|peches|aperturas|alugueiro|agentes|radar|axudas|ayudas|percorridos|recorridos)))?$/
+const entrada = /^\/(?:index\.html)?(?:\?(?:chat=(?:pesca|[A-Z]{2}\d{3}[A-Z]|[A-Z]{3,30})|simular=PE405A|vista=(?:calendario|cambios|peches|aperturas|alugueiro|agentes|radar|axudas|ayudas|percorridos|recorridos|vivenda|vivienda|nacemento|nacimiento|desemprego|desempleo|dependencia)))?$/
 const routes = new Set(['/api/buscar', '/api/vincular', '/api/estado', '/api/progreso', '/api/cerrar',
   '/api/sincronizacion','/api/actualizar','/api/modelo','/api/requisitos'])
 const languages = new Set(['es', 'gl'])

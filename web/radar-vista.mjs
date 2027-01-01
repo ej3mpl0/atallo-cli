@@ -1,7 +1,7 @@
 import {memoriaRadar,claveRadar,seguir,estadoRadar,actualizarMarca,revisar,resumenRadar,
   datasRadar,maximo,fases,nomeFase,avisos,fichaRadar} from './radar.mjs'
 import {nomeMotivo,textosAnexos,edicion} from './revision.mjs'
-import {dataConHora,normal} from './motor.mjs'
+import {dataConHora,normal,hoxeMadrid} from './motor.mjs'
 import {buscarArquivo,fichaArquivo} from './arquivo.mjs'
 import {descargarDatas,nomeTipo,horaEvento} from './calendario.mjs'
 import {sensible} from './itinerario.mjs'
@@ -91,6 +91,7 @@ export function crearRadar({actual,idioma,el,button,t,icon,checks,modal,ligada,c
       const cambiar=()=>{
         if(mapa.has(id)){
           mapa.delete(id)
+          if(!ligada(id))checks.get(id)?.fill(false)
           gardar()
         }else if(!engadir([id]))return
         pintar(b)
@@ -295,7 +296,7 @@ export function vistaRadar({actual,lang,el,button,link,t,icon,estado,abrir,radar
     if(!base.shortcut)links.append(button('Historial',()=>verHistorial(id),'textLink','history'))
     card.append(links)
     if(!base.shortcut){
-      const fechas=[t('Referencia del ','Referencia do ')+data(s.entry.at)]
+      const fechas=[t('Referencia del ','Referencia do ')+data(hoxeMadrid(new Date(s.entry.at)))]
       if(!base.archived){
         fechas.push('Índice de anexos · '+(s.documentChecked?data(s.documentChecked):t('Sin fecha de revisión','Sen data de revisión')))
         if(f.reviewedOn)fechas.push(t('Guía revisada · ','Guía revisada · ')+data(f.reviewedOn))
