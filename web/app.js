@@ -1152,7 +1152,19 @@ function agentes(){
 }
 function terminal() {
   const id = (typeof chat?.id==='function'?chat.id():chat?.id) || view?.id || 'BS423A'
-  const cmd = 'node atallo.mjs tramitar '+id+' --abrir'+t(' --es',' --gl')
+  // A orde para copiar non contén respostas do cuestionario, texto de busca,
+  // códigos seguidos nin recordatorios persoais.
+  const section=!view?.id&&!chat&&view?.section
+  const {ruta}=estadoArea.journeys
+  const cal=estadoArea.calendar
+  const tipo=cal.tipo==='peche'?t('cierre','peche'):cal.tipo==='apertura'?'apertura':''
+  const ordes={
+    aids:t('ayudas','axudas')+' --interactivo',
+    journeys:percorridos.includes(ruta)?t('recorrido ','percorrido ')+ruta+' --interactivo':t('recorridos','percorridos'),
+    radar:'radar',history:'cambios',
+    calendar:'calendario'+(cal.vista==='semana'?' --dias=7':'')+(tipo?' --tipo='+tipo:'')+(cal.radar?' --radar':'')
+  }
+  const cmd='node atallo.mjs '+(ordes[section]||'tramitar '+id+' --abrir')+t(' --es',' --gl')
   const pre = el('pre','',cmd)
   const copy = button(t('Copiar comando','Copiar a orde'),async () => {
     try {
@@ -1167,11 +1179,14 @@ function terminal() {
     }
   },'secondary','copy')
   const actions = el('div','btnline',copy)
-  if (!loopback) actions.prepend(link('Descargar Atallo (.zip)',repo+'/archive/refs/tags/v'+version+'.zip','primary'))
+  if (!loopback) actions.prepend(section?link('Código de Atallo',repo,'primary'):
+    link('Descargar Atallo (.zip)',repo+'/archive/refs/tags/v'+version+'.zip','primary'))
   modal(t('Atallo en la terminal','Atallo no terminal'),
-    p(loopback?t('Ejecuta este comando desde la carpeta de Atallo.','Executa esta orde desde o cartafol de Atallo.'):t('Descomprime el archivo y ejecuta el comando dentro de la carpeta de Atallo con Node.js 22 o 24. Para actualizar la guía y consultar requisitos instala Python 3.9 o posterior.','Descomprime o ficheiro e executa a orde no cartafol de Atallo con Node.js 22 ou 24. Para actualizar a guía e consultar requisitos instala Python 3.9 ou posterior.')),
+    p(loopback||section?t('Ejecuta este comando desde la carpeta de Atallo con Node.js 22 o 24.','Executa esta orde desde o cartafol de Atallo con Node.js 22 ou 24.'):t('Descomprime el archivo y ejecuta el comando dentro de la carpeta de Atallo con Node.js 22 o 24. Para actualizar la guía y consultar requisitos instala Python 3.9 o posterior.','Descomprime o ficheiro e executa a orde no cartafol de Atallo con Node.js 22 ou 24. Para actualizar a guía e consultar requisitos instala Python 3.9 ou posterior.')),
     pre,actions,
-    p(t('Se abre una web local para preparar el trámite. El enlace funciona una vez durante dos minutos. La sesión dura 20 minutos y comparte con tu terminal únicamente el progreso de esa lista.','Abrirase unha páxina local para preparar o trámite. Tes dous minutos para usar a ligazón unha soa vez. A sesión dura 20 minutos. O terminal só recibe información sobre os pasos que marcas na lista.')),
+    section?p(t('La terminal tiene su propio radar en .atallo/radar.json. Para seguir un código, usa «node atallo.mjs radar seguir VI406M --es». Las respuestas y la selección del navegador se quedan aquí.',
+      'O terminal ten o seu propio radar en .atallo/radar.json. Para seguir un código, usa «node atallo.mjs radar seguir VI406M». As respostas e a selección do navegador quedan aquí.')):
+      p(t('Se abre una web local para preparar el trámite. El enlace funciona una vez durante dos minutos. La sesión dura 20 minutos y comparte con tu terminal únicamente el progreso de esa lista.','Abrirase unha páxina local para preparar o trámite. Tes dous minutos para usar a ligazón unha soa vez. A sesión dura 20 minutos. O terminal só recibe información sobre os pasos que marcas na lista.')),
     el('p','small',t('La sesión de Atallo no da acceso a tu cuenta de la Xunta.','A sesión de Atallo non dá acceso á túa conta da Xunta.')),
     p(link(t('Descargar la Skill y el servidor MCP','Descargar a Skill e o servidor MCP'),release)))
 }

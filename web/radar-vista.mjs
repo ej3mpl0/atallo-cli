@@ -7,8 +7,14 @@ import {descargarDatas,nomeTipo,horaEvento} from './calendario.mjs'
 import {sensible} from './itinerario.mjs'
 
 const data=d=>d?d.slice(0,10).split('-').reverse().join('/'):'—'
-const tramo=r=>[r.start?dataConHora(r.start,horaEvento({reg:r,tipo:'apertura'})):'—',
-  r.end?dataConHora(r.end,horaEvento({reg:r,tipo:'peche'})):'—'].join(' – ')
+function tramo(r,t){
+  const inicio=r.start&&dataConHora(r.start,horaEvento({reg:r,tipo:'apertura'}))
+  const fin=r.end&&dataConHora(r.end,horaEvento({reg:r,tipo:'peche'}))
+  if(inicio&&fin)return inicio+' – '+fin
+  if(inicio)return t('Desde el ','Desde o ')+inicio
+  if(fin)return t('Hasta el ','Ata o ')+fin
+  return t('Sin fechas publicadas','Sen datas publicadas')
+}
 
 export function crearRadar({actual,idioma,el,button,t,icon,checks,modal,ligada,cambio}){
   const mem=memoriaRadar(),{mapa}=mem
@@ -204,7 +210,7 @@ export function vistaRadar({actual,lang,el,button,link,t,icon,estado,abrir,radar
     if(s.changes.includes('list')||s.changes.includes('edition'))d.append(el('p','',
       t('Revisa los pasos de esta edición. Las marcas anteriores no se trasladan.',
         'Revisa os pasos desta edición. As marcas anteriores non se trasladan.')))
-    if(s.changes.includes('deadline'))d.append(el('p','',tramo(s.entry.base)+' → '+tramo(s.base)),
+    if(s.changes.includes('deadline'))d.append(el('p','',tramo(s.entry.base,t)+' → '+tramo(s.base,t)),
       el('p','',t('Actualiza las fechas que hayas descargado.','Actualiza as datas que descargaches.')),
       s.events.length?button(t('Descargar nuevos plazos .ics','Descargar novos prazos .ics'),
         ()=>descargarDatas(s.events,lang,s.id),'textLink','calendar'):null)

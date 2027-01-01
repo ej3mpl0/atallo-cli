@@ -46,7 +46,9 @@ function item(s,lang){
     reviewedAt:entry.at,documentChecked:s.documentChecked??null,guideReviewedOn:ficha.reviewedOn??null,
     partial:s.partial,incomplete:s.incomplete,older:s.older,unconfirmed:s.pending,reset:s.reset,
     changes,channels:s.diff.channels||[],annexChanges:textosAnexos(s.diff,lang),next:s.next,related:s.related,
-    ...(changes.includes('deadline')?{schedule:[entry.base,base].map(({start,startTime,end,endTime})=>({start,startTime,end,endTime}))}:{}),
+    ...(changes.includes('deadline')?{schedule:[entry.base,base].map(reg=>({
+      start:reg.start,startTime:horaEvento({reg,tipo:'apertura'})||null,
+      end:reg.end,endTime:horaEvento({reg,tipo:'peche'})||null}))}:{}),
     days:entry.days,alerts:s.alerts.map(evento),events:s.events.map(evento),due:s.due,
     stage:progress.stage,reminder:progress.reminder||null,steps:s.steps.map((text,i)=>({text,done:progress.flags[i]}))}
 }
