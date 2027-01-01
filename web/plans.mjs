@@ -3,7 +3,7 @@
 import {fichaRadar} from './radar.mjs'
 import {edicion} from './revision.mjs'
 import {preguntas,percorridos,nomePlan} from './preguntas.mjs'
-import {guiaURL,horaMadrid} from './motor.mjs'
+import {guiaURL,horaMadrid,procedencia} from './motor.mjs'
 import {prazos,axendaDatas,hoxeMadrid} from './calendario.mjs'
 
 const xestions=new Set(['BS423A','BS427A','BS210A','BS604A','BS605A','BS611B','BS319A','BS402A','BS404A','BS402B',
@@ -298,6 +298,7 @@ export function follaPlan(resultado,ids,marcas,lang){
     if(!ids.has(item.id))continue
     lines.push('',[item.id,item.title,item.edition].filter(Boolean).join(' · '))
     if(item.reference)lines.push(t('Solo consulta','Só consulta'))
+    if(item.official&&!item.archived)lines.push(procedencia(item,lang))
     if(item.period)lines.push(item.period)
     lines.push(item.verify)
     for(const [i,s] of item.steps.entries())lines.push((marcas.get(item.id)?.[i]?'[x] ':'[ ] ')+s)

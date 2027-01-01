@@ -5,7 +5,7 @@ import { conversaTramite, sensible, resolver, pasos, comoRematar } from './itine
 import { ejemplo } from './pesca.mjs'
 import { rellenar as cubrirGL } from './gl-pesca-pdf.mjs'
 import { rellenar as cubrirES } from './pesca-pdf.mjs'
-import { motor, texto, guiaURL, normal, horaMadrid, situacion } from './motor.mjs'
+import { motor, texto, guiaURL, normal, horaMadrid, situacion, procedencia } from './motor.mjs'
 import { destinoConsulta } from './orientacion.mjs'
 import { calendario, hoxeMadrid, botonPrazos } from './calendario.mjs'
 import { subscricion,filtroTemas } from './subscricions.mjs'
@@ -1056,6 +1056,7 @@ function renderDetail(f) {
   })
   const content = el('article','detail',el('div','tag',f.official?el('span','',f.id):null,f.official?nomeFiltro(f.category):new URL(f.url).hostname,seguir),title(f.title),el('p','summary',f.summary))
   result.append(nav,content)
+  if(f.official)content.append(el('p','small',procedencia(f)))
   if (f.period) content.append(el('p','period',f.period))
   const gardar=botonPrazos(rexistros.get(f.id),f.lang,button,t)
   if(gardar)content.append(gardar)

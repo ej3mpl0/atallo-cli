@@ -1,4 +1,4 @@
-import { normal, situacion } from './motor.mjs'
+import { normal, situacion, procedencia } from './motor.mjs'
 import { avisoAnexoMar, documentos, idModelo } from './documentos.mjs'
 import { botonPrazos } from './calendario.mjs'
 import { accionExpediente, destinoConsulta } from './orientacion.mjs'
@@ -426,6 +426,7 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
       panel.append(fila(botonOficial(f,c),button(t('Ver ficha y lista','Ver a ficha e a lista'),detail,'textLink','list')))
     }else if(fase==='portada'){
       if(c.organo)panel.append(el('p','agency',c.organo))
+      panel.append(el('p','small',procedencia(f)))
       panel.append(nota(f.summary))
       if(f.period){
         panel.append(el('p','prazo'+(c.pasado||c.futuro?' pechado':''),icon('calendar',17),f.period))

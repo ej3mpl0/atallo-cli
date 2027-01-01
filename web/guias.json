@@ -826,7 +826,7 @@
     "id": "VI483B",
     "year": "2023",
     "pub": "1",
-    "reviewedOn": "2026-12-26",
+    "reviewedOn": "2027-01-01",
     "canPrepareAhead": true,
     "keywords": [
       "renovación de la ayuda al alquiler",
@@ -838,8 +838,8 @@
       "steps": [
         "Localiza la resolución de concesión y comprueba la anualidad.",
         "Prepara la solicitud del anexo III y, si conviven varias personas, revisa el anexo II.",
-        "Reúne el justificante de empadronamiento conjunto y comprueba si necesitas la declaración de prórroga del contrato.",
-        "Revisa los justificantes de ingresos y los demás documentos que te pide la ficha."
+        "Reúne el justificante de empadronamiento conjunto. Pide a la parte arrendadora la declaración de que no hay reclamaciones pendientes por impago del alquiler o de suministros.",
+        "Si corresponde, aporta la declaración de prórroga del contrato en las mismas condiciones. Comprueba qué justificantes de ingresos y otros documentos te pide la ficha."
       ]
     },
     "gl": {
@@ -848,8 +848,8 @@
       "steps": [
         "Localiza a resolución de concesión e comproba a anualidade.",
         "Prepara a solicitude do anexo III e, se conviven varias persoas, revisa o anexo II.",
-        "Reúne o xustificante de empadroamento conxunto e comproba se precisas a declaración de prórroga do contrato.",
-        "Revisa os xustificantes de ingresos e os demais documentos que che pide a ficha."
+        "Reúne o xustificante de empadroamento conxunto. Pídelle á parte arrendadora a declaración de que non hai reclamacións pendentes por falta de pagamento do alugueiro ou das subministracións.",
+        "Se corresponde, achega a declaración de prórroga do contrato nas mesmas condicións. Comproba que xustificantes de ingresos e outros documentos che pide a ficha."
       ]
     }
   },

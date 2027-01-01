@@ -1,7 +1,7 @@
 import {memoriaRadar,claveRadar,seguir,estadoRadar,actualizarMarca,revisar,resumenRadar,
   datasRadar,maximo,fases,nomeFase,avisos,fichaRadar} from './radar.mjs'
 import {nomeMotivo,textosAnexos,edicion} from './revision.mjs'
-import {dataConHora,normal,hoxeMadrid} from './motor.mjs'
+import {dataConHora,normal,hoxeMadrid,procedencia} from './motor.mjs'
 import {buscarArquivo,fichaArquivo} from './arquivo.mjs'
 import {descargarDatas,nomeTipo,horaEvento} from './calendario.mjs'
 import {sensible} from './itinerario.mjs'
@@ -320,7 +320,7 @@ export function vistaRadar({actual,lang,el,button,link,t,icon,estado,abrir,radar
       const fechas=[t('Referencia del ','Referencia do ')+data(hoxeMadrid(new Date(s.entry.at)))]
       if(!base.archived){
         fechas.push('Índice de anexos · '+(s.documentChecked?data(s.documentChecked):t('Sin fecha de revisión','Sen data de revisión')))
-        if(f.reviewedOn)fechas.push(t('Guía revisada · ','Guía revisada · ')+data(f.reviewedOn))
+        fechas.push(procedencia(f))
       }
       card.append(el('p','radarDates',fechas.join('  /  ')))
       if(s.partial||s.incomplete)card.append(el('p','radarDates',t('Comparación parcial. Puede faltar historial o documentación.',

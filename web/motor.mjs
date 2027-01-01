@@ -3,6 +3,11 @@ import {normal,terms,plural} from './lingua.mjs'
 import {consultaGuiada,accionExpediente} from './orientacion.mjs'
 export {normal}
 const dateES = d=>d?.split('-').reverse().join('/')
+export function procedencia(f,lang=f.lang){
+  if(!f.official||f.archived)return ''
+  if(f.reviewedOn)return 'Guía revisada · '+dateES(f.reviewedOn)
+  return lang==='es'?'Datos del catálogo · Orientación general':'Datos do catálogo · Orientación xeral'
+}
 export const guiaURL = lang=>'https://sede.xunta.gal/'+lang+'/guia-de-procedementos-e-servizos'
 const madrid = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'})
 const reloxo = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hourCycle:'h23',hour:'2-digit',minute:'2-digit'})

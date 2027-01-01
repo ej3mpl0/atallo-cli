@@ -2,7 +2,7 @@
 import {createInterface} from 'node:readline/promises'
 import {spawn,spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-import {guiaURL,opcionesPublicas} from './web/motor.mjs'
+import {guiaURL,opcionesPublicas,procedencia} from './web/motor.mjs'
 import {buscarArquivo,fichaArquivo} from './web/arquivo.mjs'
 import {icalendar,nomeTipo} from './web/calendario.mjs'
 import {areasPublicas,doTema} from './web/subscricions.mjs'
@@ -177,6 +177,7 @@ async function main(){
     }else if(r.kind==='not_found')output(r.summary+'\n'+r.url)
     else{
       output((r.official?r.id:t('Orientación','Orientación'))+' · '+r.title)
+      if(r.official)output(procedencia(r))
       if(r.guided)output(r.summary)
       if(periodo(r))output(r.period)
       r.steps.forEach((s,i)=>output('  '+(i+1)+'. '+s))
@@ -285,6 +286,7 @@ async function main(){
   }
   const describe=f=>{
     output(f.id+'  '+f.title)
+    if(f.official)output(procedencia(f))
     if(f.guided||!f.official)output(f.summary)
     if(periodo(f))output(f.period)
     f.steps.forEach((s,i)=>output('  '+(i+1)+'. '+s))

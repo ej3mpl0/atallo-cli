@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {captura,compararCopias,motivos,textosAnexos,filtrarHistorial,seleccionValida,inicioValido} from '../web/revision.mjs'
+import {revisarGuias} from '../scripts/revisar-guias.mjs'
+import {lerInicial} from '../consultas.mjs'
+import {procedencia} from '../web/motor.mjs'
 
 const r={id:'VI406M',year:'2026',pub:'1',start:'2027-01-11',end:'2027-03-11',endTime:'14:00',direct:false,
   es:{title:'Rehabilitación',topics:['A','B'],audience:['Comunidad']},gl:{title:'Rehabilitación'}}
@@ -11,6 +14,34 @@ function extra(annexes){
   return {year:r.year,pub:r.pub,paper:true,es:{},gl:{},documentos:{year:r.year,pub:r.pub,gl:doc,es:doc}}
 }
 const base=captura(r,extra([anexo,outro]))
+test('A lista editorial prioriza novas edicións e separa as datas de guía e de anexos',()=>{
+  const {id,year,pub}=r
+  const g={id,year,pub,reviewedOn:'2026-12-30'}
+  const guias=[g,{...g,id:'VI101A',reviewedOn:''},{...g,id:'VI102A',year:'2025'},{...g,id:'VI103A'},
+    {id:'VI104A'}, {...g,id:'VI105A',reviewedOn:'2027-01-01'}, {id:'EXEMPLO'}]
+  const datos={
+    guias,catalogo:{date:'2027-01-02',items:guias.filter(v=>v.id!=='VI103A'&&v.id!=='EXEMPLO').map(v=>({...r,id:v.id}))},
+    documentos:{[id]:{es:{annexes:[anexo]}},VI105A:{checked:'2027-01-01',gl:{annexes:[outro]}}},
+    cambios:{since:'2026-12-20',entries:[{at:'2026-12-31T23:12:34Z',removed:[],
+      updated:[{before:r,after:{...r,end:'2027-03-16'}},{before:{...r,id:'VI105A'},after:{...r,id:'VI105A',direct:true}}]}]}
+  }
+  const res=revisarGuias(k=>datos[k])
+  assert.deepEqual(res.items.map(v=>v.reason),['edition','unversioned','date','changed','removed'])
+  assert.deepEqual(res.items[3].changes,['deadline'])
+  assert.equal(res.guides,6)
+  assert.equal(res.withAnnexes,2)
+  assert.equal(res.withoutCheckDate,1)
+  assert.match(procedencia({...g,official:true}),/30\/12\/2026/)
+  assert.match(procedencia({official:true,lang:'gl'}),/Orientación xeral/)
+})
+test('Cada guía de procedemento identifica a edición e a revisión en lugar de se aplicar a calquera ano',()=>{
+  for(const g of lerInicial('guias').filter(g=>/^[A-Z]{2}\d{3}[A-Z]$/.test(g.id))){
+    assert.match(g.year,/^[1-9]\d{3}$/,g.id)
+    assert.match(g.pub,/^[1-9]\d*$/,g.id)
+    assert.ok(inicioValido(g.reviewedOn),g.id)
+    for(const lang of ['es','gl'])assert.ok(g[lang].summary&&g[lang].steps.length,g.id)
+  }
+})
 test('Compara o índice de anexos por idioma e fase sen confundir orde e revisión',()=>{
   const mesmos=extra([outro,{...anexo,title:' Certificado   (Anexo V). '}])
   mesmos.documentos.checked='2027-01-02'

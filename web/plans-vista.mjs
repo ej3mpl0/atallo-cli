@@ -1,6 +1,7 @@
 import {nomePlan,rutas} from './preguntas.mjs'
 import {preguntasPlan,plan,follaPlan,datasPlan} from './plans.mjs'
 import {descargarDatas} from './calendario.mjs'
+import {procedencia} from './motor.mjs'
 
 const simbolo={vivenda:'house',familia:'family',nacemento:'family',emprego:'briefcase',desemprego:'briefcase',
   estudos:'book',coidados:'care',dependencia:'care',inclusion:'compass'}
@@ -214,7 +215,8 @@ function folla({actual,el,button,link,t,icon,estado,lang,radar,check,sync,seguir
     }
     seleccion.set(id,input)
     const titulo=el(estado.ruta?'h4':'h3','',item.title)
-    const etiqueta=[reference?t('Solo consulta','Só consulta'):papel[item.role],item.official?id:item.agency,item.edition].filter(Boolean).join(' · ')
+    const etiqueta=[reference?t('Solo consulta','Só consulta'):papel[item.role],item.official?id:item.agency,
+      item.edition].filter(Boolean).join(' · ')
     const seguirUn=seguir(id,()=>{
       const flags=marcas.get(id)
       if(flags){
@@ -255,6 +257,7 @@ function folla({actual,el,button,link,t,icon,estado,lang,radar,check,sync,seguir
     card.append(el('div','planLinks',
       reference?null:button(t('Ver guía','Ver guía'),()=>abrir(id),'textLink','chat'),
       link(t('Fuente oficial','Fonte oficial')+' · '+item.agency,item.url,'small')))
+    if(item.reviewedOn)card.append(el('p','small',procedencia(item,lang)))
     lista.append(card)
   }
   if(!items.length)return link(t('Buscar en la sede','Buscar na sede'),resultado.url,'textLink','search')
