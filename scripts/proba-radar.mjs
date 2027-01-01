@@ -45,13 +45,35 @@ try{
   const l=s=>page.locator(s)
   const click=s=>l(s).first().click()
   const ancho=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  const cabeceira=async()=>{
+    const inicial=page.viewportSize()
+    for(const width of [320,390,970,971,1280,1320,1321,1366,1440,1650,1651,2048]){
+      await page.setViewportSize({width,height:inicial.height})
+      const {desvio,espazo}=await page.evaluate(async()=>{
+        await document.fonts.ready
+        const caixa=s=>document.querySelector(s).getBoundingClientRect()
+        const busca=caixa('#form')
+        const inicio=caixa('#sections button:first-of-type').left
+        const fin=caixa('#sections button:last-of-type').right
+        return {desvio:(inicio+fin-busca.left-busca.right)/2,
+          espazo:Math.min(inicio-caixa('#home').right,caixa('#tools').left-fin)}
+      })
+      assert.ok(Math.abs(desvio)<=.5,`Menú desprazado ${desvio}px a ${width}px`)
+      if(width>970)assert.ok(espazo>0,`Controis solapados a ${width}px`)
+      await ancho()
+    }
+    await page.setViewportSize(inicial)
+  }
   const registro=()=>page.evaluate(k=>localStorage.getItem(k),claveRadar)
   const descargar=async selector=>{
     const [download]=await Promise.all([page.waitForEvent('download'),click(selector)])
     return readFile(await download.path(),'utf8')
   }
   await abrir()
-  await ancho()
+  await cabeceira()
+  await click('#gl')
+  await cabeceira()
+  await click('#es')
   await l('#q').fill('¿Qué ayudas abren en los próximos 30 días?')
   await l('#q').press('Enter')
   assert.ok(page.url().endsWith('?vista=aperturas-trinta-axudas#es'))
@@ -89,6 +111,10 @@ try{
   assert.equal(await registro(),null)
   await click('.planPanel .primary')
   assert.match(await l('#radar').getAttribute('aria-label'),/^Radar 1 /)
+  await click('#home')
+  await l('#radar .radarBadge').waitFor()
+  await cabeceira()
+  await click('#radar')
   assert.match(await l('#radar-VI482E .follow').getAttribute('aria-label'),/^Siguiendo · VI482E · Dejar de seguir$/)
   await click('#cli')
   assert.equal(await l('#dialog pre').textContent(),'node atallo.mjs radar --es')
@@ -182,7 +208,7 @@ try{
   assert.ok(!await l('.radarRemember input').isChecked())
   assert.match(await l('.radarNote').innerText(),/No se guardaron/)
   assert.deepEqual(errors,[])
-  console.log('OK · cuestionario, percorridos, prazos, cambios, seguimento e privacidade en Chromium')
+  console.log('OK · cabeceira, cuestionario, percorridos, prazos, cambios, seguimento e privacidade en Chromium')
 }finally{
   await browser?.close()
   server.close()

@@ -78,12 +78,6 @@ body:not(.home) :is(#radarReturn,#paths),.escribindo :is(#radarReturn,#paths){di
 .radarDate svg{color:var(--blue)}
 .radarLegal{padding-inline:6px}
 .radarLegal h3{font-size:1.02rem}
-@media(min-width:971px) and (max-width:1240px){
-  header{padding-inline:2.5vw}
-  .sections,.tools{gap:1.55vw}
-  .tools .navBtn span{display:none}
-  .tools .navBtn{min-width:30px}
-}
 @media(max-width:780px){
   .radarLayout{grid-template-columns:minmax(0,1fr)}
   .radarHeader{display:block}

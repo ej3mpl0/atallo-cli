@@ -37,11 +37,23 @@ a.arquivoFila:hover .canleBreve,.calendario a.calFicha:hover strong{text-decorat
 .reqTexto{max-height:min(480px,50dvh);overflow-y:auto;overflow-wrap:anywhere;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;padding:12px 18px;font-size:.96rem;line-height:1.55}
 .reqTexto p+p{margin-top:12px}
 .reqFonte{margin-block:12px 4px}
-@media(min-width:971px) and (max-width:1160px){
+/* O centro da navegación coincide co da busca, aínda que cambien os
+   textos laterais ou apareza o contador do Radar. */
+@media(width>970px){
+  header{display:grid;grid-template-columns:1fr max-content 1fr}
+  .brand{justify-self:start}
+  .tools{justify-self:end;white-space:nowrap}
+}
+@media(970px<width<=1650px){
   header{padding-inline:3vw}
   .tools,.sections{gap:16px}
   .navBtn{font-size:.935rem}
   .tools .langs{padding-left:12px}
+}
+@media(970px<width<=1320px){
+  .tools .navBtn span{display:none}
+  .tools .navBtn{min-width:26px;justify-content:center}
+  .tools{gap:12px}
 }
 @media(max-width:970px){
   header{min-height:114px;height:auto;display:grid;grid-template-columns:1fr auto;grid-template-rows:74px 46px;align-items:center;margin-bottom:15px}
