@@ -31,12 +31,14 @@ Ambas vías son locales y de solo lectura. Si no funcionan, explica qué falta p
 | `procedure` | Ya tienes la ficha. Explica el siguiente paso, el plazo y la fuente. Una coincidencia nunca acredita que la persona cumpla los requisitos. |
 | `shortcut` | Indica qué organismo presta el servicio y enlaza `url`. El identificador interno de un acceso directo como `PADRON` carece de valor administrativo. |
 | `archived` | Informa de que es una referencia histórica. Busca una convocatoria actual por tema si procede. Evita recomendar la presentación de la anterior. |
+| `calendar` | Resume las fechas de `events` en hora de Madrid. Comprueba `total` y pagina con `atallo_calendar` cuando haya más resultados. |
+| `explore` | Enlaza la vista `url` para abrir las ayudas, el recorrido o Radar. La persona responde y gestiona su seguimiento en la aplicación. Nunca solicites su archivo de Radar. |
 | `not_found` | Prueba una reformulación breve con `atallo_search` o pide el nombre oficial. Si persiste la duda, ofrece la guía oficial. Antes de sugerir `PR004A` comprueba si existe un trámite o modelo específico. |
 
 - Si pide comparar, identifica entre dos y cuatro códigos actuales y llama a `atallo_compare`, por ejemplo `{"codes":["VI482H","VI482E"],"lang":"es"}`. Usa una tabla breve con objeto, destinatarios publicados, plazo y enlace de cada convocatoria. Para ordenar fechas usa `start`, `startTime`, `end` y `endTime` en hora de Madrid. Un valor nulo indica que falta el dato. Si `summary` es nulo o `steps` está vacío, deja pendientes los detalles hasta consultar la ficha. Para accesos directos o ediciones históricas usa su herramienta específica.
 - Para una lista en blanco, usa `atallo_prepare` con `code`. Distingue anexos de solicitud y de etapas posteriores (`stage`, `later`). Un borrador sigue **sin presentar**.
 - Para aperturas o cierres usa `atallo_calendar`. Elige `days` (incluye hoy en Madrid) o `month` (`YYYY-MM`), nunca ambos. Filtra con `type` igual a `start` o `end` y, si conviene, por título o código con `query`.
-- Para novedades usa `atallo_changes`. La fecha es de detección. Una retirada del catálogo por sí sola no acredita el cierre. Para anteriores usa `atallo_archive`.
+- Para novedades usa `atallo_changes`. Puedes filtrar por códigos públicos con `codes` y por día inicial de Madrid con `since`. Si `partial` es verdadero, el inicio solicitado queda fuera del historial disponible. La fecha es de detección. Una retirada del catálogo por sí sola no acredita el cierre. Un cambio del índice de anexos requiere comprobar los requisitos en la sede. Para anteriores usa `atallo_archive`.
 
 ## Cómo contestar
 

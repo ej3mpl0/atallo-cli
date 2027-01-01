@@ -1,10 +1,20 @@
 # <img src="web/marca.svg" width="38" alt=""> Atallo
 
-**Encuentra el trámite que necesitas en Galicia.** Describe tu situación, compara las opciones y prepara los documentos antes de ir a la sede oficial.
+**Encuentra el trámite que necesitas en Galicia.** Explora ayudas, prepara los pasos de varias gestiones y sigue los cambios de plazo o de convocatoria con Atallo Radar.
 
-**[Abrir Atallo](https://atallo-cli.vercel.app/#es)** · [Descargas 1.1.0](#descargas) · [Skill y MCP](#skill-para-codex-y-servidor-mcp) · [Terminal](#uso-en-la-terminal) · [Leer en gallego](docs/README.gl.md)
+**[Abrir Atallo](https://atallo-cli.vercel.app/#es)** · [Radar y recorridos](#radar-y-recorridos) · [Descargas 1.1.0](#descargas) · [Skill y MCP](#skill-para-codex-y-servidor-mcp) · [Terminal](#uso-en-la-terminal) · [Leer en gallego](docs/README.gl.md)
 
-[![Portada de Atallo en castellano con el buscador y accesos a pesca, alquiler, familia numerosa y cierres en siete días](docs/atallo-es.jpg)](https://atallo-cli.vercel.app/#es)
+[![Portada de Atallo en castellano con el buscador, las ayudas, los recorridos y Radar](docs/atallo-es.jpg)](https://atallo-cli.vercel.app/#es)
+
+## Radar y recorridos
+
+1. **¿Qué ayudas puedo solicitar?** Elige uno o varios ámbitos. Puedes saltar preguntas. Cada resultado indica qué relación tiene con tu situación, qué debes verificar y dónde está la fuente oficial.
+2. **Recorridos guiados.** Elige vivienda, nacimiento, desempleo o dependencia. Reúne en una lista las gestiones que te interesen. Marca los pasos y descarga la lista o las fechas.
+3. **Radar.** Pulsa **Seguir** en una ficha, una comparación o una convocatoria anterior. Al volver, comprueba los cambios de edición, fechas, canales y anexos. En **Mi progreso** indica si ya la presentaste o si te queda una subsanación pendiente.
+
+Para probar esta versión desde el código, ejecuta `node atallo.mjs web --es --puerto=4198` con Node.js 22 o 24. Si quieres recuperar tu radar en otro momento, activa **Recordar en este navegador** y vuelve al mismo puerto. En un equipo compartido usa el modo temporal.
+
+[Ejemplo completo y comandos de Radar](docs/radar.md) · [Guía rápida](docs/guia.md#atallo-en-dos-minutos)
 
 ## Prueba con una pregunta
 
@@ -15,6 +25,8 @@
 | Saber qué plazos vencen | [Cierres en 7 días](https://atallo-cli.vercel.app/?vista=peches#es) permite filtrar y descargar las fechas en `.ics`. |
 | Orientarte tras un nacimiento | Escribe «Acabo de tener un bebé» para distinguir la ayuda de la Xunta, la prestación y el certificado. |
 | Corregir una solicitud | Escribe «Me piden subsanar una solicitud». El plazo individual figura en la notificación. |
+| Consultar una solicitud presentada | «¿Cómo va mi expediente BS423A?» lleva a Mi sede. «Tengo una notificación de BS423A» lleva a Notifica.gal. |
+| Pedir libros para el colegio | «Ayudas de libros para mi hija» distingue la convocatoria del alumnado del registro de librerías. Si solo queda una referencia histórica, puedes seguirla. |
 | Sacar una licencia de pesca | Escribe «Quiero pescar» y elige entre río y mar. También puedes buscar por código, como `PE405A`. |
 
 La web funciona en castellano y gallego, sin instalar nada. El buscador, la terminal y las herramientas para asistentes usan las mismas reglas locales. Para buscar no necesitas una clave de API.
@@ -23,6 +35,8 @@ La web funciona en castellano y gallego, sin instalar nada. El buscador, la term
 > Atallo es una guía independiente. Confirma los requisitos, el plazo y la disponibilidad en la [sede de la Xunta](https://sede.xunta.gal/es/). Presenta la solicitud por el canal oficial y guarda el justificante. **Evita los datos personales, las contraseñas y los códigos de acceso en tus consultas.**
 
 ## Descargas
+
+Las descargas 1.1.0 conservan el código y los datos de esa publicación. Para usar Radar y los nuevos comandos, utiliza el código de esta versión del repositorio.
 
 [Versión 1.1.0](https://github.com/ej3mpl0/atallo-cli/releases/tag/v1.1.0) · [Sumas SHA-256 de la Skill, la extensión y la demo](https://atallo-cli.vercel.app/descargas/v1.1.0/SHA256SUMS.txt)
 
@@ -66,7 +80,9 @@ Necesitas **Node.js 22 o 24**. Descomprime el proyecto y abre una terminal donde
 ```sh
 node atallo.mjs orientar "Alquilo una habitación" --es
 node atallo.mjs comparar VI482H VI482E --es
-node atallo.mjs web --es --abrir
+node atallo.mjs ayudas --es --interactivo
+node atallo.mjs recorrido nacimiento --es --txt
+node atallo.mjs web --es --puerto=4198 --abrir
 ```
 
 Si el navegador no se abre, sigue el enlace de `127.0.0.1` que muestra la terminal. Para detener el servidor, pulsa **Ctrl+C**. Usa `--es` para castellano. El idioma predeterminado es el gallego.
@@ -77,6 +93,9 @@ Si el navegador no se abre, sigue el enlace de `127.0.0.1` que muestra la termin
 | Tarea | Comando |
 | --- | --- |
 | Buscar por palabras | `node atallo.mjs buscar "licencia de pesca" --es` |
+| Seguir códigos desde la terminal | `node atallo.mjs radar seguir VI406M BS427A --es` |
+| Ver novedades desde la última revisión | `node atallo.mjs radar --cambios --es` |
+| Ver y marcar un paso | `node atallo.mjs radar progreso VI406M --paso=1 --es` |
 | Consultar una ficha | `node atallo.mjs ficha MT806A --es` |
 | Abrir una lista de pasos vinculada a la terminal | `node atallo.mjs tramitar PE405A --abrir --es` |
 | Preparar una solicitud genérica si no hay trámite específico | `node atallo.mjs preparar PR004A --es` |
@@ -95,9 +114,12 @@ Los formularios compatibles permiten preparar un PDF. Comprueba el modelo, la ed
 
 El [calendario](https://atallo-cli.vercel.app/?vista=calendario#es) usa la hora de Madrid. La vista semanal incluye hoy y los seis días siguientes. Si una fecha cambia, vuelve a descargar el archivo. En [Cambios](https://atallo-cli.vercel.app/?vista=cambios#es) puedes revisar altas, bajas y modificaciones.
 
+**Solo mi radar** filtra las fechas y los cambios. También puedes suscribirte a un tema público desde el calendario (`.ics`) o el historial (Atom). Tu lector decide cuándo consultar la suscripción. Los recordatorios personales solo se incluyen en las descargas que los seleccionan.
+
 ```sh
 node atallo.mjs calendario --dias=7 --tipo=cierre --es --ics > cierres.ics
-node atallo.mjs cambios --es --json
+node atallo.mjs calendario --radar --ics --alarma=3 --es > radar.ics
+node atallo.mjs cambios --codigos=VI406M,BS427A --desde=2026-12-27 --es --json
 node atallo.mjs archivo "formación" --es
 ```
 
@@ -109,6 +131,7 @@ node atallo.mjs archivo "formación" --es
 - **Actualizar.** La web comprueba el catálogo automáticamente. Para actualizar la copia local, usa `node atallo.mjs actualizar --es`. Las actualizaciones y la consulta de requisitos en línea necesitan Python 3.9 o posterior e Internet.
 - **Sin conexión.** En macOS o Linux, ejecuta `ATALLO_OFFLINE=1 node atallo.mjs web --es`. En PowerShell, define `$env:ATALLO_OFFLINE='1'` antes de ejecutar `node atallo.mjs web --es`. Después, usa `Remove-Item Env:ATALLO_OFFLINE`.
 - **Privacidad.** El perfil opcional se borra al cerrar o recargar la pestaña. Los archivos descargados, el portapapeles y el historial de la terminal pueden conservar datos. No compartas el enlace privado de la terminal.
+- **Seguimiento.** El estado lo marcas tú. Atallo no entra en tu expediente ni envía alertas en segundo plano. La terminal guarda su propio radar en `.atallo/radar.json`. El navegador solo lo conserva entre sesiones si tú lo activas. Ambos se pueden borrar [por separado](docs/radar.md#privacidad-y-borrado).
 
 <a name="developer-reference"></a>
 <a name="sources-and-credits"></a>

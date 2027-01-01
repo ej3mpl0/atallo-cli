@@ -21,6 +21,8 @@ La pregunta «¿Dónde quieres pescar?» permite elegir una licencia por número
 
 ### Respuestas JSON
 
+Para guardar una selección local o generar listas, consulta los [comandos de Radar y recorridos](radar.md#terminal). Con `--json`, `ayudas` devuelve `kind: "aids"`, `recorridos` enumera las rutas con `kind: "journeys"` y `recorrido vivienda` devuelve `kind: "journey"`. `questions` contiene las preguntas pendientes y `items` las fichas. El motivo se expresa en `why` y la comprobación en `verify`. `reference` identifica opciones de solo consulta. `radar --json` incluye el progreso personal y debe tratarse como privado.
+
 ```sh
 node atallo.mjs tramitar PE405A --es --json
 node atallo.mjs ficha MT806A --es --json
@@ -49,7 +51,7 @@ El servidor [MCP](https://modelcontextprotocol.io/) usa la entrada y salida est�
 | `atallo_procedure` | `{"code":"PE405A","lang":"es"}` | Pasos, enlaces oficiales y formularios disponibles. |
 | `atallo_prepare` | `{"code":"PR004A","lang":"es"}` | Lista en blanco y borrador de una solicitud genérica. |
 | `atallo_calendar` | `{"days":7,"type":"end","lang":"es"}` | Cierres en siete días, en hora de Madrid. |
-| `atallo_changes` | `{"limit":3,"lang":"es"}` | Altas, bajas y modificaciones detectadas. |
+| `atallo_changes` | `{"codes":["VI406M","BS427A"],"since":"2026-12-27","lang":"es"}` | Altas, bajas y modificaciones por códigos y desde una fecha de Madrid, ambos filtros opcionales. |
 | `atallo_archive` | `{"query":"formación","lang":"es"}` | Convocatorias anteriores de códigos ausentes de la guía actual. |
 
 `lang` acepta `gl`, el valor predeterminado, y `es`. Las consultas de búsqueda, calendario, cambios y archivo aceptan `limit` de 1 a 20, con 5 por defecto, y `offset` desde 0. Comprueba `total` antes de dar una lista por completa. Para el calendario escoge `month` (`AAAA-MM`) o `days` (1 a 366, incluido hoy). Puedes filtrar por apertura (`start`) o cierre (`end`).
@@ -64,6 +66,8 @@ El servidor [MCP](https://modelcontextprotocol.io/) usa la entrada y salida est�
 | `procedure` | Revisa la ficha, los requisitos, el plazo y la fuente oficial. |
 | `shortcut` | Indica qué organismo presta el servicio y enlaza su página. |
 | `archived` | Trata la referencia como histórica. Busca una convocatoria actual por tema. |
+| `calendar` | Lee `events`, `total` y los filtros `days` y `type` cuando aparezcan. Incluye hasta diez fechas. Usa `atallo_calendar` para paginar. |
+| `explore` | Ofrece el enlace `url` a la sección indicada por `view` y, si existe, `route`. El cuestionario y el Radar de la persona permanecen en la web. |
 | `not_found` | Prueba una formulación más breve o pide el nombre oficial del trámite. |
 
 `atallo_compare` y `node atallo.mjs comparar … --json` rechazan códigos ausentes, repetidos o históricos. Omiten los enlaces de presentación. Una coincidencia no demuestra que cumplas los requisitos.
@@ -101,13 +105,19 @@ node atallo.mjs calendario --dias=7 --tipo=cierre --es --ics > cierres.ics
 node atallo.mjs calendario 2027-01 --tipo=apertura --buscar=alquiler --es --json
 node atallo.mjs calendario 2026-12 --es --json
 node atallo.mjs calendario --es --ics > fechas.ics
+node atallo.mjs calendario --tema=vivienda --dias=30 --ics --alarma=3 --es > vivienda.ics
+node atallo.mjs calendario --radar --tipo=recordatorio --es --json
 node atallo.mjs cambios --es --json
+node atallo.mjs cambios --codigos=VI406M,BS427A --desde=2026-12-27 --es --json
 node atallo.mjs archivo "formación" --es
 ```
 
 - **Calendario.** Filtra por fecha, título o código. La vista semanal incluye hoy en Madrid y los seis días siguientes. **En plazo hoy** exige fechas conocidas de inicio y fin. Una apertura antigua no se repite automáticamente. Si no consta el cierre, comprueba la convocatoria.
 - **Exportación.** **Descargar .ics** guarda la selección y **Guardar fechas .ics** guarda un trámite. La opción `--ics` ignora `--limite`. Las horas se exportan en UTC y las fechas sin hora fiable, como eventos de todo el día. Repite la descarga si hay cambios.
 - **Cambios.** Las fechas indican cuándo Atallo detectó la novedad. Una baja significa que el código desapareció de la guía. No prueba que haya vencido el plazo. El historial puede omitir cambios ocurridos entre comprobaciones.
+- **Filtros.** `--codigos` acepta de 1 a 100 códigos públicos distintos. `--desde` incluye el día indicado en Madrid. `partial` avisa si faltan días al principio. La CLI agrupa por comprobación. MCP devuelve cambios individuales, con `codes` y `since` como filtros. En ambas vías, `since` en la respuesta indica el inicio disponible.
+- **Documentos.** Las revisiones detectan cambios de edición, plazos, canales, modelos y anexos. Para comparar anexos se necesita la misma edición y ambos índices disponibles. El orden, los espacios y la fecha de descarga se ignoran. El historial anterior sigue siendo legible y puede carecer de esos detalles.
+- **Suscripciones.** `GET` y `HEAD` admiten `/axenda/{tema}-{idioma}.ics` y `/novas/{tema}-{idioma}.atom`. Los temas son `todo`, `vivenda`, `emprego`, `familia`, `educacion`, `empresa` y `rural`, con idiomas `gl` y `es`. Atallo conserva los UID por código, edición y tipo de fecha. Las retiradas de eventos futuros que constan en el historial generan `STATUS:CANCELLED`. Los recordatorios y alarmas personales se excluyen. [Detalles y privacidad](radar.md#calendario-y-novedades).
 - **Catálogo → Anteriores.** Muestra la última referencia cerrada o retirada de cada código ausente de la guía actual. `archivo` es un alias de `arquivo`. Las fichas históricas son de solo lectura (`archived: true`). Una ficha actual tiene prioridad.
 
 ## Formularios y PDF
@@ -123,6 +133,8 @@ Para continuar, abre el mismo formulario, elige **Retomar un PDF guardado** y se
 Las plantillas con huella SHA-256 conocida pueden abrirse sin conexión si ya las guardaste. **Abrir un PDF propio** admite campos de texto AcroForm compatibles. Rechaza documentos firmados o cifrados, formularios XFA y PDF con acciones. Conserva el original y vuelve a comprobar los modelos cuando abra la convocatoria.
 
 ## API local
+
+Los cuestionarios y el Radar del navegador funcionan en el cliente. El permiso **Recordar en este navegador** habilita la clave `atallo.radar.v1` en el almacenamiento local de ese origen. El servidor no sirve `.atallo/radar.json`. Los ocho métodos de MCP consultan información pública y no leen el seguimiento personal.
 
 Usa un equipo de confianza y mantén el servidor en `127.0.0.1`. Las respuestas, el perfil opcional y los PDF seleccionados permanecen en la pestaña. La API local recibe el código y los pasos marcados si vinculas una sesión. Para recuperar requisitos o modelos se usan identificadores públicos de trámite y edición, idioma y, cuando hace falta, el número de documento.
 
@@ -153,7 +165,7 @@ La web y la aplicación local comprueban si toca actualizar el catálogo al pasa
 
 ### Vercel y GitHub
 
-Importa la raíz del proyecto en Vercel con el ajuste **Other**. [vercel.json](../vercel.json) sirve [web/](../web/) sin instalar dependencias ni compilar. Las tipografías, imágenes, lectores de PDF y descargas son archivos estáticos. La API y las sesiones de la terminal solo funcionan en local.
+Importa la raíz del proyecto en Vercel con el ajuste **Other**. [vercel.json](../vercel.json) ejecuta `node scripts/calendarios.mjs` sin instalar dependencias y sirve [web/](../web/). El script crea 14 calendarios y 14 canales Atom en `web/axenda/` y `web/novas/` a partir del catálogo e historial públicos. Si publicas en otro servidor estático, ejecuta la misma orden después de actualizar los datos y sirve `.ics` como `text/calendar` y `.atom` como `application/atom+xml`. La API y las sesiones de la terminal solo funcionan en local.
 
 El [flujo de actualización](../.github/workflows/catalogue.yml) comprueba cada quince minutos si corresponde renovar el catálogo. Las [ejecuciones programadas](https://docs.github.com/es/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) pueden retrasarse. Quien administra el repositorio puede ejecutar [Refresh Xunta catalogue](https://github.com/ej3mpl0/atallo-cli/actions/workflows/catalogue.yml) en `main` para forzar una comprobación.
 
@@ -166,10 +178,15 @@ Ejecuta estas órdenes desde la raíz. En Windows, usa `python` en lugar de `pyt
 ```sh
 node --test
 node comparar.mjs
+node scripts/revisar-guias.mjs --es
 python3 -B -m unittest discover -s scripts
 ```
 
 Las pruebas cubren búsquedas, sesiones, PDF, plazos, iCalendar, actualizaciones, historial, descargas, publicación estática y MCP por `stdio`. `comparar.mjs` mide la ordenación de los resultados con [consultas sintéticas](../consultas.json) frente a una búsqueda por título y código. Para evaluar el uso con personas, consulta el [plan de adopción](adopcion.md).
+
+`scripts/revisar-guias.mjs --json` identifica las guías que necesitan revisión por cambios de edición, fechas ausentes o novedades posteriores. Lee los archivos de `web/` y cuenta por separado las fichas con anexos sin fecha de revisión documental.
+
+La prueba opcional `node scripts/proba-radar.mjs` usa Playwright y Chromium con un catálogo de prueba. Comprueba los recorridos, descargas, suscripciones, almacenamiento bloqueado y cambios entre pestañas. Si tienes Chromium instalado, define `CHROMIUM_PATH` con la ruta del ejecutable. Puedes instalar las herramientas de prueba con `npm install --no-save --package-lock=false playwright` y `npx playwright install chromium`. Los usuarios de Atallo no necesitan estas dependencias.
 
 Si trabajas con Git, actualiza el proyecto con `git pull --ff-only`. Las órdenes siguientes escriben en `web/` y pueden tardar varios minutos.
 

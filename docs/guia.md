@@ -11,9 +11,21 @@ Atallo é unha guía independente para atopar trámites de Galicia. Na web podes
 3. En **Que preciso?** revisa a lista de preparación. Abre a ficha oficial para confirmar todos os requisitos, os documentos e a canle de presentación.
 4. **Copiar ligazón á guía** copia só o código público e o idioma. Ao abrir a ligazón poderá aparecer a edición máis recente dese código. Para citar unha convocatoria concreta, comparte a ficha oficial coa súa edición.
 
+## Que axudas podo solicitar?
+
+Escolle os ámbitos que che interesen. Podes saltar preguntas e volver atrás. Cada proposta indica por que aparece e que che falta confirmar. A administración comproba os requisitos. Compara o prazo xeral da convocatoria co prazo persoal, por exemplo, despois dun nacemento.
+
+En **Percorridos guiados** escolle vivenda, nacemento, desemprego ou dependencia. Marca as xestións e os pasos que queiras preparar. Podes descargar a lista ou as datas, e premer **Seguir selección**.
+
+## Quero seguir unha solicitude
+
+En **Radar → O meu progreso** marca o estado e anota unha data. Se xa presentaches a solicitude, utiliza a ligazón á sede para consultar o expediente. Atallo non accede á túa conta. Activa **Lembrar neste navegador** só nun equipo de confianza. En **Con cambios** revisa as diferenzas e preme **Marcar como revisado** cando comprobes a fonte oficial.
+
 ## Quero revisar os prazos cada semana
 
 Entra en **Peches en 7 días**. A listaxe inclúe hoxe e os seis días seguintes, en hora de Madrid. Filtra por código ou por palabras do título. **Descargar .ics** garda as datas da selección. Se cambia o prazo, volve comprobar a sede e actualiza a túa axenda. O ficheiro é unha copia fixa.
+
+Para recibir actualizacións, escolle un tema no calendario e engade a ligazón á túa aplicación. En **Cambios** podes copiar a ligazón para un lector Atom. As subscricións públicas deixan fóra a selección do Radar e os recordatorios persoais.
 
 ## Atallo en dos minutos
 
@@ -27,6 +39,11 @@ Entra en **Peches en 7 días**. A listaxe inclúe hoxe e os seis días seguintes
 | Me piden un documento que falta | `Subsanar una solicitud` | Sigue el requerimiento de tu expediente y su plazo individual. Conserva el justificante. |
 | Me he quedado en paro | `Me he quedado en paro` | Emprego Galicia gestiona la demanda. El SEPE publica la información sobre prestaciones y subsidios. |
 | Quiero revisar los plazos | Botón **Cierres en 7 días** | Incluye hoy y los seis días siguientes en Madrid. Filtra por título o código y descarga la selección en `.ics`. |
+| Quiero saber qué podría solicitar | `¿Qué ayudas puedo solicitar?` | Elige ámbitos, contesta lo que sepas y abre las fuentes de las opciones que te interesen. |
+| Necesito ordenar varias gestiones | `Recorrido de nacimiento` | Selecciona los trámites, marca pasos y descarga una lista. |
+| Quiero recordar cuándo actuar | `Mi radar` | Pulsa **Seguir** junto a una ficha. En **Mi progreso** anota un recordatorio. El estado lo indicas tú. |
+
+[Ejemplo de Radar, recorridos y suscripciones](radar.md)
 
 **Copiar enlace a la guía** comparte el código y el idioma. Puede abrir una edición más reciente. Para que otra persona vea exactamente la misma convocatoria, copia la URL de la ficha oficial. Los enlaces privados que genera `tramitar` sirven para una sesión con tu terminal y deben permanecer en tu equipo.
 
@@ -37,7 +54,7 @@ Atallo ayuda a preparar una solicitud. La administración determina si cumples l
 Las funciones disponibles en la web pública dependen de la versión desplegada. En esta versión, con Node.js 22 o 24, descomprime el proyecto y abre una terminal donde esté `atallo.mjs`.
 
 ```sh
-node atallo.mjs web --es
+node atallo.mjs web --es --puerto=4198
 ```
 
 Abre la dirección `127.0.0.1` que muestra la terminal. Añade la ruta a continuación del puerto. Puedes quitar `#es` para leer en gallego.
@@ -45,6 +62,11 @@ Abre la dirección `127.0.0.1` que muestra la terminal. Añade la ruta a continu
 | Para abrir | Ruta |
 | --- | --- |
 | Ayudas al alquiler | `/?vista=alugueiro#es` |
+| Cuestionario de ayudas | `/?vista=axudas#es` |
+| Recorridos guiados | `/?vista=percorridos#es` |
+| Una situación concreta | `/?vista=vivenda#es`, `/?vista=nacemento#es`, `/?vista=desemprego#es` o `/?vista=dependencia#es` |
+| Mi radar | `/?vista=radar#es` |
+| Calendario y cambios | `/?vista=calendario#es` o `/?vista=cambios#es` |
 | Cierres en siete días | `/?vista=peches#es` |
 | Una subsanación | `/?chat=EMENDA#es` |
 | Título de familia numerosa | `/?chat=BS423A#es` |
@@ -54,11 +76,14 @@ Si prefieres la terminal, prueba estas consultas desde la misma carpeta.
 ```sh
 node atallo.mjs orientar "Axudas ao alugueiro"
 node atallo.mjs comparar PR212A PR212D --es
+node atallo.mjs axudas --interactivo
+node atallo.mjs recorrido nacimiento --es --txt
+node atallo.mjs radar --es
 node atallo.mjs calendario --dias=7 --tipo=cierre --es
 node atallo.mjs calendario --dias=7 --tipo=peche --ics > peches.ics
 ```
 
-`orientar` y `comparar` son locales. El resto de la CLI puede actualizar la copia automáticamente. Para pedir una comprobación manual, usa `node atallo.mjs actualizar` con Python 3.9 o posterior e Internet. Consulta las [opciones sin conexión](../README.md#datos-y-privacidad).
+`orientar`, `comparar`, `ayudas`, `recorridos` y `radar` usan la copia local. Otros comandos pueden actualizarla automáticamente. Para pedir una comprobación manual, usa `node atallo.mjs actualizar` con Python 3.9 o posterior e Internet. Consulta las [opciones sin conexión](../README.md#datos-y-privacidad).
 
 ## Atallo con un asistente
 

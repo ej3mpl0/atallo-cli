@@ -48,4 +48,6 @@ La fecha de los datos es `sourceDate`. `checkedAt` es la última comprobación c
 
 ## Fuentes
 
+La versión del repositorio admite `atallo_changes` con `{"codes":["VI406M","BS427A"],"since":"2026-12-27","lang":"es"}`. Usa entre uno y cien códigos públicos distintos. Las versiones anteriores pueden ofrecer solo el filtro `query`. Comprueba los argumentos que anuncia la instalación. El historial no contiene las marcas ni los recordatorios de Radar.
+
 [Atallo](https://github.com/ej3mpl0/atallo-cli) es un proyecto independiente. Incluye datos normalizados y combinados de la [Guía de procedimientos y servicios de la Xunta de Galicia](https://abertos.xunta.gal/catalogo/administracion-publica/-/dataset/0035/guia-procedementos-servizos-xunta-galicia), a partir de los RDF en [gallego](https://www.xunta.gal/eservizos/-/rdf/) y [castellano](https://www.xunta.gal/es/eservizos/-/rdf/). Los datos adaptados se distribuyen bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Horarios, enlaces y formularios proceden de la [sede electrónica](https://sede.xunta.gal/gl/guia-de-procedementos-e-servizos).
