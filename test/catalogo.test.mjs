@@ -64,16 +64,31 @@ test('Distingue presentación, anexos e edición do modelo nas dúas linguas',()
 })
 test('Adapta a entrega á canle de cada convocatoria e conserva o destino na descarga',()=>{
   const t=(es,gl)=>gl
+  // Casos fixos de v1.1.0: a guía diaria retira as convocatorias pechadas.
+  const dia='2026-12-27',hora='12:00'
+  const casos={
+    BS423A:{year:'2015',start:'2015-08-24',direct:true},
+    IG534D:{year:'2026',start:'2026-01-26',end:'2026-12-30',paper:false,serviceUrl:'https://spiga-sede.igape.es/'},
+    PE405A:{year:'2009',start:'2009-09-25',serviceUrl:'https://sipmar.xunta.gal/sipmar/publico/formulario/PE405A'},
+    BS401F:{year:'2011',start:'2011-09-13',formUrl:'https://sede.xunta.gal/doc-invia/rest/anexos/137232'},
+    MR443A:{year:'2026',start:'2026-01-16'},
+    IG302A:{year:'2015',start:'2015-11-16'}
+  }
   const proba=id=>{
-    const f=engine.ficha(id,'gl')
-    const reg=catalogo.items.find(r=>r.id===id)
-    const c=resolver(f,reg,servizos[id],catalogo.date)
+    const {year,start,end='',direct=false,paper=true,serviceUrl='',formUrl=''}=casos[id]
+    const reg={id,year,pub:'1',start,end,direct,gl:{title:id},es:{title:id}}
+    const extra={year,pub:'1',paper,gl:{serviceUrl,formUrl}}
+    const f=motor({date:dia,items:[reg]},[]).ficha(id,'gl',dia,hora)
+    const c=resolver(f,reg,extra,dia,hora)
     return {f,c,fin:comoRematar(f,c,t).join(' '),txt:texto({...f,startUrl:c.ruta,steps:pasos(f,c,t)})}
   }
   assert.match(proba('BS423A').fin,/Expedientes/)
   const portal=proba('IG534D')
   assert.match(portal.fin,/spiga-sede\.igape\.es/)
   assert.ok(portal.txt.includes(portal.c.ruta))
+  const mar=proba('PE405A')
+  assert.match(mar.fin,/SIPMAR/)
+  assert.ok(mar.txt.includes(casos.PE405A.serviceUrl))
   const papel=proba('BS401F')
   assert.ok(papel.c.modelo&&!papel.c.ruta)
   assert.match(papel.fin,/modelo oficial en branco/)
@@ -83,7 +98,9 @@ test('Adapta a entrega á canle de cada convocatoria e conserva o destino na des
     assert.match(str,/póliza/)
     assert.doesNotMatch(str,/asin[a-z]+|xustificante de rexistro/i)
   }
-  assert.doesNotMatch(proba('IG302A').fin,/modelo en branco|Expedientes/)
+  const ficha=proba('IG302A')
+  assert.match(ficha.fin,/ficha oficial/)
+  assert.doesNotMatch(ficha.fin,/modelo en branco|Expedientes/)
 })
 test('Desactiva modelos, oficinas e ligazóns a servizos de convocatorias fóra de prazo',()=>{
   const id='BS423A',f=engine.ficha(id,'es'),reg=catalogo.items.find(r=>r.id===id)

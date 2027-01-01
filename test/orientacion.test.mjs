@@ -244,6 +244,62 @@ test('A linguaxe cotiá dun requirimento conserva o expediente e o prazo individ
     assert.equal(orientar(bundled,q,'es').kind,'not_found',q)
 })
 
+// Exemplos fixos para que unha baixa no catálogo diario non mude a proba.
+const seguimento=copia([
+  convocatoria('BS423A','Título de familia numerosa',{start:'2015-08-24',end:''}),
+  convocatoria('BS403B','Tarxeta Benvida'),e
+])
+
+test('Un código non converte o seguimento ou a lectura dun aviso nunha solicitude nova',()=>{
+  for(const [q,lang,id] of [
+    ['Quiero consultar mi expediente BS423A','es','EXPEDIENTES'],
+    ['Ya presenté la solicitud BS423A. ¿Cómo va mi expediente?','es','EXPEDIENTES'],
+    ['Ya he solicitado la ayuda VI482E. ¿Cómo consulto su estado?','es','EXPEDIENTES'],
+    ['Como vai a solicitude BS423A?','gl','EXPEDIENTES'],
+    ['Xa presentei a solicitude BS423A e quero ver o estado do expediente','gl','EXPEDIENTES'],
+    ['Me ha llegado una notificación de BS423A','es','NOTIFICA'],
+    ['Quiero abrir la notificación de BS423A','es','NOTIFICA'],
+    ['Consultar unha notificación da Xunta BS423A','gl','NOTIFICA'],
+    ['Recibín unha notificación de BS423A','gl','NOTIFICA'],
+    ['A Xunta envioume unha notificación por BS423A','gl','NOTIFICA']
+  ]){
+    const r=orientar(seguimento,q,lang)
+    assert.equal(r.kind,'shortcut',q)
+    assert.equal(r.id,id,q)
+    assert.equal(r.url,seguimento.engine.ficha(id,lang).url,q)
+    assert.equal(r.startUrl,null,q)
+    assert.equal(r.formUrl,null,q)
+    assert.equal(r.deadlineStatus,'not_applicable',q)
+  }
+})
+
+test('O seguimento con código respecta a fase, o organismo e as preguntas ambiguas',()=>{
+  for(const [q,lang,id] of [
+    ['Consultar los requisitos de BS423A','es','BS423A'],
+    ['¿Dónde indico el domicilio de notificación en BS423A?','es','BS423A'],
+    ['¿Tengo que indicar la dirección de notificación en BS423A?','es','BS423A'],
+    ['Como indico o estado civil na solicitude BS423A?','gl','BS423A'],
+    ['Ver as opcións de notificación na solicitude inicial BS423A','gl','BS423A'],
+    ['Que documentos preciso para pedir BS423A?','gl','BS423A'],
+    ['Me llegó una notificación para subsanar BS423A','es','EMENDA'],
+    ['Recibín unha notificación para xustificar a axuda VI482E','gl','XUSTIFICAR']
+  ])assert.equal(orientar(seguimento,q,lang).id,id,q)
+  for(const q of ['Consultar el estado de mi solicitud BS423A del INSS',
+    'Recibín unha notificación do concello BS423A','Consultar mi expediente ZZ999Z'])
+    assert.equal(orientar(seguimento,q,'gl').kind,'not_found',q)
+  for(const [q,lang,expected] of [
+    ['Me llegó una notificación y quiero responder a BS423A','es',['NOTIFICA','EMENDA']],
+    ['Quero ver o expediente e as notificacións de BS423A','gl',['EXPEDIENTES','NOTIFICA']],
+    ['Quiero ver la notificación y el expediente de BS423A','es',['EXPEDIENTES','NOTIFICA']],
+    ['Consultar mi expediente BS423A o BS403B','es',['BS423A','BS403B']]
+  ]){
+    const r=orientar(seguimento,q,lang)
+    assert.equal(r.kind,'clarify',q)
+    assert.deepEqual(ids(r.items),expected,q)
+    assert.ok(r.items.every(i=>!i.startUrl),q)
+  }
+})
+
 test('Citas, nacemento e certificado familiar distinguen a necesidade e o organismo',()=>{
   for(const [q,id] of [['Cita co pediatra','CITASERGAS'],['Cita en mi centro de salud','CITASERGAS'],
     ['Cita en oficina de empleo','CITAEMPREGO'],['Cita na oficina de emprego','CITAEMPREGO']])

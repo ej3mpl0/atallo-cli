@@ -1,10 +1,23 @@
 import {esPesca,entender} from './pesca.mjs'
 import {normal,aluguer,axuda} from './lingua.mjs'
 
+// Conservar a intención ao engadir un código coñecido. A mera mención
+// dun campo de notificación ou do estado civil non implica seguimento.
+function seguimentoConCodigo(texto){
+  const expediente=/\b(?:consultar|consulto|ver|vexo|veo|abrir|revisar) (?:(?:el|o|mi|meu|o meu|un) )?expediente\b/.test(texto)||
+    /\b(?:como vai?|(?:estado|seguimiento|seguimento) (?:del?|do|da)) (?:(?:el|o|la|a|mi|meu|mina|o meu|a mina) )?(?:expediente|solicitude?|[a-z]{2}\d{3}[a-z])\b/.test(texto)||
+    /\b(?:presentei?|presentad[ao]|solicitei?|solicitad[ao])\b/.test(texto)&&/\b(?:ver|consultar|consulto) (?:el |o |su |seu |o seu )?estado\b/.test(texto)
+  const aviso=/\b(?:recibin?|recibido|llego|llegado|chegou|envioume|tengo|teno|consultar|consulto|abrir|abro|leer|ler|ver|vexo|veo|revisar) (?:(?:la|a|las|as|mi|a mina|una|unha) )?notificacion(?:s|es)?\b/.test(texto)
+  if(expediente&&aviso||expediente&&/\b(?:y|e|o|ou) (?:las |as |la |a )?notificacion(?:s|es)?\b/.test(texto)||
+    aviso&&/\b(?:y|e|o|ou) (?:el |o |mi |o meu )?expediente\b/.test(texto))return 'seguimento'
+  if(expediente)return 'expediente'
+  if(aviso)return 'aviso'
+}
+
 // Unha petición de documentos pode ser unha emenda, unha xustificación
 // ou outra acción sobre un expediente. Non abrir unha nova solicitude
 // só porque a persoa lembre o código do procedemento orixinal.
-export function accionExpediente(texto){
+export function accionExpediente(texto,{conCodigo=false}={}){
   const emenda=/\b(?:subsan\w*|emenda\w*|enmenda\w*|enmienda\w*)\b/.test(texto)
   const aviso=/\b(?:requerimiento|requirimento|notificaci\w*)\b/.test(texto)
   const pedido=/\b(?:me (?:han |estan )?(?:pedido|pide\w*|pedi\w*|solicita\w*|requir\w*)|pidenme|pideme|pediu\w*|pediron\w*|solicitanme|solicitoume|xunta (?:te |che )?(?:pide\w*|solicita\w*))\b/.test(texto)
@@ -14,8 +27,9 @@ export function accionExpediente(texto){
       pedido&&(papeis||/\b(?:formulario|xunta|[a-z]{2}\d{3}[a-z])\b/.test(texto)))
   const xustificar=/\b(?:justifica\w*|xustifica\w*)\b/.test(texto)&&
     /\b(?:ayuda|axuda|subvencion|documentacion)\b/.test(texto)&&!/\b(?:justificante|xustificante)\b/.test(texto)
+  const seguimento=conCodigo?seguimentoConCodigo(texto):undefined
   // As instrucións da Xunta non serven para notificacións doutros organismos.
-  if((aviso||emenda||papeis||corrixir||xustificar||/\bexpediente\b/.test(texto))&&
+  if((aviso||emenda||papeis||corrixir||xustificar||seguimento||/\bexpediente\b/.test(texto))&&
     /\b(?:aeat|agencia (?:estatal de administracion )?tributaria|axencia tributaria|hacienda|facenda|sepe|dgt|inss|tgss|seguridad social|seguridade social|mec|ministerio|ayuntamiento|concello)\b/.test(texto)&&
     !/\b(?:xunta|atriga)\b/.test(texto))return 'alleo'
   if(emenda)return 'emenda'
@@ -26,6 +40,7 @@ export function accionExpediente(texto){
     aviso&&/\b(?:respon\w*|contest\w*)\b/.test(texto))return 'requirimento'
   const achegar=/\b(?:falta\w*|aporta\w*|acheg\w*|adjunt\w*|adxunt\w*|anexar|enviar|envio|entreg\w*|subir\w*|subo)\b/.test(texto)
   if(papeis&&(pedido||achegar)&&!/\bque $/.test(texto.slice(0,papeis.index)))return 'documentos'
+  return seguimento
 }
 
 // A pregunta serve para escoller unha xestión, nunca para determinar se a
@@ -53,6 +68,10 @@ export function consultaGuiada(texto,lang,ficha,registros,accion=accionExpedient
   if(accion==='alleo')return {items:[]}
   if(accion==='emenda')return unica('EMENDA')
   if(accion==='xustificar')return unica('XUSTIFICAR')
+  if(accion==='expediente')return unica('EXPEDIENTES')
+  if(accion==='aviso')return unica('NOTIFICA')
+  if(accion==='seguimento')return escoller(t('¿Quieres consultar el expediente o abrir una notificación?',
+    'Queres consultar o expediente ou abrir unha notificación?'),['EXPEDIENTES','NOTIFICA'])
   if(accion==='requirimento')return escoller(t('¿Quieres abrir la notificación o responder a una subsanación?',
     'Queres abrir a notificación ou responder a unha emenda?'),['NOTIFICA','EMENDA'])
   if(accion==='documentos'){
