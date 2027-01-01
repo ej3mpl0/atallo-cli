@@ -39,7 +39,7 @@ const sinonimos={
   TU984E:['casa rural','turismo rural'],
   TU986D:['piso turístico','vivenda turística','vivienda turística','vivenda de uso turístico','vivienda de uso turístico']
 }
-export function motor(data, guides){
+export function motor(data, guides, anterior){
   const cards = new Map(guides.map(x=>[x.id,x]))
   const lookup = new Map()
   const porTitulo = new Map()
@@ -137,7 +137,7 @@ export function motor(data, guides){
       const items=ids.map(id=>({...ficha(id,lang),best:ids.length===1}))
       return ids.length===1?{items}:{items,question:lang==='gl'?'Que código queres consultar?':'¿Qué código quieres consultar?'}
     }
-    const guiada=consultaGuiada(full,lang,ficha,data.items)
+    const guiada=consultaGuiada(full,lang,ficha,data.items,undefined,anterior)
     if(guiada)return guiada
     const items=clasificar(full,lang)
     if(!full||!items.length||items[0].best)return {items}

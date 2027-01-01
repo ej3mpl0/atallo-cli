@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {enlacePublico,motor,normal} from '../web/motor.mjs'
-import {buscarArquivo} from '../web/arquivo.mjs'
+import {buscarArquivo,referencia} from '../web/arquivo.mjs'
 import {calendario,comparar,consultaPublica,detalle,lerCatalogo,lerInicial,orientar} from '../consultas.mjs'
 
 const bundled=lerCatalogo(lerInicial)
@@ -23,6 +23,73 @@ const f=convocatoria('VI482F','Programa del bono de alquiler social')
 const b=convocatoria('VI483B','Renovación de la ayuda al alquiler de vivienda',{year:'2023'})
 const vivenda=copia([e,h,b,f])
 const ids=items=>items.map(i=>i.id)
+
+test('Unha familia non acaba no rexistro de librarías aínda que se retire a convocatoria',()=>{
+  const libros=convocatoria('ED330B','Fondo de libros',{start:'2026-05-19',end:'2026-06-19'})
+  const alta=convocatoria('ED330H','Registro de librerías')
+  const anterior=copia([alta])
+  anterior.anteriores=()=>[libros]
+  anterior.engine=motor(anterior.data,guias,(id,lang)=>referencia(anterior.anteriores(),id,lang))
+  const actual=copia([alta,{...libros,year:'2098',pub:'2',start:'2098-01-01',end:'2098-01-31'}])
+  for(const [lang,pregunta,tenda] of [
+    ['es','Soy una familia y quiero pedir ayuda para libros de texto','Quiero registrar mi librería para las ayudas de libros de texto'],
+    ['gl','Son unha familia e quero pedir a axuda para libros de texto','Quero rexistrar a miña libraría para as axudas de libros de texto']
+  ]){
+    const r=orientar(anterior,pregunta,lang)
+    assert.equal(r.kind,'archived')
+    assert.equal(r.id,'ED330B')
+    assert.ok(!('startUrl' in r)&&!('steps' in r))
+    assert.equal(orientar(copia([alta]),pregunta,lang).kind,'not_found')
+    assert.equal(orientar(anterior,tenda,lang).id,'ED330H')
+    const opciones=orientar(anterior,'Libros de texto',lang)
+    assert.equal(opciones.kind,'clarify')
+    assert.deepEqual(ids(opciones.items),['ED330B','ED330H'])
+    assert.equal(opciones.items[0].archived,true)
+    assert.ok(opciones.items.every(i=>!i.startUrl))
+    const nova=orientar(actual,pregunta,lang)
+    assert.equal(nova.kind,'procedure')
+    assert.equal(nova.pub,'2')
+  }
+})
+
+test('Alugueiro inicial, renovación e fianza distinguen intención e papel',()=>{
+  for(const q of ['No quiero renovar la ayuda al alquiler, es la primera vez',
+    'Non quero renovar a axuda ao alugueiro, é a miña primeira solicitude',
+    'Necesito una nueva ayuda al alquiler','Axuda para pagar o alugueiro sen renovar']){
+    const r=orientar(vivenda,q,'gl')
+    assert.equal(r.kind,'clarify',q)
+    assert.ok(ids(r.items).includes('VI482H')&&!ids(r.items).includes('VI483B'),q)
+  }
+  for(const q of ['Renovar la ayuda al alquiler por primera vez','Non é a primeira vez, quero renovar a axuda ao alugueiro'])
+    assert.equal(orientar(vivenda,q,'gl').id,'VI483B')
+  const fianzas=copia([convocatoria('VI436A','Depósito'),convocatoria('VI436B','Cancelación')])
+  for(const [q,id] of [
+    ['Quiero depositar la fianza del alquiler','VI436A'],['Quero depositar a fianza do alugueiro','VI436A'],
+    ['Quiero cancelar la fianza del alquiler','VI436B'],['Quero cancelar a fianza do alugueiro','VI436B'],
+    ['Mi casero no me devuelve la fianza','FIANZAINQUILINO'],['Son inquilina. Como reclamo a fianza do piso?','FIANZAINQUILINO']
+  ])assert.equal(orientar(fianzas,q,'es').id,id,q)
+  const opciones=orientar(fianzas,'Fianza del alquiler','es')
+  assert.equal(opciones.kind,'clarify')
+  assert.deepEqual(ids(opciones.items),['VI436A','VI436B','FIANZAINQUILINO'])
+  assert.equal(orientar(fianzas,'Fianza alquiler de vehículo','es').kind,'not_found')
+})
+
+test('Unha residencia precisa contexto e un futuro nacemento non implica unha solicitude concreta',()=>{
+  const familia=copia(['MR207A','BS605A','BS210A','BS403B'].map(id=>convocatoria(id,id)))
+  for(const q of ['¿Cómo pido una plaza en una residencia?','Quero unha praza nunha residencia']){
+    const r=orientar(familia,q,'gl')
+    assert.equal(r.kind,'clarify')
+    assert.deepEqual(ids(r.items),['BS210A','BS605A','MR207A'])
+  }
+  assert.equal(orientar(familia,'Plaza en residencia agraria','es').id,'MR207A')
+  assert.equal(orientar(familia,'Estancia temporal nunha residencia de maiores','gl').id,'BS605A')
+  for(const q of ['Vou ser nai','Voy a ser padre','Imos ser pais','Esperamos un bebé']){
+    const r=orientar(familia,q,'gl')
+    assert.equal(r.kind,'clarify',q)
+    assert.deepEqual(ids(r.items),['BS403B','COIDADOMENOR','CERTNACEMENTO'])
+  }
+  assert.equal(orientar(familia,'Vou ser nai. Prestación por nacemento','gl').id,'COIDADOMENOR')
+})
 
 test('Os filtros de calendario e arquivo recoñecen os nomes do alugueiro e conservan os matices',()=>{
   const rows=[

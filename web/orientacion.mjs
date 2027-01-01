@@ -45,9 +45,11 @@ export function accionExpediente(texto,{conCodigo=false}={}){
 
 // A pregunta serve para escoller unha xestión, nunca para determinar se a
 // persoa ten dereito a ela. As datas e as opcións saen da copia consultada.
-export function consultaGuiada(texto,lang,ficha,registros,accion=accionExpediente(texto)){
+export function consultaGuiada(texto,lang,ficha,registros,accion=accionExpediente(texto),anterior){
   const t=(es,gl)=>lang==='es'?es:gl
-  const get=id=>ficha(id,lang)
+  // Só os itinerarios que o indiquen poden recuperar unha referencia antiga.
+  const get=id=>ficha(id,lang)||
+    (['ED330B','ED330H','BS303B','ED306A','MR207A','BS403B'].includes(id)&&anterior?.(id,lang))
   const unica=id=>{
     const f=get(id)
     return {items:f?[{...f,best:true}]:[]}
@@ -103,14 +105,40 @@ export function consultaGuiada(texto,lang,ficha,registros,accion=accionExpedient
       'Queres pedir o certificado ou consultar a prestación?'),['CERTNACEMENTO','COIDADOMENOR'])
     return unica(certificado?'CERTNACEMENTO':'COIDADOMENOR')
   }
-  if((bebe||/^(?:nacimiento|nacemento)(?: de (?:un |unha |una )?(?:bebe|hij[oa]|fill[oa]))?$/.test(texto))&&
+  const futuro=/\b(?:(?:voy a|vou|vamos a|imos) ser (?:madres?|padres?|nai|pai|nais|pais)|(?:espero|esperamos) (?:un |unha |una )?(?:bebe|hij[ao]|fill[ao]))\b/.test(texto)&&
+    !/\b(?:no|non) (?:voy|vou|vamos|imos|espero|esperamos)\b/.test(texto)
+  if((bebe||futuro||/^(?:nacimiento|nacemento)(?: de (?:un |unha |una )?(?:bebe|hij[oa]|fill[oa]))?$/.test(texto))&&
     !aluguer.test(texto)&&!/\b(?:inscri\w*|registr\w*|rexistr\w*|certifica\w*|empadro\w*|dni|sanitari\w*|numerosa|monoparental|seguridad social|seguridade social)\b/.test(texto)){
     const benvida=get('BS403B')
-    if(axuda.test(texto)||/\b(?:benvida|bienvenida)\b/.test(texto))return unica('BS403B')
+    if(axuda.test(texto)&&!futuro||/\b(?:benvida|bienvenida)\b/.test(texto))return unica('BS403B')
     return escoller(benvida?t('¿Necesitas la ayuda de la Xunta, la prestación por nacimiento o el certificado?',
       'Precisas a axuda da Xunta, a prestación por nacemento ou o certificado?'):
       t('¿Buscas la prestación por nacimiento o el certificado?','Buscas a prestación por nacemento ou o certificado?'),
       ['BS403B','COIDADOMENOR','CERTNACEMENTO'])
+  }
+  if(/\b(?:libros? de texto|material escolar|fondo (?:solidario )?(?:de )?libros|fondolibros|vale de libros|axudas? (?:de |para )?libros|ayudas? (?:de |para )?libros)\b/.test(texto)){
+    const familia=/\b(?:familias?|madres?|padres?|nai|pai|nais|pais|tutor\w*|alumn\w*|hij[oa]s?|fill[oa]s?|cole\w*|primaria|eso|escolariz\w*|fondolibros)\b/.test(texto)
+    const tenda=/\b(?:librerias?|librarias?|establec[ei]mentos?|punto de (?:venta|venda))\b/.test(texto)
+    if(familia&&!tenda)return unica('ED330B')
+    if(tenda&&!familia)return unica('ED330H')
+    return escoller(t('¿Buscas la ayuda para el alumnado o el registro de una librería?',
+      'Buscas a axuda para o alumnado ou o rexistro dunha libraría?'),['ED330B','ED330H'])
+  }
+  if(/\bresidencias?\b/.test(texto)&&/\b(?:plazas?|prazas?|ingres\w*|estancias?|mayores|maiores|estudiant\w*|estudant\w*|ancian\w*)\b/.test(texto)&&
+    !/\b(?:fiscal|extranjer\w*|estranxeir\w*|permisos?|certificado|autorizacion|empadro\w*|trabajo|traballo|animal\w*)\b/.test(texto)){
+    if(/\b(?:agrari\w*|agacal|cfea)\b/.test(texto))return unica('MR207A')
+    if(/\b(?:juvenil\w*|xuvenil\w*)\b/.test(texto))return unica('BS303B')
+    if(/\b(?:escolar\w*|docente\w*)\b/.test(texto))return unica('ED306A')
+    if(/\b(?:mayor(?:es)?|maior(?:es)?|ancian\w*|dependencia|discapacidad\w*|abuel\w*|avo\w*|xeriatric\w*|geriatric\w*)\b/.test(texto)){
+      if(/\b(?:temporal|temporais|temporales)\b/.test(texto))return unica('BS605A')
+      if(/\btraslado\b/.test(texto))return unica('BS604A')
+      return escoller(t('¿Necesitas valorar la dependencia, una estancia temporal o un traslado?',
+        'Precisas valorar a dependencia, unha estadía temporal ou un traslado?'),['BS210A','BS605A','BS604A'])
+    }
+    if(/\b(?:estudiant\w*|estudant\w*|alumn\w*|universitari\w*)\b/.test(texto))
+      return escoller(t('¿Para qué tipo de centro buscas plaza?','Para que tipo de centro buscas praza?'),['BS303B','ED306A','MR207A'])
+    return escoller(t('¿Es una residencia para mayores o personas dependientes, o para estudiantes?',
+      'É unha residencia para maiores ou persoas dependentes, ou para estudantes?'),['BS210A','BS605A','BS303B','ED306A','MR207A'])
   }
   if(/\bchave365\b/.test(texto)){
     if(/\b(?:olvid\w*|esquec\w*|recuper\w*|regener\w*|rexener\w*|non lembro|non recordo|no recuerdo|perdi\w*)\b/.test(texto))
@@ -172,11 +200,29 @@ export function consultaGuiada(texto,lang,ficha,registros,accion=accionExpedient
     return programasDoPortal(t('¿Qué ayuda para comprar vivienda buscas?','Que axuda para mercar vivenda buscas?'),
       r=>r.id.startsWith('VI'),s=>compra.test(s)&&/\b(?:viviendas?|vivendas?)\b/.test(s),'COMPRAVIVENDA')
   }
+  if(/\bfianzas?\b/.test(texto)&&(alugando||/\b(?:arrendamento|arrendamiento|inquilin\w*|caseir\w*|caser[ao]|arrendador\w*|arrendatari\w*|igvs|piso|vivi?enda)\b/.test(texto))&&
+    !/\b(?:vehiculo\w*|maquinaria|turist\w*|hotel\w*|vacacion\w*|vacanz\w*)\b/.test(texto)){
+    const inquilino=/\b(?:soy|son|como) (?:el |la |o |a )?(?:inquilin\w*|arrendatari\w*)\b/.test(texto)||
+      /\b(?:me (?:devuelv\w*|devol\w*)|mi caser[ao]|meu caseiro|mina caseira|reclamar\w*)\b/.test(texto)
+    const depositar=/\b(?:deposit\w*|ingresar|constituir)\b/.test(texto)
+    const cancelar=/\b(?:cancel\w*|retirar)\b/.test(texto)
+    if(inquilino&&!cancelar&&!depositar)return unica('FIANZAINQUILINO')
+    if(!inquilino&&depositar!==cancelar)return unica(depositar?'VI436A':'VI436B')
+    if(!inquilino&&/\b(?:devolucion|recuper\w*)\b/.test(texto)&&/\b(?:igvs|arrendador\w*|propietari\w*)\b/.test(texto))return unica('VI436B')
+    return escoller(t('¿Quieres depositar o cancelar la fianza en el IGVS, o pedir la devolución a quien te alquila la vivienda?',
+      'Queres depositar ou cancelar a fianza no IGVS, ou pedir a devolución a quen che aluga a vivenda?'),
+      ['VI436A','VI436B','FIANZAINQUILINO'])
+  }
   if((alugando||compartido)&&/\b(?:parcela\w*|predio\w*|local(?:es)?|locais|(?:bajo|baixo) comercial|fianza\w*|pension\w*|turist\w*|hotel\w*|vacacion\w*|vacanz\w*|garaje|garaxe|vehiculo\w*|maquinaria)\b/.test(texto)){
     // As axudas ao alugueiro da vivenda habitual non serven para outros usos.
     return {items:[]}
   }
-  const renovar=/\b(?:renov\w*|renuev\w*|prorroga\w*)\b/.test(texto)&&
+  const primeira=/\b(?:primera|primeira) (?:vez|solicitude?|axuda|ayuda)\b/.test(texto)&&
+    !/\b(?:renov\w*|renuev\w*)\b.*\bpor (?:primera|primeira) vez\b/.test(texto)&&
+    !/\b(?:no es|non e) (?:(?:la|a|mi|mina|a mina) )?(?:primera|primeira)\b/.test(texto)
+  const inicial=primeira||/\b(?:no|non|sin|sen) (?:(?:quiero|quero|necesito|preciso|es|e|voy a|vou|busco|una|unha) ){0,2}(?:renov\w*|renuev\w*|prorroga\w*)\b/.test(texto)||
+    /\b(?:solicitude? (?:inicial|nueva|nova)|(?:nueva|nova) (?:solicitude?|ayuda|axuda))\b/.test(texto)
+  const renovar=!inicial&&/\b(?:renov\w*|renuev\w*|prorroga\w*)\b/.test(texto)&&
     !/\b(?:renov\w*|renuev\w*|prorroga\w*) (?:(?:el|o|mi|meu|un|del|do) )?contrato\b/.test(texto)
   if(habitacion||compartido&&axuda.test(texto)||alugando&&(axuda.test(texto)||
     /\b(?:pagar|pagar?l[oa]s?|emancipa\w*|social)\b/.test(texto)||renovar&&/\bplan\b/.test(texto))){
@@ -192,7 +238,7 @@ export function consultaGuiada(texto,lang,ficha,registros,accion=accionExpedient
       if(anos&&!titulo.includes(anos)||buscaBonoMozo&&!bonoMozo(titulo))continue
       const tipo=/\brenova\w*/.test(titulo)?'renovar':/\bbono\b.*\bsocial\b/.test(titulo)?'social':
         /\bemancipa\w*/.test(titulo)?'emancipacion':'outro'
-      programas.push({id:reg.id,tipo})
+      if(!inicial||tipo!=='renovar')programas.push({id:reg.id,tipo})
     }
     const pedidos=[]
     if(renovar)pedidos.push('renovar')

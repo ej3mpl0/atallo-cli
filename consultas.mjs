@@ -4,7 +4,7 @@ import {motor,texto,situacion,guiaURL,horaValida,normal,horaMadrid} from './web/
 import {precisaActualizar} from './actualidade.mjs'
 import {resolver,pasos,comoRematar,sensible} from './web/itinerario.mjs'
 import {conDocumentos} from './web/documentos.mjs'
-import {arquivo,fichaArquivo,datasArquivo} from './web/arquivo.mjs'
+import {arquivo,fichaArquivo,datasArquivo,referencia} from './web/arquivo.mjs'
 import {prazos,hoxeMadrid,horaEvento,axendaDatas,proximosDias} from './web/calendario.mjs'
 
 const datos = new Set(['catalogo','servizos','documentos','cambios'])
@@ -53,7 +53,8 @@ export function lerCatalogo(read=lerDatos,data=read('catalogo')){
     previas=arquivo(data,cambios,indice)
     return previas
   }
-  return {data,anteriores,inicial:read===lerInicial,engine:motor(data,read('guias')),registros:new Map(data.items.map(r=>[r.id,r])),
+  const engine=motor(data,read('guias'),(id,lang)=>referencia(anteriores(),id,lang))
+  return {data,anteriores,inicial:read===lerInicial,engine,registros:new Map(data.items.map(r=>[r.id,r])),
     servizos:conDocumentos(servizos,documentos),publicos:{catalogo:data,servizos,documentos,cambios}}
 }
 
@@ -78,6 +79,7 @@ export function evento({dia,tipo,reg},ficha,lang){
 const traducir=lang=>(es,gl)=>lang==='gl'?gl:es
 
 export function itinerario(actual,f){
+  if(f.archived)throw Error(f.lang==='gl'?'Só consulta':'Solo consulta')
   const t=traducir(f.lang)
   const reg=actual.registros.get(f.id)
   const c=resolver(f,reg,actual.servizos[f.id])
@@ -113,11 +115,12 @@ export function detalle(actual,f){
 export function orientar(actual,q,lang){
   const {items,question}=actual.engine.consultar(q,lang)
   if(question)return {kind:'clarify',question,total:items.length,items:items.slice(0,6)
-    .map(({id,title,url,period,official,deadlineStatus,summary,guided,reviewedOn})=>({
-      id,title,url,period,official,deadlineStatus,summary:guided?summary:null,reviewedOn
+    .map(({id,title,url,period,official,deadlineStatus,summary,guided,reviewedOn,archived})=>({
+      id,title,url,period,official,deadlineStatus,summary:guided?summary:null,reviewedOn,...(archived?{archived}: {})
     }))}
   if(items.length){
     const f=items[0]
+    if(f.archived)return {kind:'archived',...fichaArquivo(actual.anteriores().find(r=>r.id===f.id),lang)}
     return {kind:f.official?'procedure':'shortcut',...detalle(actual,f)}
   }
   const codes=[...new Set(normal(q).match(/\b[a-z]{2}\d{3}[a-z]\b/g))]

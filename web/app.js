@@ -8,7 +8,7 @@ import { rellenar as cubrirES } from './pesca-pdf.mjs'
 import { motor, texto, guiaURL, normal, horaMadrid, situacion } from './motor.mjs'
 import { calendario, hoxeMadrid, botonPrazos } from './calendario.mjs'
 import { cambios } from './cambios.mjs'
-import { arquivo, buscarArquivo, fichaArquivo } from './arquivo.mjs'
+import { arquivo, buscarArquivo, fichaArquivo, referencia } from './arquivo.mjs'
 import { conDocumentos, idModelo } from './documentos.mjs'
 import { crearImpresos } from './impresos.mjs'
 import { pescaVixente } from './impreso-campos.mjs'
@@ -144,7 +144,7 @@ function prazosActuais(catalog){
 }
 function instalar(datos){
   const {catalog,guides,extras,docs,log,indice}=datos
-  const siguiente=motor(catalog,guides)
+  const siguiente=motor(catalog,guides,(id,idioma)=>referencia(anteriores,id,idioma))
   copia=datos
   data=catalog
   engine=siguiente
@@ -518,6 +518,7 @@ function suxerir(){
     if(pesca)opcion(t('Licencia de pesca','Licenza de pesca'),t('Mar o río · Abrir el chat','Mar ou río · Abrir a conversa'),()=>search(q))
     for(const r of previas)opcion(r[lang].title,r.id+' · '+t('Solo consulta','Só consulta'),()=>search(r.id,false,false,true))
     for(const f of rows)opcion(f.title,f.official?f.id+' · '+nomeFiltro(f.category):nomeFiltro(f.category),()=>{
+      if(f.archived)return search(f.id,false,false,true)
       view={q,rows:items.length?items:rows,question,id:f.id,topic:'',audience:'',page:0,expanded:false}
       abrirTramite(f.id,q,view.rows.length>1)
     })
@@ -527,6 +528,7 @@ function suxerir(){
 
 let chat=null
 const ficha=id=>engine.ficha(id,lang)
+const refrescarFila=({id})=>ficha(id)||referencia(anteriores,id,lang)
 const canal=(id,hoy)=>resolver(ficha(id),rexistros.get(id),servizos[id],hoy)
 function pescaDisponible(){
   const reg=rexistros.get('MT806A')
@@ -573,7 +575,7 @@ function abrirTramite(id,q='',desdeLista=false){
     cerrarChat()
     if(!recogida)return goHome()
     view=recogida
-    view.rows=view.rows.map(r=>ficha(r.id)).filter(Boolean)
+    view.rows=view.rows.map(refrescarFila).filter(Boolean)
     view.id=lista?null:id
     $input.value=view.q
     if(lista&&newData)aplicarPendiente()
@@ -616,7 +618,7 @@ function abrirChat(query=''){
   const previo=view?.section||view?.rows.length>1?view:null
   prepararChat('pesca')
   chat=conversacion({el,button,link,t,icon,result,query,home:goHome,perfil,avisoPDF,canal,impresos,copiarGuia,
-    volverLista:previo?()=>{cerrarChat();view=previo;view.id=null;view.rows=view.rows.map(r=>ficha(r.id)).filter(Boolean);$input.value=view.q;if(newData)aplicarPendiente();else render()}:null,
+    volverLista:previo?()=>{cerrarChat();view=previo;view.id=null;view.rows=view.rows.map(refrescarFila).filter(Boolean);$input.value=view.q;if(newData)aplicarPendiente();else render()}:null,
     ficha:id=>engine.ficha(id,lang),detail:id=>search(id,false,true)})
   chat.dibujar()
 }
@@ -656,6 +658,7 @@ async function search(q, demo=false, soloFicha=false, historico=false) {
   aplicarPendiente()
   const {items:rows,question,pesca,comparando}=consultaWeb(q)
   if(!historico&&!demo&&!soloFicha&&pesca)return abrirChat(q)
+  if(!historico&&!question&&rows[0]?.archived)return search(rows[0].id,false,false,true)
   const verArquivo=historico||(!rows.length&&buscarArquivo(anteriores,q).length>0)
   const best = q && !verArquivo && rows.length && !question
   view = {q,rows,question,comparando,id:best ? rows[0].id : null,topic:'',audience:'',page:0,expanded:false,verArquivo}
@@ -818,7 +821,7 @@ function selectFilter(field, label, values) {
   }
   return wrap
 }
-const openDetail = id => abrirTramite(id,view.q,true)
+const openDetail = id => ficha(id)?abrirTramite(id,view.q,true):search(id,false,false,true)
 function vias(c){
   if(c.pendiente)return t(['Pendiente de verificación'],['Pendente de verificación'])
   if(c.futuro)return ['Próxima apertura',c.copia?t('Copia de la solicitud en PDF','Copia da solicitude en PDF'):null,
@@ -836,7 +839,7 @@ function renderList() {
   const {q,rows,page,topic,audience,via,verArquivo=false} = view
   const previas=buscarArquivo(anteriores,q)
   const hoxe=hoxeMadrid()
-  const canais=new Map(verArquivo?[]:rows.map(r=>[r.id,vias(resolver(r,rexistros.get(r.id),servizos[r.id],hoxe))]))
+  const canais=new Map(verArquivo?[]:rows.map(r=>[r.id,r.archived?[r.category]:vias(resolver(r,rexistros.get(r.id),servizos[r.id],hoxe))]))
   const filtered = verArquivo?previas:rows.filter(r=>(!topic||r.category===topic)&&(!audience||r.audience.includes(audience))&&(!via||canais.get(r.id).includes(via)))
   result.append(el('div','aux',button(t('Nueva consulta','Nova consulta'),goHome,'textLink','search'),q?null:indicador()))
   if(!verArquivo&&view.question&&rows.length<=6&&!view.expanded){
@@ -1119,7 +1122,7 @@ function changeLanguage(next) {
     view.fields=[...result.querySelectorAll('.field input,.field textarea')].map(e=>e.value)
     view.open=result.querySelector('details').open
   }
-  view.rows=view.rows.map(row=>engine.ficha(row.id,lang))
+  view.rows=view.rows.map(refrescarFila).filter(Boolean)
   view.topic=view.audience=view.via=''
   view.page=0
   render(false)

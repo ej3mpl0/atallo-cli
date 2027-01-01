@@ -121,7 +121,7 @@ async function main(){
         if(f.period)output('    '+f.period)
       }
       if(r.total>r.items.length)output(t('Más opciones con «buscar».','Máis opcións con «buscar».'))
-      const codes=r.items.filter(f=>f.official).map(f=>f.id).slice(0,4)
+      const codes=r.items.filter(f=>f.official&&!f.archived).map(f=>f.id).slice(0,4)
       if(codes.length>=2)output('node atallo.mjs comparar '+codes.join(' ')+(gl?'':' --es'))
       else output(t('Ejemplo de consulta','Exemplo de consulta')+' · node atallo.mjs orientar '+r.items[0].id+(gl?'':' --es'))
     }else if(r.kind==='archived'){
@@ -231,11 +231,15 @@ async function main(){
         for(const r of previas.slice(0,limit))output(r.id+'  '+r[lang].title+'\n  '+fichaArquivo(r,lang).url)
       }else output((gl?'Sen resultados. Consulta ':'Sin resultados. Consulta ')+guiaURL(lang))
     }
+    else if(command==='buscar'&&!question&&result[0].archived){
+      const f=result[0]
+      output(f.id+' · '+f.title+'\n'+f.period+'\n'+f.url)
+    }
     else if(command==='buscar'&&!question)describe(itinerario(actual,result[0]).ficha)
     else{
       if(question)output(question)
       output(list.length+' · '+data.date)
-      for(const r of result)output(r.id.padEnd(13)+r.title)
+      for(const r of result)output(r.id.padEnd(13)+r.title+(r.archived?' · '+r.period:''))
       if(result.length<list.length)output('…  --limite='+list.length)
     }
     return
@@ -248,7 +252,7 @@ async function main(){
       const options=hits.slice(0,6)
       if(json){print({question,items:options});return}
       output(question)
-      options.forEach((f,i)=>output('  '+(i+1)+'. '+f.title+' · '+f.id))
+      options.forEach((f,i)=>output('  '+(i+1)+'. '+f.title+' · '+f.id+(f.archived?' · '+f.period:'')))
       if(!process.stdin.isTTY){output('node atallo.mjs tramitar <código>');return}
       const io=createInterface({input:process.stdin,output:process.stdout})
       try{
@@ -259,6 +263,7 @@ async function main(){
       }finally{io.close()}
     }
   }
+  if(r?.archived)throw Error(t('Solo consulta. Usa «node atallo.mjs archivo ','Só consulta. Usa «node atallo.mjs arquivo ')+r.id+'».')
   if(!r&&q){
     const previa=anteriores().find(item=>item.id===q.toUpperCase())
     if(previa){

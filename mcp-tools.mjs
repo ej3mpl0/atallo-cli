@@ -64,7 +64,7 @@ const tool=(name,description,props,required,outputSchema,conditions={})=>({
 
 export const tools=[
   tool('atallo_search','Search the current local catalogue. Omit query to browse official procedures. Resolve ambiguous matches before choosing a code.',
-    filters,[],pageSchema({official:boolean,period:string,best:boolean,deadlineStatus})),
+    filters,[],pageSchema({official:boolean,period:string,best:boolean,deadlineStatus},{},{archived:boolean})),
   tool('atallo_procedure','Look up a code, official page, preparation steps and available filing routes. Archived listings are provided for reference only.',
     {code},['code'],object({...details,...route},Object.keys(details))),
   tool('atallo_prepare','Get a blank checklist for a current entry. PR004A includes an empty letter template. No personal fields or submission.',
@@ -165,8 +165,8 @@ export function callTool(tool,args){
     let payload
     switch(tool.name){
       case 'atallo_search':
-        payload=page(engine.buscar(query,lang),args,({id,title,period,url,official,best,deadlineStatus})=>({
-          id,title,period,url,official,deadlineStatus,best:!!best
+        payload=page(engine.buscar(query,lang),args,({id,title,period,url,official,best,deadlineStatus,archived})=>({
+          id,title,period,url,official,deadlineStatus,best:!!best,...(archived?{archived}:{})
         }))
         break
       case 'atallo_guide':

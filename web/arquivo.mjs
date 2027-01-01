@@ -35,8 +35,21 @@ export function fichaArquivo(r,lang){
   const {id,year,pub}=r
   const url='https://sede.xunta.gal/'+lang+'/detalle-procedemento?codtram='+id+'&ano='+year+'&numPubAno='+pub
   const period=[r.start&&dataConHora(r.start,r.startTime),r.end&&dataConHora(r.end,r.endTime)].filter(Boolean).join(' – ')
-  const status=r.retirada?(gl?'Baixa na guía local':'Baja en la guía local'):(gl?'Prazo pechado':'Plazo cerrado')
+  const status=r.retirada?(gl?'Baixa na guía local':'Baja en la guía local'):
+    situacion(r).pasado?(gl?'Prazo pechado':'Plazo cerrado'):'Referencia anterior'
   return {id,year,pub,title:r[lang].title,period,status,url,archived:true}
+}
+
+// Unha alternativa histórica pode aparecer xunto a fichas vixentes nunha
+// aclaración. Non lle damos pasos, canle de presentación nin ligazón ao chat.
+export function referencia(rows,id,lang){
+  const r=rows.find(item=>item.id===id)
+  if(!r)return null
+  const f=fichaArquivo(r,lang)
+  const category=lang==='gl'?'Só consulta':'Solo consulta'
+  return {...f,lang,official:true,category,audience:[],guided:false,reviewedOn:null,
+    deadlineStatus:situacion(r).pasado?'closed':'unknown',
+    period:[category,f.status,f.period||f.year].join(' · ')}
 }
 
 // Unha retirada sen datas confirmadas non debe aparecer como prazo vixente.

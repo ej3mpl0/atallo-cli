@@ -922,8 +922,8 @@
   {
     "id": "BS427A",
     "year": "2026",
-    "pub": "1",
-    "reviewedOn": "2026-12-26",
+    "pub": "2",
+    "reviewedOn": "2027-01-01",
     "keywords": [
       "familia monoparental",
       "certificado monoparental",
@@ -932,8 +932,8 @@
       "familias monoparentais"
     ],
     "es": {
-      "title": "Certificado de familia monoparental",
-      "summary": "Consulta los supuestos de familia monoparental que reconoce la Xunta y la documentación de cada uno.",
+      "title": "Certificado gallego y título estatal de familia monoparental",
+      "summary": "Una misma solicitud permite pedir o renovar estos documentos. La Xunta comprueba por separado los requisitos de cada reconocimiento.",
       "steps": [
         "Comprueba la composición de la unidad familiar y los requisitos de convivencia.",
         "Prepara la solicitud del anexo I y revisa quién debe firmar el anexo II.",
@@ -942,8 +942,8 @@
       ]
     },
     "gl": {
-      "title": "Certificado de familia monoparental",
-      "summary": "Consulta os supostos de familia monoparental que recoñece a Xunta e a documentación de cada un.",
+      "title": "Certificado galego e título estatal de familia monoparental",
+      "summary": "Unha mesma solicitude permite pedir ou renovar estes documentos. A Xunta comproba por separado os requisitos de cada recoñecemento.",
       "steps": [
         "Comproba a composición da unidade familiar e os requisitos de convivencia.",
         "Prepara a solicitude do anexo I e revisa quen debe asinar o anexo II.",
@@ -1479,6 +1479,149 @@
       "steps": [
         "Comproba que altas debes realizar en Facenda e na Seguridade Social e os seus prazos nos servizos oficiais.",
         "Revisa os permisos da túa actividade, a apertura do centro de traballo e, se vas contratar, os trámites adicionais."
+      ]
+    }
+  },
+  {
+    "id": "VI436A",
+    "year": "2016",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "depositar la fianza",
+      "depositar a fianza",
+      "depósito de fianza de alquiler",
+      "depósito de fianza de alugueiro"
+    ],
+    "es": {
+      "title": "Depositar la fianza en el IGVS",
+      "summary": "Para quien arrienda o subarrienda un inmueble urbano y debe depositar la fianza. También puedes hacerlo con autorización.",
+      "steps": [
+        "Comprueba si el contrato está sujeto a depósito y qué importe y plazo corresponden.",
+        "Prepara el contrato de alquiler y la autorización si actúas en representación de otra persona.",
+        "Revisa en la ficha el procedimiento de autoliquidación del anexo I y conserva el justificante del depósito."
+      ]
+    },
+    "gl": {
+      "title": "Depositar a fianza no IGVS",
+      "summary": "Para quen arrenda ou subarrenda un inmoble urbano e debe depositar a fianza. Tamén podes facelo con autorización.",
+      "steps": [
+        "Comproba se o contrato está suxeito a depósito e que importe e prazo corresponden.",
+        "Prepara o contrato de alugueiro e a autorización se actúas en representación doutra persoa.",
+        "Revisa na ficha o procedemento de autoliquidación do anexo I e conserva o xustificante do depósito."
+      ]
+    }
+  },
+  {
+    "id": "VI436B",
+    "year": "2016",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "cancelar la fianza",
+      "cancelar a fianza",
+      "cancelación de fianza de alquiler",
+      "cancelación de fianza de alugueiro"
+    ],
+    "es": {
+      "title": "Cancelar el depósito de la fianza en el IGVS",
+      "summary": "Al finalizar el contrato puede solicitarlo la parte arrendadora o una persona autorizada.",
+      "steps": [
+        "Comprueba cómo acreditar que el contrato ha terminado y reúne el justificante del depósito.",
+        "Prepara la solicitud del anexo I y verifica la titularidad de la cuenta de devolución.",
+        "Comprueba si necesitas autorización por actuar en nombre de otra persona o por la titularidad de la cuenta."
+      ]
+    },
+    "gl": {
+      "title": "Cancelar o depósito da fianza no IGVS",
+      "summary": "Ao rematar o contrato pódeo solicitar a parte arrendadora ou unha persoa autorizada.",
+      "steps": [
+        "Comproba como acreditar que o contrato rematou e reúne o xustificante do depósito.",
+        "Prepara a solicitude do anexo I e verifica a titularidade da conta de devolución.",
+        "Comproba se precisas autorización por actuar no nome doutra persoa ou pola titularidade da conta."
+      ]
+    }
+  },
+  {
+    "id": "FIANZAINQUILINO",
+    "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003#a36",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "mi casero no me devuelve la fianza",
+      "o meu caseiro non me devolve a fianza"
+    ],
+    "es": {
+      "title": "Pedir la devolución como inquilino",
+      "summary": "El saldo que corresponda se reclama a la parte arrendadora. La cancelación del depósito en el IGVS la gestiona quien arrienda o su representante.",
+      "steps": [
+        "Revisa el contrato, el justificante de pago, el estado del inmueble y la fecha de entrega de las llaves.",
+        "Pide a la parte arrendadora por escrito el saldo y el detalle de las cantidades descontadas. Conserva una copia.",
+        "Lee el artículo 36 de la Ley de Arrendamientos Urbanos y busca asesoramiento si hay desacuerdo."
+      ]
+    },
+    "gl": {
+      "title": "Pedir a devolución como inquilino",
+      "summary": "O saldo que corresponda reclámase á parte arrendadora. A cancelación do depósito no IGVS xestiónaa quen arrenda ou o seu representante.",
+      "steps": [
+        "Revisa o contrato, o xustificante do pagamento, o estado do inmoble e a data de entrega das chaves.",
+        "Pídelle á parte arrendadora por escrito o saldo e o detalle das cantidades descontadas. Conserva unha copia.",
+        "Le o artigo 36 da Lei de arrendamentos urbanos e busca asesoramento se hai desacordo."
+      ]
+    }
+  },
+  {
+    "id": "ED330H",
+    "year": "2026",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "registro de librerías",
+      "rexistro de librarías"
+    ],
+    "es": {
+      "title": "Registro de librerías y puntos de venta",
+      "summary": "Solo para establecimientos que participan en la gestión de las ayudas de libros y material escolar.",
+      "steps": [
+        "Comprueba que el establecimiento cumple las condiciones de la convocatoria.",
+        "Elige alta, baja o modificación de datos en el anexo VI y revisa la documentación que debes aportar.",
+        "Presenta el formulario por vía electrónica y conserva el justificante."
+      ]
+    },
+    "gl": {
+      "title": "Rexistro de librarías e puntos de venda",
+      "summary": "Só para establecementos que participan na xestión das axudas de libros e material escolar.",
+      "steps": [
+        "Comproba que o establecemento cumpre as condicións da convocatoria.",
+        "Escolle alta, baixa ou modificación de datos no anexo VI e revisa a documentación que debes achegar.",
+        "Presenta o formulario por vía electrónica e conserva o xustificante."
+      ]
+    }
+  },
+  {
+    "id": "BS605A",
+    "year": "2014",
+    "pub": "1",
+    "reviewedOn": "2027-01-01",
+    "keywords": [
+      "estancia temporal por dependencia",
+      "estadía temporal por dependencia"
+    ],
+    "es": {
+      "title": "Estancia temporal en un centro de atención a la dependencia",
+      "summary": "Para una estancia temporal. Revisa los supuestos, los requisitos de residencia y salud y la antelación exigida.",
+      "steps": [
+        "Comprueba las causas admitidas para la estancia temporal y el plazo para pedirla.",
+        "Prepara los informes de salud y social y la representación, si procede.",
+        "Revisa en la ficha la solicitud del anexo III y las declaraciones de los anexos IV y V."
+      ]
+    },
+    "gl": {
+      "title": "Estadía temporal nun centro de atención á dependencia",
+      "summary": "Para unha estadía temporal. Revisa os supostos, os requisitos de residencia e saúde e a antelación esixida.",
+      "steps": [
+        "Comproba as causas admitidas para a estadía temporal e o prazo para pedila.",
+        "Prepara os informes de saúde e social e a representación, se procede.",
+        "Revisa na ficha a solicitude do anexo III e as declaracións dos anexos IV e V."
       ]
     }
   }
