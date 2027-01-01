@@ -42,12 +42,12 @@ h1{font:500 clamp(2.1rem,3.8vw,3.15rem)/1.07 Source,Georgia,serif;letter-spacing
 .bar a{display:none}
 .list{border-bottom:1px solid var(--line);margin:16px 0}
 details,.event{border-top:1px solid var(--line)}
-summary{list-style:none;cursor:pointer}
+summary{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer}
 summary::-webkit-details-marker{display:none}
-.list summary{display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:1.125rem;line-height:1.32;letter-spacing:-.015em;font-weight:680;padding:18px 0}
-.list summary:after{content:"+";font:500 1.4rem/1 DM;color:var(--blue)}
+summary svg{width:1.1em;height:1.1em;flex:none;color:var(--blue)}
+.list summary{gap:12px;justify-content:space-between;font-size:1.125rem;line-height:1.32;letter-spacing:-.015em;font-weight:680;padding:18px 0}
+.list details[open] [data-lunicon="plus"],.list details:not([open]) [data-lunicon="minus"]{display:none}
 .list details[open] summary{color:var(--blue);padding-bottom:10px}
-.list details[open] summary:after{content:"−"}
 .list summary:hover{color:var(--blue)}
 .info{font-size:.985rem;line-height:1.55}
 .period{font-size:.92rem;color:#764200;font-weight:550;margin:12px 0}
@@ -71,9 +71,9 @@ select,pre,code{font:500 .84rem/1.55 ui-monospace,monospace}
 select{padding:10px;color:var(--blue);font-weight:650}
 pre{margin-top:10px;overflow:auto;max-height:360px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
 pre[tabindex]{background:var(--ink);color:#e2edff;font-size:.78rem}
-aside summary{color:var(--blue);font-size:.94rem;font-weight:650;list-style:revert}
+aside summary{color:var(--blue);font-size:.94rem;font-weight:650}
 aside details{padding-top:16px;margin-top:18px}
-aside details summary::-webkit-details-marker{display:inline}
+aside details[open] summary svg{transform:rotate(90deg)}
 aside .bar{margin:10px 0}
 aside .bar .copy{margin:0}
 .status{font-size:.88rem;color:#224e47;font-weight:650}
@@ -136,8 +136,8 @@ footer>div{display:flex;flex-wrap:wrap;gap:6px 15px}
   <select id="tools"></select>
   <pre id="payload"></pre>
   <div class="bar"><button class="copy" id="copy-input"></button></div>
-  <details id="raw"><summary id="output-label"></summary><pre tabindex="0" id="output"></pre></details>
-  <details><summary id="template-label"></summary><p class="muted" id="template"></p><button class="copy" id="copy-template"></button></details>
+  <details id="raw"><summary>@@ICON:chevronRight@@<span id="output-label"></span></summary><pre tabindex="0" id="output"></pre></details>
+  <details><summary>@@ICON:chevronRight@@<span id="template-label"></span></summary><p class="muted" id="template"></p><button class="copy" id="copy-template"></button></details>
   <div class="status" id="status" role="status"></div>
  </aside>
 </main>
@@ -147,6 +147,8 @@ footer>div{display:flex;flex-wrap:wrap;gap:6px 15px}
  <a href="https://github.com/ej3mpl0/atallo-cli" target="_blank" rel="noopener noreferrer">GitHub</a>
 </div></footer>
 <noscript>Activa JavaScript para explorar a mostra de Atallo.</noscript>
+<template id="external">@@ICON:external@@</template>
+<template id="toggle">@@ICON:plus@@@@ICON:minus@@</template>
 <script type="application/json" id="data">@@DATA@@</script>
 <script>
 'use strict'
@@ -167,16 +169,7 @@ function link(text,url,css=''){
   const dest=new URL(url)
   if(dest.protocol!=='https:'||dest.username||dest.password)throw Error('URL')
   const a=el('a',css,text)
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
-  const path=document.createElementNS(svg.namespaceURI,'path')
-  svg.setAttribute('viewBox','0 0 16 16')
-  svg.setAttribute('aria-hidden','true')
-  path.setAttribute('d','M3 13 13 3M4 3H13V12')
-  path.setAttribute('stroke','currentColor')
-  path.setAttribute('stroke-width','1.65')
-  path.setAttribute('fill','none')
-  svg.append(path)
-  a.append(svg)
+  a.append($('external').content.cloneNode(true))
   a.href=dest.href
   a.target='_blank'
   a.rel='noopener noreferrer'
@@ -186,7 +179,9 @@ function opcion(f,aberta){
   const panel=el('details')
   panel.open=aberta
   const title=f.id==='ALQUILER'?t('Otros programas del IGVS','Outros programas do IGVS'):f.title
-  panel.append(el('summary','',title))
+  const summary=el('summary','',title)
+  summary.append($('toggle').content.cloneNode(true))
+  panel.append(summary)
   if(f.summary)panel.append(el('p','info',f.summary))
   if(f.period)panel.append(el('p','period',f.id+' · '+f.period))
   if(f.steps?.length){

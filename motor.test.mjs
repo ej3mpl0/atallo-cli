@@ -61,7 +61,7 @@ test('Sesión de preparación de extremo a extremo desde un servidor real',async
   const page=await (await fetch(origin)).text()
   assert.match(page,/name="atallo-local"/)
   assert.ok(!page.includes(code))
-  for(const name of ['app.js','estilo.css','marca.svg','guias.json','motor.mjs','catalogo.json','costa.png','dm.woff2','source.woff2','italic.woff2']){
+  for(const name of ['app.js','lunicons.mjs','estilo.css','marca.svg','guias.json','motor.mjs','catalogo.json','costa.png','dm.woff2','source.woff2','italic.woff2']){
     const res=await fetch(origin+'/'+name)
     assert.equal(res.status,200)
     await res.arrayBuffer()

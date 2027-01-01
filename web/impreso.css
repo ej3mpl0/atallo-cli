@@ -11,10 +11,9 @@ dialog.impreso[open]{display:flex;flex-direction:column}
 .pdfBarra{margin-inline:auto}
 .pdfPechar,.pdfIcon,.pdfTexto,.pdfNivel{font-size:.9rem;font-weight:600;min-width:36px;height:36px;padding:4px;line-height:1;display:grid;place-items:center;border-radius:8px}
 .pdfPechar{background:var(--faint)}
-.pdfIcon{font:400 1.4rem/1 system-ui}
 .pdfPechar:hover,.pdfIcon:hover,.pdfTexto:hover,.pdfNivel:hover,.pdfTexto[aria-pressed=true]{background:#e5edfe;color:var(--blue)}
 .pdfNumero,.pdfNivel{min-width:54px;font-size:.88rem;text-align:center;font-variant-numeric:tabular-nums}
-.pdfTexto{padding:5px 10px;border:1px solid var(--line);color:var(--blue)}
+.pdfTexto{grid-auto-flow:column;gap:4px;padding:5px 10px;border:1px solid var(--line);color:var(--blue)}
 .pdfCentro{min-height:0;flex:1;display:flex}
 .pdfPapel{flex:1;min-width:0;background:#edf1f8;padding:12px;overflow:auto;overscroll-behavior:contain}
 .pdfPapel:focus-visible{outline-offset:-3px}
@@ -43,7 +42,7 @@ dialog.impreso[open]{display:flex;flex-direction:column}
 .pdfCopia:not([type=checkbox],[type=radio]){background:white;display:block;width:100%;border:1px solid #b1c6ec;border-radius:7px;margin-top:8px;padding:8px;min-height:40px}
 .pdfCopia:is([type=checkbox],[type=radio]){width:20px;height:20px;accent-color:var(--blue);flex:none}
 .pdfAvance{justify-content:flex-end;gap:6px;margin-top:8px}
-.pdfAvance .pdfIcon{color:var(--blue);background:white;font-size:1.15rem;border:1px solid var(--line)}
+.pdfAvance .pdfIcon{color:var(--blue);background:white;border:1px solid var(--line)}
 .pdfAvance .textLink{padding:0 4px;font-size:.85rem}
 .pdfAccions{align-items:stretch;flex-direction:column;gap:8px}
 .pdfEstado{font-size:.9rem;color:var(--blue);margin-bottom:10px}

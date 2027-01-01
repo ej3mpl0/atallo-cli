@@ -60,7 +60,7 @@
 .planPeriod svg,.planPrivacy svg{margin-top:2px}
 .planChecks{margin-top:16px;border-block:1px solid var(--line)}
 .planChecks summary{font-weight:610;cursor:pointer;padding:12px 0;font-size:.94rem}
-.planChecks summary span{float:right;color:var(--blue);font-variant-numeric:tabular-nums}
+.planChecks summary span{margin-left:auto;color:var(--blue);font-variant-numeric:tabular-nums}
 .planChecks .check{font-size:.95rem;padding:12px 0}
 .planChecks .check:last-child{border-bottom:none}
 .planLinks{margin-top:14px;flex-wrap:wrap;gap:12px 20px}

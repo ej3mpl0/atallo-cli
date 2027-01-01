@@ -155,7 +155,8 @@ export function subscricion({el,t,button,lang,icon,estado,novas=false}){
   cambiar()
   const local=location.protocol!=='https:'
   panel.append(el('summary','',icon(novas?'history':'calendar'),novas?
-    t('Seguir novedades por tema','Seguir novidades por tema'):t('Suscribirme a un calendario público','Subscribirme a un calendario público')),
+    t('Seguir novedades por tema','Seguir novidades por tema'):t('Suscribirme a un calendario público','Subscribirme a un calendario público'),
+    el('span','calToggle',icon('plus',16),icon('minus',16))),
     el('p','small',novas?t('Copia la dirección en tu lector de noticias compatible con Atom. Incluye hasta 150 cambios públicos del tema. Es independiente de tu radar y de los filtros de búsqueda.',
       'Copia o enderezo no teu lector de novas compatible con Atom. Inclúe ata 150 cambios públicos do tema. É independente do teu radar e dos filtros da busca.'):
       t('Elige un tema o copia la dirección en «Añadir calendario desde URL». La aplicación de calendario decide cuándo actualizar. Los códigos de tu radar y tus recordatorios quedan fuera.',

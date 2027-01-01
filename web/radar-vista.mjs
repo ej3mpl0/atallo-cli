@@ -264,7 +264,8 @@ export function vistaRadar({actual,lang,el,button,link,t,icon,estado,abrir,radar
     fase.onchange=()=>cambiar('stage',{stage:fase.value})
     aviso.onchange=()=>cambiar('days',{days:Number(aviso.value)})
     lembra.onchange=()=>{if(lembra.validity.valid)cambiar('reminder',{reminder:lembra.value})}
-    const summary=el('summary','',el('span','',t('Mi progreso','O meu progreso')+' · '+nomeFase(progress.stage,lang)),steps.length?count:null)
+    const summary=el('summary','',el('span','',t('Mi progreso','O meu progreso')+' · '+nomeFase(progress.stage,lang)),
+      steps.length?count:null,icon('chevron',18))
     summary.setAttribute('aria-label',summary.textContent+' · '+id)
     details.append(summary,el('div','radarFields',control('stage',t('Estado manual','Estado manual'),fase),
       control('reminder',t('Recordatorio personal','Recordatorio persoal'),lembra),

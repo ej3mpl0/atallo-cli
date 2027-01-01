@@ -142,6 +142,8 @@ node atallo.mjs archivo "formación" --es
 
 Atallo adapta los [datos abiertos de la Xunta de Galicia](https://abertos.xunta.gal/catalogo/administracion-publica/-/dataset/0035/guia-procedementos-servizos-xunta-galicia). Los datos adaptados se distribuyen bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
+Los [iconos de la interfaz](web/lunicons.mjs) son de [Lunicons](https://lunicons.app) y quedan fuera de la licencia de Atallo. Puedes usarlos como parte de este proyecto y sus bifurcaciones. Para otros usos necesitas una [licencia de Lunicons](https://lunicons.app/license).
+
 [Guía rápida](docs/guia.md#atallo-en-dos-minutos) · [Referencia técnica, pruebas y licencias](docs/referencia.md) · [Wiki](https://github.com/ej3mpl0/atallo-cli/wiki)
 
 **¿Te llevó a otro trámite?** [Cuéntanos qué buscabas y qué esperabas encontrar](https://github.com/ej3mpl0/atallo-cli/issues/new?template=busqueda.yml). Usa un ejemplo ficticio. Las incidencias son públicas.

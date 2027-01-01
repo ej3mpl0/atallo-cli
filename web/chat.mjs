@@ -112,7 +112,8 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
     if(opts)return opts.find(([v])=>d[k]===v)?.[1]
     const campos=grupos[k].filter(key=>personal[key])
     if(!campos.length)return t('Pendiente','Pendente')
-    if(!ver&&k!=='nombre')return etiquetas()[k]+' ✓'
+    if(!ver&&k!=='nombre')return el('span','chatAnswered',etiquetas()[k],icon('tick',16),
+      el('span','visuallyHidden',t('Con datos','Con datos')))
     return campos.map(key=>key==='nif'&&!ver?'••••':personal[key]).join(k==='apellidos'?' ':' · ')
   }
   function corregir(k){

@@ -2,31 +2,32 @@ import {alternativas} from './impreso-campos.mjs'
 
 // A vista e a copia escrita no PDF comparten as coordenadas do CropBox.
 // Mantemos só a páxina visible en memoria e as respostas fóra do lenzo.
-export function crearPaxina({el,button,t,pdf,lista,boxes,valores,extras,mar,modificado,aviso}){
+export function crearPaxina({el,button,t,icon,pdf,lista,boxes,valores,extras,mar,modificado,aviso}){
   let pagina=0,zoom=1,actual,engadindo=false,movendo,ultimo=0,tarefa,seq=0
   const folla=el('div','pdfFolla'), papel=el('div','pdfPapel',folla)
   papel.tabIndex=0
   papel.setAttribute('aria-label',t('Página del PDF','Páxina do PDF'))
-  const ferramenta=(v,fn,label)=>{
-    const b=button(v,fn,'pdfIcon')
+  const ferramenta=(symbol,fn,label)=>{
+    const b=button(icon(symbol,18),fn,'pdfIcon')
     b.setAttribute('aria-label',label)
     b.title=label
     return b
   }
-  const anterior=ferramenta('‹',()=>mudar(pagina-1),t('Página anterior','Páxina anterior'))
-  const seguinte=ferramenta('›',()=>mudar(pagina+1),t('Página siguiente','Páxina seguinte'))
+  const anterior=ferramenta('chevronLeft',()=>mudar(pagina-1),t('Página anterior','Páxina anterior'))
+  const seguinte=ferramenta('chevronRight',()=>mudar(pagina+1),t('Página siguiente','Páxina seguinte'))
   const numero=el('span','pdfNumero'), nivel=button('100%',()=>ampliar(1),'pdfNivel')
   nivel.title=t('Ajustar al ancho','Axustar ao ancho')
   numero.setAttribute('aria-live','polite')
-  const menos=ferramenta('−',()=>ampliar(zoom-.25),t('Reducir','Reducir'))
-  const mais=ferramenta('+',()=>ampliar(zoom+.25),t('Ampliar','Ampliar'))
-  const texto=button(t('+ Texto','+ Texto'),()=>modo(!engadindo),'pdfTexto')
+  const menos=ferramenta('minus',()=>ampliar(zoom-.25),t('Reducir','Reducir'))
+  const mais=ferramenta('plus',()=>ampliar(zoom+.25),t('Ampliar','Ampliar'))
+  const texto=button('Texto',()=>modo(!engadindo),'pdfTexto','plus')
+  texto.setAttribute('aria-label',t('Añadir texto','Engadir texto'))
   texto.setAttribute('aria-pressed','false')
   const barra=el('div','pdfBarra',el('div','',anterior,numero,seguinte),el('div','',menos,nivel,mais),texto)
   const editor=el('div','pdfCampo'), axuda=el('p','pdfAxuda')
   const mensaxe=lista.length
     ?t('Pulsa en los campos azules del documento. Puedes añadir texto en los huecos sin campo.','Preme nos campos azuis do documento. Podes engadir texto nos ocos sen campo.')
-    :t('Este PDF no tiene campos. Pulsa «+ Texto» y elige dónde escribir. Para marcar una casilla escribe X.','Este PDF non ten campos. Preme «+ Texto» e escolle onde escribir. Para marcar unha casa escribe X.')
+    :t('Este PDF no tiene campos. Pulsa «Texto» y elige dónde escribir. Para marcar una casilla escribe X.','Este PDF non ten campos. Preme «Texto» e escolle onde escribir. Para marcar unha casa escribe X.')
   axuda.textContent=mensaxe
   const entradas=new Map()
   const valor=f=>f.extra?f.value:(valores[f.key]??f.initial)
@@ -73,8 +74,8 @@ export function crearPaxina({el,button,t,pdf,lista,boxes,valores,extras,mar,modi
     const fila=el('label',tipo?'pdfOpcion':'',tipo?copia:nome,tipo?nome:copia)
     const botoes=el('div','pdfAvance')
     if(f.extra){
-      botoes.append(ferramenta('−',()=>ancho(f,-24),t('Acortar cuadro','Acurtar cadro')),
-        ferramenta('+',()=>ancho(f,24),t('Ensanchar cuadro','Ensanchar cadro')),
+      botoes.append(ferramenta('minus',()=>ancho(f,-24),t('Acortar cuadro','Acurtar cadro')),
+        ferramenta('plus',()=>ancho(f,24),t('Ensanchar cuadro','Ensanchar cadro')),
         button('Mover',()=>modo(true,f),'textLink'),
         button(t('Quitar','Quitar'),()=>quitar(f),'textLink'))
     }else{
@@ -85,8 +86,8 @@ export function crearPaxina({el,button,t,pdf,lista,boxes,valores,extras,mar,modi
         else if(pagina+d>=0&&pagina+d<boxes.length)mudar(pagina+d,d>0?'first':'last')
       }
       if(f.kind==='radio')botoes.append(button(t('Desmarcar','Desmarcar'),()=>gardar(f,-1),'textLink'))
-      botoes.append(ferramenta('↑',()=>mover(-1),t('Campo anterior','Campo anterior')),
-        ferramenta('↓',()=>mover(1),t('Campo siguiente','Campo seguinte')))
+      botoes.append(ferramenta('up',()=>mover(-1),t('Campo anterior','Campo anterior')),
+        ferramenta('down',()=>mover(1),t('Campo siguiente','Campo seguinte')))
     }
     copia.onkeydown=e=>{
       if(f.extra&&e.altKey&&e.key.startsWith('Arrow')){

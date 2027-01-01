@@ -217,7 +217,7 @@ export function editorImpreso({el,button,link,t,icon,f,c,reg,anexo,datos,pesca,l
       Object.assign(valores,propostas)
       sucio=true
     }
-    paxina=crearPaxina({el,button,t,pdf,lista,boxes,valores,extras,mar,modificado,aviso})
+    paxina=crearPaxina({el,button,t,icon,pdf,lista,boxes,valores,extras,mar,modificado,aviso})
     const copiar=button(t('Usar mis datos','Usar os meus datos'),()=>{
       for(const [k,v] of Object.entries(propostas))if(!Object.hasOwn(valores,k))valores[k]=v
       copiar.disabled=true

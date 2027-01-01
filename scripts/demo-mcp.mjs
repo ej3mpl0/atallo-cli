@@ -5,6 +5,7 @@ import {resolve} from 'node:path'
 import {tools,callTool} from '../mcp-tools.mjs'
 import {getPrompt} from '../mcp-prompts.mjs'
 import {hoxeMadrid,moverDia} from '../web/calendario.mjs'
+import {iconSvg} from '../web/lunicons.mjs'
 
 const read=name=>readFileSync(new URL(name,import.meta.url))
 const hoxe=hoxeMadrid()
@@ -49,6 +50,7 @@ for(const lang of ['gl','es']){
 const fontes=['OFL-DMSans.txt','OFL-SourceSerif.txt'].map(n=>read('../web/'+n).toString())
 const datos=JSON.stringify({...mostra,fontLicenses:fontes}).replaceAll('<','\\u003c')
 const html=read('demo-mcp.html').toString()
+  .replaceAll(/@@ICON:(\w+)@@/g,(_,name)=>iconSvg(name))
   .replaceAll('@@LOGO@@',read('../web/marca.svg').toString('base64'))
   .replace('@@DM@@',read('../web/dm.woff2').toString('base64'))
   .replace('@@SERIF@@',read('../web/source.woff2').toString('base64'))

@@ -118,7 +118,9 @@ h3{font-size:1.17rem;line-height:1.35;letter-spacing:-.02em;font-weight:680}
   .filterOption[aria-selected=true]{color:Highlight}
 }
 details{margin-top:24px}
-summary{cursor:pointer;font-weight:650;color:var(--blue);padding:8px 0}
+summary{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font-weight:650;color:var(--blue);padding:8px 0}
+summary::-webkit-details-marker{display:none}
+details[open]>summary>[data-lunicon="chevron-right"]{transform:rotate(90deg)}
 .field{display:block;margin-top:12px;font-weight:600}
 .field input,.field textarea{font-weight:400;background:#fff;border:1px solid #b7c8e4;padding:10px 12px;width:100%;display:block;border-radius:9px;resize:vertical;margin-top:4px}
 dialog{background:white;color:var(--ink);padding:36px;border:none;border-radius:22px;width:min(550px,92vw);max-height:88svh;box-shadow:0 20px 90px #09235436}

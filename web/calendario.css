@@ -89,9 +89,7 @@
 .calPersonal input{accent-color:var(--blue);width:18px;height:18px;margin:0}
 .calPublica{border-radius:11px;max-width:100%}
 .calPublica[open]{background:var(--faint);padding:4px 16px 15px;flex:1 1 32rem;min-width:0}
-.calPublica summary::-webkit-details-marker{display:none}
-.calPublica summary:after{content:"+";font-size:1.3rem}
-.calPublica[open] summary:after{content:"−"}
+.calPublica[open] .calToggle svg:first-child,.calPublica:not([open]) .calToggle svg:last-child{display:none}
 .calSubscribe{flex-wrap:wrap;margin:11px 0 0}
 .calSubscribe :is(input,select),.calAlarm select{border:1px solid #c5d3ec;border-radius:9px;min-height:42px;background:#fff;padding:6px 9px;min-width:0;color:var(--ink);font-size:.94rem}
 .calSubscribe :is(input,select){flex:1 1 16rem}

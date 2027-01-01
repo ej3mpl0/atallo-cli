@@ -13,7 +13,7 @@ import { lerPrazo } from './web/calendario.mjs'
 const tipos = {
   'text/html; charset=utf-8': ['index.html'],
   'text/javascript; charset=utf-8': [
-    'app.js', 'motor.mjs', 'lingua.mjs', 'orientacion.mjs', 'chat.mjs', 'itinerario.mjs', 'folla.mjs', 'perfil.mjs',
+    'app.js', 'lunicons.mjs', 'motor.mjs', 'lingua.mjs', 'orientacion.mjs', 'chat.mjs', 'itinerario.mjs', 'folla.mjs', 'perfil.mjs',
     'pesca.mjs', 'pesca-pdf.mjs', 'rio-pdf.mjs', 'gl-pesca-pdf.mjs', 'gl-rio-pdf.mjs',
     'simulacion.mjs', 'modelo.mjs', 'modelo-core.mjs', 'modelo-worker.mjs', 'pdf-lib.mjs',
     'documentos.mjs','calendario.mjs','cambios.mjs','arquivo.mjs','publicacion.mjs','impresos.mjs','impreso-editor.mjs',

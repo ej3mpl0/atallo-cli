@@ -20,6 +20,7 @@ import { conDocumentos, idModelo } from './documentos.mjs'
 import { crearImpresos } from './impresos.mjs'
 import { pescaVixente } from './impreso-campos.mjs'
 import { cargarCatalogo } from './publicacion.mjs'
+import { icon } from './lunicons.mjs'
 
 const $ = id => document.getElementById(id)
 const loopback = location.hostname === '127.0.0.1' && location.protocol === 'http:' && !!document.querySelector('meta[name=atallo-local]')
@@ -30,50 +31,12 @@ const version='1.2.1'
 const repo='https://github.com/ej3mpl0/atallo-cli'
 const download=webPublica+'/descargas/v'+version+'/'
 const small = matchMedia('(max-width: 550px)')
-const paths = {
-  route:'M7 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm10 14a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM7 5h10a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h10',
-  compass:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM16.5 7.5l-3 6-6 3 3-6 6-3Z',
-  briefcase:'M4 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm4 0V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M2 12q10 3 20 0m-10 0v3',
-  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
-  care:'M12 21 4 13C-2 6 6 0 12 7c6-7 14-1 8 6Z',
-  history:'M3 11a9 9 0 1 1 2.5 7.3M3 5v6h6m3-4v5l3 2',
-  refresh:'M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5M21 14a9 9 0 0 1-15 5l-3-3m0 5v-5h5',
-  chevron:'M6 9l6 6 6-6',
-  tick:'M5 12.5l4.5 4.5L19 7',
-  user:'M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM4 21a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6',
-  calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18',
-  back:'M20 12H4m7-7-7 7 7 7',
-  chat:'M20 4H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3v3l5-3h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2ZM7 10h10M7 14h6',
-  up:'M12 20V4m-7 7 7-7 7 7',
-  plus:'M5 12h14M12 5v14',
-  radar:'M21 12a9 9 0 1 1-9-9m4.5 9a4.5 4.5 0 1 1-4.5-4.5M12 12l8-8M12 12h.01',
-  next:'M4 12h16m-7-7 7 7-7 7',
-  search:'M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0Zm-2.2 5.3L21 21',
-  catalog:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-  cli:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM6 9l3 3-3 3m6 0h5',
-  house:'M2 11 12 3l10 8M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9m-10 12v-8h6v8',
-  family:'M12 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM2 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1m0-15a3.3 3.3 0 0 1 0 6.5m2 2.7a5 5 0 0 1 5 5V20',
-  card:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm6 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm-5 6q3-4 6 0m3-6h5m-5 4h3',
-  fish:'M7 12Q16 1 22 12 16 23 7 12ZM7 12 2 8l1 4-1 4 5-4Zm9-4q-3 4 0 8m2-5h.3',
-  info:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0Zm-10 5v-6m0-4v.4',
-  lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM7 10V7a5 5 0 0 1 10 0v3m-5 4v3',
-  close:'m6 6 12 12M6 18 18 6',
-  copy:'M9 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM3 16V4a2 2 0 0 1 2-2h10',
-  file:'M6 2h8l5 5v15H5V2zm8 0v6h5M9 12h6m-6 5h6',
-  list:'M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1'
-}
-function icon(name, size = 18) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
-  const path = document.createElementNS(svg.namespaceURI,'path')
-  for (const [k,v] of Object.entries({width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'})) svg.setAttribute(k,v)
-  path.setAttribute('d',paths[name])
-  svg.append(path)
-  return svg
-}
+
 function el(tag, cls, ...children) {
   const element = document.createElement(tag)
   if (cls) element.className = cls
   element.append(...children.filter(c => c != null))
+  if (tag === 'summary' && !element.querySelector('svg')) element.prepend(icon('chevronRight',16))
   return element
 }
 function button(label, fn, cls = 'textLink', symbol) {
@@ -1317,6 +1280,7 @@ async function start() {
   void comprobar()
 }
 $('form').onsubmit=e=>e.preventDefault()
+document.querySelector('.gitLink').append(icon('github',22))
 start().catch(()=>{
   $('alert').replaceChildren(t('No se pudo cargar el catálogo. ','Non se puido cargar o catálogo. '),link(t('Abrir la guía de la Xunta','Abrir a guía da Xunta'),guiaURL(lang)))
 })

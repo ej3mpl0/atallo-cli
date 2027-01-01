@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url'
 import {callTool,tools} from '../mcp-tools.mjs'
 import {getPrompt} from '../mcp-prompts.mjs'
 import {moverDia} from '../web/calendario.mjs'
+import {iconSvg} from '../web/lunicons.mjs'
 
 test('A demo bilingüe usa respostas reais, só exemplos públicos e ningún recurso de rede',t=>{
   const dir=realpathSync(mkdtempSync(join(tmpdir(),'Atallo demo ')))
@@ -17,7 +18,8 @@ test('A demo bilingüe usa respostas reais, só exemplos públicos e ningún rec
   const build=()=>execFileSync(process.execPath,[script],{cwd:dir,encoding:'utf8',stdio:'pipe'})
   assert.equal(build().trim(),target)
   const html=readFileSync(target,'utf8')
-  assert.doesNotMatch(html,/<(?:script|link|img)[^>]+(?:src|href)="(?!data:)|@@\w+@@|file:\/\/|127\.0\.0\.1/)
+  assert.doesNotMatch(html,/<(?:script|link|img)[^>]+(?:src|href)="(?!data:)|@@[\w:]+@@|file:\/\/|127\.0\.0\.1/)
+  for(const name of ['external','plus','minus','chevronRight'])assert.ok(html.includes(iconSvg(name)),name)
   assert.match(html,/default-src 'none'/)
   assert.match(html,/connect-src 'none'/)
   const data=JSON.parse(html.match(/<script type="application\/json" id="data">([^<]+)<\/script>/)[1])

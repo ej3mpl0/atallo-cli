@@ -57,9 +57,7 @@ body:not(.home) :is(#radarReturn,#paths),.escribindo :is(#radarReturn,#paths){di
 .radarDates{color:var(--gray);font-size:.81rem;line-height:1.55}
 .radarProgress{margin-top:16px;border-block:1px solid var(--line)}
 .radarProgress summary{cursor:pointer;font-size:.94rem;min-height:48px;gap:12px;font-weight:580;list-style:none;padding-block:9px}
-.radarProgress summary::-webkit-details-marker{display:none}
-.radarProgress summary:after{content:"";width:7px;height:7px;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 3px 0;flex-shrink:0}
-.radarProgress[open] summary:after{transform:rotate(225deg);margin-top:6px}
+.radarProgress[open] summary svg{transform:rotate(180deg)}
 .radarProgress summary span:first-child{margin-right:auto}
 .radarProgress summary span+span{font-size:.84rem;color:var(--gray);font-variant-numeric:tabular-nums;flex-shrink:0}
 .radarFields{display:flex;flex-wrap:wrap;gap:10px 12px;margin:6px 0 16px}
