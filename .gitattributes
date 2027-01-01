@@ -4,7 +4,8 @@
 *.woff2 binary
 *.mcpb binary
 *.zip binary
-web/descargas/*/atallo-demo.html -diff
+web/descargas/*/atallo-demo.html -diff -text
+web/descargas/*/SHA256SUMS.txt text eol=lf
 *.mjs text eol=lf
 *.js text eol=lf
 *.json text eol=lf

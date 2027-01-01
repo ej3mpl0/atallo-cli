@@ -2,7 +2,7 @@
 
 **Atopa o trámite que precisas en Galicia.** Consulta axudas, prepara os pasos de varias xestións e segue os cambios de prazo ou de convocatoria con Atallo Radar.
 
-**[Abrir Atallo](https://atallo-cli.vercel.app/)** · [Radar e percorridos](#radar-e-percorridos) · [Descargas 1.1.0](#descargas) · [Skill e MCP](#skill-para-codex-e-servidor-mcp) · [Terminal](#uso-no-terminal) · [Ler en castelán](../README.md)
+**[Abrir Atallo](https://atallo-cli.vercel.app/)** · [Radar e percorridos](#radar-e-percorridos) · [Descargas 1.2.0](#descargas) · [Skill e MCP](#skill-para-codex-e-servidor-mcp) · [Terminal](#uso-no-terminal) · [Ler en castelán](../README.md)
 
 [![Portada de Atallo en galego co buscador, as axudas, os percorridos e Radar](atallo-gl.jpg)](https://atallo-cli.vercel.app/)
 
@@ -36,18 +36,18 @@ A web funciona en galego e castelán sen instalar nada. O buscador, o terminal e
 
 ## Descargas
 
-As descargas 1.1.0 conservan o código e os datos desa publicación. Para usar Radar e as novas ordes, emprega o código desta versión do repositorio.
+Na versión 1.2.0 podes explorar axudas, seguir percorridos e consultar Radar por códigos públicos desde o teu asistente. O seguimento persoal xestiónase no navegador ou no terminal.
 
-[Versión 1.1.0](https://github.com/ej3mpl0/atallo-cli/releases/tag/v1.1.0) · [Sumas SHA-256 da Skill, da extensión e da demo](https://atallo-cli.vercel.app/descargas/v1.1.0/SHA256SUMS.txt)
+[Versión 1.2.0](https://github.com/ej3mpl0/atallo-cli/tree/v1.2.0) · [Sumas SHA-256 da Skill, da extensión e da demo](https://atallo-cli.vercel.app/descargas/v1.2.0/SHA256SUMS.txt)
 
 | Descarga | Para que serve |
 | --- | --- |
-| [Skill para Codex (.zip)](https://atallo-cli.vercel.app/descargas/v1.1.0/atallo-skill.zip) | Consultar Atallo desde outro proxecto, mesmo sen configurar MCP. |
-| [Extensión MCP (.mcpb)](https://atallo-cli.vercel.app/descargas/v1.1.0/atallo.mcpb) | Conectar un cliente compatible con MCPB. O paquete distribúese **sen asinar**. |
-| [Demo interactiva (.html)](https://atallo-cli.vercel.app/descargas/v1.1.0/atallo-demo.html) | Abrir exemplos gardados, copiar preguntas e ver respostas do MCP sen instalar nada. |
-| [Proxecto completo (.zip)](https://github.com/ej3mpl0/atallo-cli/archive/refs/tags/v1.1.0.zip) | Usar o terminal, a web local e o servidor MCP cun catálogo actualizable. |
+| [Skill para Codex (.zip)](https://atallo-cli.vercel.app/descargas/v1.2.0/atallo-skill.zip) | Consultar Atallo desde outro proxecto, mesmo sen configurar MCP. |
+| [Extensión MCP (.mcpb)](https://atallo-cli.vercel.app/descargas/v1.2.0/atallo.mcpb) | Conectar un cliente compatible con MCPB. O paquete distribúese **sen asinar**. |
+| [Demo interactiva (.html)](https://atallo-cli.vercel.app/descargas/v1.2.0/atallo-demo.html) | Abrir exemplos gardados, copiar preguntas e ver respostas do MCP sen instalar nada. |
+| [Proxecto completo (.zip)](https://github.com/ej3mpl0/atallo-cli/archive/refs/tags/v1.2.0.zip) | Usar o terminal, a web local e o servidor MCP cun catálogo actualizable. |
 
-A Skill e a extensión inclúen unha copia fixa do catálogo do 27 de decembro de 2026. Para consultar datos máis recentes, usa a web ou actualiza o proxecto completo.
+A Skill e a extensión inclúen unha copia fixa do catálogo do 1 de xaneiro de 2027. Para consultar datos máis recentes, usa a web ou actualiza o proxecto completo.
 
 ## Skill para Codex e servidor MCP
 
@@ -57,6 +57,8 @@ A Skill e a extensión inclúen unha copia fixa do catálogo do 27 de decembro d
 
 > `$atallo` Que convocatorias pechan nos vindeiros sete días?
 
+> `$atallo` Guíame tras un nacemento e revisa os vindeiros prazos de BS403B en Radar.
+
 **MCP.** Importa a extensión nun cliente compatible ou conecta o servidor local de só lectura por `stdio`. Para usalo con Codex desde a raíz do proxecto completo, escolle o comando do teu sistema.
 
 | Sistema | Comando |
@@ -64,7 +66,7 @@ A Skill e a extensión inclúen unha copia fixa do catálogo do 27 de decembro d
 | macOS ou Linux | `codex mcp add atallo -- node "$PWD/mcp.mjs"` |
 | PowerShell | `codex mcp add atallo -- node (Resolve-Path -LiteralPath .\mcp.mjs).Path` |
 
-Comproba a conexión con `codex mcp get atallo`. Hai **oito ferramentas** e tres modelos para o alugueiro, os prazos e o nacemento. Se o cliente admite modelos, o galego é o idioma predeterminado. O servidor le a copia local. Non abre portos nin envía solicitudes.
+Comproba a conexión con `codex mcp get atallo`. Hai **once ferramentas** e tres modelos para o alugueiro, os prazos e o nacemento. Se o cliente admite modelos, o galego é o idioma predeterminado. O servidor le a copia local. Non abre portos nin envía solicitudes.
 
 [Instalación e exemplos](../.agents/skills/atallo/references/uso.md) · [Ferramentas e parámetros en castelán](referencia.md#herramientas-mcp)
 

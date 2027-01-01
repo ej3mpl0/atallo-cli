@@ -1,9 +1,12 @@
 import {existsSync,statSync} from 'node:fs'
 import {lerCatalogo,lerInicial,contexto,detalle,orientar,comparar,preparacion,calendario,evento,
-  patronConsulta,consultaPublica,patronCodigo,codigosValidos} from './consultas.mjs'
+  patronConsulta,consultaPublica,patronCodigo,codigosValidos,urlVista,webPublica} from './consultas.mjs'
 import {buscarArquivo,fichaArquivo} from './web/arquivo.mjs'
 import {filtroTitulo,tituloBuscable} from './web/lingua.mjs'
-import {filtrarHistorial,inicioValido,seleccionValida,textosAnexos} from './web/revision.mjs'
+import {filtrarHistorial,inicioValido,seleccionValida,textosAnexos,edicion} from './web/revision.mjs'
+import {plan,preguntasPlan,validarRespostas} from './web/plans.mjs'
+import {preguntas,percorridos,rutas} from './web/preguntas.mjs'
+import {areasPublicas,doTema,rutaCalendario,rutaNovas} from './web/subscricions.mjs'
 
 // JSON Schema 2020-12. Inputs accept only the fields listed by each tool.
 const string={type:'string'},boolean={type:'boolean'},integer={type:'integer'}
@@ -15,6 +18,10 @@ const code={...string,pattern:'^(?:[A-Za-z]{2}[0-9]{3}[A-Za-z]|[A-Za-z]{2,24})$'
   description:'Public procedure code such as BS423A or an Atallo shortcut returned by search.'}
 const codes={...list({...string,pattern:patronCodigo.source}),minItems:2,maxItems:4,uniqueItems:true,
   description:'Two to four distinct public codes from the current catalogue. No shortcuts or case numbers.'}
+const publicCodes={...codes,minItems:1,maxItems:100,description:'One to 100 distinct public procedure codes. Never supply case numbers.'}
+const since={...string,pattern:'^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$',description:'First Madrid day of change history, YYYY-MM-DD.'}
+const topic={...string,enum:areasPublicas,default:'todo',description:'Public topic. Subscription URLs cover the whole topic, independent of all other filters.'}
+const journey={...string,enum:percorridos,description:'Select a route returned by atallo_journey. Omit for a list of routes.'}
 const query={...string,minLength:1,maxLength:200,
   pattern:patronConsulta.source,
   description:'Public keywords, question or code only. Omit personal details, credentials, paths and URLs.'}
@@ -41,7 +48,7 @@ const route={official:boolean,officialTitle:string,summary:string,steps:list(str
     stage:string,later:boolean},['title','url','format']))}
 const option={...link,official:boolean,period:string,deadlineStatus,summary:nullable,reviewedOn:nullable}
 const guide=object({...details,...route,kind:{...string,enum:['clarify','procedure','shortcut','archived','calendar','explore','not_found']},
-  view:string,route:{...string,enum:['vivenda','nacemento','desemprego','dependencia']},
+  view:string,route:journey,
   days,range,aidsOnly,type,events:{...list(object({...link,date:string,time:nullable,type,unconfirmed:boolean},
     [...Object.keys(link),'date','time','type'])),maxItems:10},
   question:string,total:integer,status:string,year:string,pub:string,
@@ -66,6 +73,36 @@ const comparison=object({...common,items:{...list(object({...link,officialTitle:
   minItems:codes.minItems,maxItems:codes.maxItems}})
 const pageSchema=(item,extra={},optional={})=>object({...common,...extra,total:integer,offset:integer,
   items:{...list(object({...link,...item,...optional},Object.keys({...link,...item}))),maxItems:limit.maximum}})
+
+// Generate the vocabulary from the same bilingual questionnaire as the web
+// and CLI. validarRespostas also checks the active branch and edition at call time.
+function answersFor(routes){
+  const properties={}
+  for(const key of routes)for(const q of preguntas({},'gl',key,{todas:true})){
+    const values=q.options.map(o=>o.value)
+    properties[q.id]=q.multiple
+      ?{...list({...string,enum:values}),minItems:1,maxItems:values.length,uniqueItems:true}
+      :{...string,enum:[...values,'?']}
+  }
+  return {...object(properties,[]),additionalProperties:false,
+    description:'Resend selected option values by question id. No free text. Use ? to skip single-choice questions.'}
+}
+const question=object({id:string,title:string,multiple:boolean,options:list(object({value:string,label:string}))})
+const planItem=object({...record,official:boolean,edition:string,status:{...string,enum:[...deadlineStatus.enum,'archived']},
+  role:{...string,enum:['aid','management','directory']},phase:string,why:string,verify:string,optional:boolean,
+  reference:boolean,reviewedOn:nullable,agency:string,steps:list(string)})
+const routeItem=object({key:journey,title:string,summary:string})
+const planLimit={...limit,maximum:10}
+const planSchema=(routes=false)=>object({...common,kind:{...string,enum:routes?['journeys','journey']:['aids']},
+  title:string,url:string,guidance:string,notes:list(string),questions:list(question),total:integer,offset:integer,
+  items:{...list(routes?{oneOf:[routeItem,planItem]}:planItem),maxItems:planLimit.maximum}})
+const changeType={...string,enum:['added','removed','updated']}
+const radarSchema=object({...common,url:string,days,since:nullable,partial:boolean,total:integer,offset:integer,
+  items:{...list(object({id:string,title:nullable,url:nullable,edition:nullable,period:nullable,
+    status:{...string,enum:[...deadlineStatus.enum,'archived','not_found']},
+    events:list(object({date:string,time:nullable,type,unconfirmed:boolean})),changeCount:{type:['integer','null']},
+    lastChange:{oneOf:[{type:'null'},object({at:string,type:changeType,reasons:list(string),channels:list(string)})]}})),
+    maxItems:limit.maximum}})
 const tool=(name,description,props,required,outputSchema,conditions={})=>({
   name,description,inputSchema:{...object({...props,lang},required),additionalProperties:false,...conditions},outputSchema,
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}
@@ -78,20 +115,25 @@ export const tools=[
     {code},['code'],object({...details,...route},Object.keys(details))),
   tool('atallo_prepare','Get a blank checklist for a current entry. PR004A includes an empty letter template. No personal fields or submission.',
     {code},['code'],object({...details,...route,text:string})),
-  tool('atallo_calendar','List published openings and closings in Madrid time. Choose days, a relative period or a full month. Filter by grants, event type, code or title.',
-    {...filters,month,days,range,type,aidsOnly},[],pageSchema({date:string,time:nullable,type},{},{archived:boolean,unconfirmed:boolean}),
+  tool('atallo_calendar','List published openings and closings in Madrid time. Choose days, a relative period or a full month. Filter by grants, event type, codes, topic or title. topicCalendarUrl is a public ICS for the entire topic.',
+    {...filters,month,days,range,type,aidsOnly,codes:publicCodes,topic},[],pageSchema({date:string,time:nullable,type},{topicCalendarUrl:string},{archived:boolean,unconfirmed:boolean}),
     {not:{anyOf:[{required:['month','days']},{required:['range','days']},{required:['range','month']}]}}),
-  tool('atallo_changes','List individual additions, removals and revisions detected locally, optionally by code or title. A removal does not confirm closure.',
-    {...filters,codes:{...codes,minItems:1,maxItems:100,description:'One to 100 distinct public procedure codes.'},
-      since:{...string,pattern:'^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$',description:'First Madrid day, YYYY-MM-DD.'}},
-    [],pageSchema({at:string,type:{enum:['added','removed','updated']}},{since:string,partial:boolean},
+  tool('atallo_changes','List additions, removals and revisions by code, topic or title. A removal does not confirm closure. topicFeedUrl is a public Atom feed for the entire topic.',
+    {...filters,codes:publicCodes,since,topic},
+    [],pageSchema({at:string,type:changeType},{since:string,partial:boolean,topicFeedUrl:string},
       {before:object(link),reasons:list(string),annexChanges:list(string),channels:list(string)})),
   tool('atallo_archive','Find the last known closed or removed listing for codes absent from the current catalogue. Filter by code or title.',
     filters,[],pageSchema({period:string,status:string,archived:boolean})),
   tool('atallo_guide','Start here for a public question or code. Returns a guide, a shortcut, a clarification, an archived record, calendar events, an app view or no match. For clarify, ask and wait before choosing. Never decides eligibility. Keep personal answers and Radar private.',
     {query},['query'],guide),
   tool('atallo_compare','Compare two to four current procedure codes from the same snapshot. Returns published audience, dates, source links and preparation notes where available. Do not rank eligibility or submit.',
-    {codes},['codes'],comparison)
+    {codes},['codes'],comparison),
+  tool('atallo_aids','Explore possible aid and related steps. Start without answers. Ask one question at a time using questions[0]. Resend previous choices. Never infer eligibility or request private data.',
+    {answers:answersFor(['']),limit:planLimit,offset},[],planSchema()),
+  tool('atallo_journey','List guided journeys or select a route for public steps and questions. Ask one question at a time, resend choices with the route, and distinguish references from current procedures.',
+    {route:journey,answers:answersFor(percorridos),limit:planLimit,offset},[],planSchema(true),{dependentRequired:{answers:['route']}}),
+  tool('atallo_radar','Check upcoming dates and the latest public changes for explicit procedure codes. Use atallo_changes for details. Does not read saved Radar entries, check a personal case, save or notify.',
+    {codes:publicCodes,since,days:{...days,default:30},limit,offset},['codes'],radarSchema)
 ]
 
 function validate({properties,required},args){
@@ -101,6 +143,8 @@ function validate({properties,required},args){
     if(value===undefined&&!required.includes(key))continue
     if(rule.type==='array'){
       if(!(rule.minItems===1?seleccionValida(value):codigosValidos(value)))return rule.description
+    }else if(rule.type==='object'){
+      if(!value||typeof value!=='object'||Array.isArray(value))return rule.description
     }else if(rule.type==='boolean'){
       if(typeof value!=='boolean')return key+' must be true or false.'
     }else if(rule.type==='integer'){
@@ -117,15 +161,17 @@ function validate({properties,required},args){
   if(args.since&&!inicioValido(args.since))return 'Invalid date. Use YYYY-MM-DD.'
 }
 
-function page(rows,{limit:n=limit.default,offset:start=offset.default},project){
+function page(rows,{limit:n=limit.default,offset:start=offset.default},project=r=>r){
   return {total:rows.length,offset:start,items:rows.slice(start,start+n).map(project)}
 }
 
-function changes(history,args,lang){
+const hasHistory=h=>Array.isArray(h?.entries)&&typeof h.since==='string'
+function historyRows(history,args){
   const coincide=filtroTitulo(args.query||'')
   const rows=[]
   const filtered=filtrarHistorial(history,{codes:args.codes,desde:args.since})
   function add(at,type,r,before,changes){
+    if(args.topic&&!doTema(r,args.topic)&&!(before&&doTema(before,args.topic)))return
     if(coincide(tituloBuscable(r,before)))rows.push({at,type,r,before,changes})
   }
   for(const {at,added,removed,updated} of filtered.entries){
@@ -133,15 +179,71 @@ function changes(history,args,lang){
     for(const r of removed)add(at,'removed',r)
     for(const par of updated)add(at,'updated',par.after,par.before,par)
   }
+  return {since:history.since,partial:!!filtered.partial,rows}
+}
+
+function changes(history,args,lang){
+  const {since,partial,rows}=historyRows(history,args)
   const edition=r=>({
     id:r.id,title:r[lang].title,url:fichaArquivo(r,lang).url,year:r.year,pub:r.pub,
     start:r.start,end:r.end,...(r.timeUnconfirmed?{timeUnconfirmed:true}:{startTime:r.startTime,endTime:r.endTime}),
     direct:r.direct,audience:r[lang].audience,topics:r[lang].topics
   })
-  return {since:history.since,partial:!!filtered.partial,...page(rows,args,({at,type,r,before,changes})=>({
+  const topicFeedUrl=webPublica+rutaNovas(args.topic||'todo',lang)
+  return {since,partial,topicFeedUrl,...page(rows,args,({at,type,r,before,changes})=>({
     at,type,...edition(r),...(before?{before:edition(before),reasons:changes.reasons,
       channels:changes.channels||[],annexChanges:textosAnexos(changes,lang)}:{})
   }))}
+}
+
+function dates(actual,args,lang){
+  const ids=args.codes&&new Set(args.codes.map(c=>c.toUpperCase()))
+  const filter=r=>(!ids||ids.has(r.id))&&(!args.topic||doTema(r,args.topic))
+  const rows=calendario(actual,args.month,args.query,{...args,filter})
+  const topicCalendarUrl=webPublica+rutaCalendario(args.topic||'todo',lang)
+  return {topicCalendarUrl,...page(rows,args,e=>evento(e,actual.engine.ficha,lang))}
+}
+
+// Only public data for codes supplied in this call. No access to the CLI's
+// Radar store, browser selections, checklists or reminders.
+function radar(actual,args,lang){
+  const days=args.days??30
+  const ids=args.codes.map(c=>c.toUpperCase())
+  const selected=new Set(ids)
+  const dates=calendario(actual,'','',{days,filter:r=>selected.has(r.id)})
+  const history=actual.publicos.cambios
+  const {since,partial,rows}=hasHistory(history)?historyRows(history,args):{since:null,partial:true,rows:[]}
+  return {url:urlVista('radar',lang),days,since,partial,...page(ids,args,id=>{
+    const current=actual.registros.get(id)
+    const previous=!current&&actual.anteriores().find(r=>r.id===id)
+    const f=current?actual.engine.ficha(id,lang):previous?fichaArquivo(previous,lang):null
+    const events=dates.filter(e=>e.reg.id===id).map(e=>{
+      const {date,time,type,unconfirmed=false}=evento(e,actual.engine.ficha,lang)
+      return {date,time,type,unconfirmed}
+    })
+    const matches=rows.filter(row=>row.r.id===id)
+    const last=matches.reduce((a,b)=>a&&Date.parse(a.at)>=Date.parse(b.at)?a:b,null)
+    return {id,title:f?.title??null,url:f?.url??null,edition:edicion(current||previous)||null,period:f?.period??null,
+      status:current?f.deadlineStatus:previous?'archived':'not_found',events,changeCount:since?matches.length:null,
+      lastChange:last?{at:last.at,type:last.type,reasons:last.changes?.reasons||[],channels:last.changes?.channels||[]}:null}
+  })}
+}
+
+function guidance(actual,args,lang,journey){
+  const {route='',answers={}}=args
+  if(journey&&!route){
+    if(args.answers!==undefined)return {error:'Choose a route before sending answers.'}
+    return {kind:'journeys',title:lang==='es'?'Recorridos guiados':'Percorridos guiados',
+      url:urlVista('percorridos',lang),guidance:lang==='es'?'Elige un recorrido.':'Escolle un percorrido.',
+      notes:[],questions:[],...page(rutas(lang),args)}
+  }
+  if(!validarRespostas(answers,route,actual))return {error:lang==='es'?
+    'Usa solo las opciones de las preguntas activas. Omite datos personales.':
+    'Usa só as opcións das preguntas activas. Omite datos persoais.'}
+  const questions=preguntasPlan(actual,answers,lang,route).filter(q=>!Object.hasOwn(answers,q.id))
+  const {title,notice,notes,items}=plan(actual,answers,lang,route)
+  return {kind:route?'journey':'aids',title,url:urlVista(route||'axudas',lang),
+    guidance:notice,notes,questions,...page(items,args)}
 }
 
 const failure=text=>({isError:true,content:[{type:'text',text}]})
@@ -173,7 +275,7 @@ export function callTool(tool,args){
   if(++calls>120)return failure('Too many requests. Retry in a second.')
   const issue=validate(tool.inputSchema,args)
   if(issue)return failure(issue)
-  const {lang='gl',query='',code,month}=args
+  const {lang='gl',query='',code}=args
   const t=(es,gl)=>lang==='es'?es:gl
   const localError=t('No se pudo leer la copia local de Atallo.','Non se puido ler a copia local de Atallo.')
   try{
@@ -193,6 +295,14 @@ export function callTool(tool,args){
         payload=comparar(actual,args.codes,lang)
         if(payload.error)return failure(payload.error)
         break
+      case 'atallo_aids':
+      case 'atallo_journey':
+        payload=guidance(actual,args,lang,tool.name==='atallo_journey')
+        if(payload.error)return failure(payload.error)
+        break
+      case 'atallo_radar':
+        payload=radar(actual,args,lang)
+        break
       case 'atallo_procedure':
       case 'atallo_prepare': {
         const f=engine.ficha(code,lang)
@@ -208,10 +318,10 @@ export function callTool(tool,args){
         break
       }
       case 'atallo_calendar':
-        payload=page(calendario(actual,month,query,args),args,e=>evento(e,engine.ficha,lang))
+        payload=dates(actual,args,lang)
         break
       case 'atallo_changes':
-        if(!Array.isArray(actual.publicos.cambios?.entries)||typeof actual.publicos.cambios.since!=='string')
+        if(!hasHistory(actual.publicos.cambios))
           return failure(t('Historial no disponible.','Historial non dispoñible.'))
         payload=changes(actual.publicos.cambios,args,lang)
         break

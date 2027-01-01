@@ -89,7 +89,7 @@ node atallo.mjs calendario --dias=7 --tipo=peche --ics > peches.ics
 
 ## Atallo con un asistente
 
-En [MCP y Skill](https://atallo-cli.vercel.app/?vista=agentes#es) puedes elegir la descarga que necesitas. La [versión 1.1.0](https://github.com/ej3mpl0/atallo-cli/releases/tag/v1.1.0) también incluye el proyecto completo con el servidor `mcp.mjs` para clientes que usan `stdio`. [Comprueba las sumas SHA-256](https://atallo-cli.vercel.app/descargas/v1.1.0/SHA256SUMS.txt) antes de instalar.
+En [MCP y Skill](https://atallo-cli.vercel.app/?vista=agentes#es) puedes elegir la descarga que necesitas. La [versión 1.2.0](https://github.com/ej3mpl0/atallo-cli/tree/v1.2.0) también incluye el proyecto completo con el servidor `mcp.mjs` para clientes que usan `stdio`. [Comprueba las sumas SHA-256](https://atallo-cli.vercel.app/descargas/v1.2.0/SHA256SUMS.txt) antes de instalar.
 
 Para enseñar los tres ejemplos sin configurar un asistente, abre `atallo-demo.html` de la descarga de demostración en un navegador. Puedes elegir idioma, abrir varias fichas, copiar la pregunta para la Skill y ver las respuestas JSON. Los datos se guardaron al generar el archivo. Para crear una nueva muestra con la copia disponible, ejecuta `node scripts/demo-mcp.mjs nueva-muestra.html` desde el proyecto. El archivo de destino debe ser nuevo.
 
@@ -102,5 +102,7 @@ Con el repositorio abierto en Codex, la Skill está en `.agents/skills/atallo/`.
 Si el cliente de escritorio admite MCP Bundles, también puedes importar `atallo.mcpb`. El paquete contiene el servidor de solo lectura y una copia fija. Esta compilación está sin firmar. Para comprobar la instalación o usar un servidor actualizable por `stdio`, sigue la [guía paso a paso](../.agents/skills/atallo/references/uso.md).
 
 Algunos clientes permiten elegir plantillas MCP. Prueba `atallo_alugueiro`, `atallo_peches` o `atallo_nacemento`. Indica `lang` igual a `es` para castellano u omítelo para gallego.
+
+También puedes preguntar «¿Qué ayudas puedo solicitar?», «Guíame para renovar la demanda de empleo» o «Revisa los plazos y cambios de VI482E en Radar». El asistente puede guiarte pregunta a pregunta. Para mantener las respuestas en tu dispositivo, usa el cuestionario web. El asistente solo puede consultar información pública de los códigos que indiques.
 
 Si tu asistente usa un servicio en la nube, el proveedor puede recibir lo que escribas en el chat. Formula preguntas públicas y guarda tus documentos en privado.

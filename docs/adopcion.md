@@ -103,6 +103,6 @@ Son umbrales de trabajo para una muestra pequeña. Para una segunda ronda, reser
 
 **Para una comunidad técnica**
 
-> Atallo ofrece ocho herramientas MCP locales y tres plantillas en gallego y castellano para orientar consultas sobre trámites en Galicia. Prueba «¿Qué cierra en los próximos siete días?» o compara dos códigos de la Xunta. La versión incluye una Skill portátil y datos públicos. Funciona con Node.js 22 o 24 sin claves de API. [Enlace a la versión y a la fecha del catálogo]
+> Atallo ofrece once herramientas MCP locales y tres plantillas en gallego y castellano para orientar consultas sobre trámites en Galicia. Prueba «¿Qué cierra en los próximos siete días?» o compara dos códigos de la Xunta. La versión incluye una Skill portátil y datos públicos. Funciona con Node.js 22 o 24 sin claves de API. [Enlace a la versión y a la fecha del catálogo]
 
 La primera difusión debería llevar a la tarea concreta y, como apoyo, a la demo de 25 segundos. Reserva el enlace de GitHub para quien quiera instalar las herramientas o contribuir.

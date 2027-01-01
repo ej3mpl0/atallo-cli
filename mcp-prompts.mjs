@@ -5,8 +5,8 @@ const exemplos=[
     name:'atallo_alugueiro',
     title:'Axudas ao alugueiro · Ayudas al alquiler',
     description:'Vivenda ou habitación. Compara convocatorias e fontes oficiais.',
-    gl:'Quero alugar unha habitación en Galicia. Consulta atallo_guide con «Axudas ao alugueiro» e lang gl. Se hai varias convocatorias, compara de dúas a catro coas súas referencias oficiais mediante atallo_compare. Dime cal menciona unha habitación, que podo preparar e en que data abre. Distingue as renovacións e pregúntame antes de elixir. Non deas por feito que cumpro os requisitos.',
-    es:'Quiero alquilar una habitación en Galicia. Consulta atallo_guide con «Ayudas al alquiler» y lang es. Si hay varias convocatorias, compara de dos a cuatro con sus códigos oficiales mediante atallo_compare. Indica cuál menciona una habitación, qué puedo preparar y cuándo abre. Distingue las renovaciones y pregúntame antes de elegir. Evita dar por hecho que cumplo los requisitos.'
+    gl:'Quero alugar unha habitación en Galicia. Usa atallo_aids con areas ["vivenda"], obxectivo "alugueiro" e contrato "cuarto" en answers e lang gl. Non supoñas a miña idade. Distingue unha solicitude nova dunha renovación. Se hai varias opcións, compara de dúas a catro con atallo_compare. Revisa as datas dos códigos con atallo_radar. Pregúntame antes de elixir e indica que debo comprobar.',
+    es:'Quiero alquilar una habitación en Galicia. Usa atallo_aids con areas ["vivenda"], obxectivo "alugueiro" y contrato "cuarto" en answers y lang es. No supongas mi edad. Distingue una solicitud nueva de una renovación. Si hay varias opciones, compara de dos a cuatro con atallo_compare. Revisa las fechas de los códigos con atallo_radar. Pregúntame antes de elegir e indica qué debo comprobar.'
   },
   {
     name:'atallo_peches',
@@ -19,8 +19,8 @@ const exemplos=[
     name:'atallo_nacemento',
     title:'Tras un nacemento · Tras un nacimiento',
     description:'Distingue a axuda autonómica, a prestación estatal e o certificado.',
-    gl:'Que xestións podo revisar despois dun nacemento? Usa atallo_guide con «Acabo de ter unha filla» e lang gl. Explica nunha frase cada opción que apareza e quen a xestiona. Distingue un prazo individual do peche da convocatoria. Fai unha soa pregunta para elixir a xestión sen pedir datos da familia.',
-    es:'¿Qué gestiones puedo revisar tras un nacimiento? Usa atallo_guide con «Acabo de tener una hija» y lang es. Explica en una frase cada opción que aparezca y quién la gestiona. Distingue un plazo individual del cierre de la convocatoria. Haz una sola pregunta para elegir la gestión sin pedir datos de la familia.'
+    gl:'Que xestións podo revisar despois dun nacemento? Usa atallo_journey con route "nacemento", answers {"momento":"despois"} e lang gl. Explica as fases e quen xestiona cada opción. Distingue un prazo individual do peche da convocatoria. Fai unha soa pregunta para elixir a xestión sen pedir datas exactas nin datos da familia.',
+    es:'¿Qué gestiones puedo revisar tras un nacimiento? Usa atallo_journey con route "nacemento", answers {"momento":"despois"} y lang es. Explica las fases y quién gestiona cada opción. Distingue un plazo individual del cierre de la convocatoria. Haz una sola pregunta para elegir la gestión sin pedir fechas exactas ni datos de la familia.'
   }
 ]
 const avisos={

@@ -26,9 +26,8 @@ const loopback = location.hostname === '127.0.0.1' && location.protocol === 'htt
 let lang = location.hash === '#es' ? 'es' : 'gl'
 const t = (es, gl) => lang === 'gl' ? gl : es
 const format = n => new Intl.NumberFormat('de-DE').format(n)
-const version='1.1.0'
+const version='1.2.0'
 const repo='https://github.com/ej3mpl0/atallo-cli'
-const release=repo+'/releases/tag/v'+version
 const download='https://atallo-cli.vercel.app/descargas/v'+version+'/'
 const small = matchMedia('(max-width: 550px)')
 const paths = {
@@ -1138,19 +1137,19 @@ function agentes(){
     el('div','',el('strong','',nome),el('p','small',axuda)),
     link(etiqueta,download+ficheiro,'secondary','file'))
   modal(t('Atallo con tu asistente','Atallo co teu asistente'),
-    p(t('Compara ayudas y consulta plazos en gallego y castellano. Elige cómo conectar Atallo.',
-      'Compara axudas e consulta prazos en galego e castelán. Escolle como conectar Atallo.')),
+    p(t('Explora ayudas paso a paso, sigue un recorrido o revisa plazos y cambios de códigos públicos en Radar.',
+      'Explora axudas paso a paso, segue un percorrido ou revisa prazos e cambios de códigos públicos en Radar.')),
     paquete('Skill · Codex',t('Extrae la carpeta atallo en .agents/skills/ de tu proyecto. Funciona también sin MCP.',
       'Extrae o cartafol atallo en .agents/skills/ do teu proxecto. Funciona tamén sen MCP.'),'Skill (.zip)','atallo-skill.zip'),
-    paquete('Extensión MCP',t('Importa el paquete en un cliente compatible con MCPB. Incluye ocho herramientas de solo lectura. Sin firma.',
-      'Importa o paquete nun cliente compatible con MCPB. Inclúe oito ferramentas de só lectura. Sen sinatura.'),'MCP (.mcpb)','atallo.mcpb'),
+    paquete('Extensión MCP',t('Importa el paquete en un cliente compatible con MCPB. Incluye once herramientas de solo lectura. Sin firma.',
+      'Importa o paquete nun cliente compatible con MCPB. Inclúe once ferramentas de só lectura. Sen sinatura.'),'MCP (.mcpb)','atallo.mcpb'),
     el('p','small','Atallo '+version+' · Node.js 22 '+t('o','ou')+' 24. '+t(
-      'Los paquetes incluyen una copia fija. Confirma los plazos en la sede oficial. Evita datos personales.',
-      'Os paquetes inclúen unha copia fixa. Confirma os prazos na sede oficial. Evita datos persoais.')),
+      'Incluyen una copia fija. Tu Radar personal queda en tu dispositivo. Confirma los plazos en la sede oficial.',
+      'Inclúen unha copia fixa. O teu Radar persoal queda no dispositivo. Confirma os prazos na sede oficial.')),
     el('div','agentLinks',
       link('Descargar demo (.html)',download+'atallo-demo.html'),
       link('Guía de instalación',repo+'/blob/v'+version+'/.agents/skills/atallo/references/uso.md'),
-      link(t('Versión y sumas SHA-256','Versión e sumas SHA-256'),release)))
+      link('Sumas SHA-256',download+'SHA256SUMS.txt')))
 }
 function terminal() {
   const id = (typeof chat?.id==='function'?chat.id():chat?.id) || view?.id || 'BS423A'
@@ -1192,7 +1191,8 @@ function terminal() {
       'O terminal ten o seu propio radar en .atallo/radar.json. Para seguir un código, usa «node atallo.mjs radar seguir VI406M». As respostas e a selección do navegador quedan aquí.')):
       p(t('Se abre una web local para preparar el trámite. El enlace funciona una vez durante dos minutos. La sesión dura 20 minutos y comparte con tu terminal únicamente el progreso de esa lista.','Abrirase unha páxina local para preparar o trámite. Tes dous minutos para usar a ligazón unha soa vez. A sesión dura 20 minutos. O terminal só recibe información sobre os pasos que marcas na lista.')),
     el('p','small',t('La sesión de Atallo no da acceso a tu cuenta de la Xunta.','A sesión de Atallo non dá acceso á túa conta da Xunta.')),
-    p(link(t('Descargar la Skill y el servidor MCP','Descargar a Skill e o servidor MCP'),release)))
+    p(link(t('Descargar la Skill y el servidor MCP','Descargar a Skill e o servidor MCP'),
+      'https://atallo-cli.vercel.app/?vista=agentes'+(lang==='es'?'#es':''))))
 }
 function sources() {
   modal(t('Fuentes y datos','Fontes e datos'),

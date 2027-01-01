@@ -11,6 +11,7 @@ RUNTIME = (
     "mcp.mjs", "mcp-tools.mjs", "mcp-prompts.mjs", "consultas.mjs", "actualidade.mjs",
     "web/motor.mjs", "web/lingua.mjs", "web/orientacion.mjs", "web/pesca.mjs",
     "web/itinerario.mjs", "web/documentos.mjs", "web/calendario.mjs", "web/arquivo.mjs", "web/revision.mjs",
+    "web/preguntas.mjs", "web/plans.mjs", "web/radar.mjs", "web/subscricions.mjs",
     "web/guias.json", "web/catalogo.json", "web/servizos.json", "web/documentos.json",
     "web/arquivo.json", "web/cambios.json",
 )

@@ -2,8 +2,8 @@
   "manifest_version": "0.2",
   "name": "atallo",
   "display_name": "Atallo · Trámites en Galicia",
-  "version": "1.1.0",
-  "description": "Encuentra trámites y ayudas de Galicia, compara convocatorias y consulta plazos en gallego y castellano.",
+  "version": "1.2.0",
+  "description": "Explora ayudas y recorridos de Galicia, compara trámites y consulta plazos y cambios con Radar en gallego y castellano.",
   "long_description": "Guía independiente con una copia local de datos públicos. Solo lectura. Confirma la vigencia, los requisitos y el canal de presentación en la fuente oficial. No escribas datos personales ni credenciales. Para renovar la copia instala un paquete actualizado.",
   "author": {
     "name": "ej3mpl0",
@@ -23,12 +23,15 @@
   },
   "tools": [
     {"name":"atallo_guide","description":"Orientar una pregunta y pedir aclaración si hay varias opciones."},
+    {"name":"atallo_aids","description":"Explorar ayudas y gestiones mediante preguntas con opciones cerradas."},
+    {"name":"atallo_journey","description":"Seguir un recorrido de vivienda, nacimiento, desempleo o dependencia."},
+    {"name":"atallo_radar","description":"Revisar fechas y novedades de códigos públicos sin leer el seguimiento personal."},
     {"name":"atallo_compare","description":"Comparar de dos a cuatro códigos del catálogo actual."},
     {"name":"atallo_search","description":"Buscar por palabras o código en la guía actual."},
     {"name":"atallo_procedure","description":"Consultar una ficha y sus enlaces oficiales."},
     {"name":"atallo_prepare","description":"Obtener una lista de preparación en blanco."},
-    {"name":"atallo_calendar","description":"Consultar aperturas y cierres en hora de Madrid."},
-    {"name":"atallo_changes","description":"Ver los cambios detectados en el catálogo."},
+    {"name":"atallo_calendar","description":"Consultar plazos por tema y código en hora de Madrid y obtener el calendario público."},
+    {"name":"atallo_changes","description":"Ver los cambios detectados por fecha, tema y código y obtener el canal público de novedades."},
     {"name":"atallo_archive","description":"Consultar convocatorias anteriores."}
   ],
   "prompts_generated": true,

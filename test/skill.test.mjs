@@ -30,7 +30,7 @@ test('A Skill describe as ferramentas dispoñibles e resolve o servidor desde ou
   }}})
 })
 
-test('A Skill sen MCP devolve os mesmos datos de só lectura para as oito ferramentas',()=>{
+test('A Skill sen MCP devolve os mesmos datos de só lectura para as once ferramentas',()=>{
   const queries={
     atallo_guide:{lang:'es',query:'¿Qué hago si me piden subsanar la solicitud?'},
     atallo_compare:{codes:['PR212A','PR212D']},
@@ -39,7 +39,10 @@ test('A Skill sen MCP devolve os mesmos datos de só lectura para as oito ferram
     atallo_prepare:{code:'PR004A'},
     atallo_archive:{limit:1},
     atallo_changes:{limit:1},
-    atallo_calendar:{days:7,type:'end'}
+    atallo_calendar:{days:7,type:'end',topic:'vivenda'},
+    atallo_aids:{answers:{areas:['vivenda'],obxectivo:'alugueiro'},lang:'es'},
+    atallo_journey:{route:'desemprego',answers:{demanda:'renovar',formacion:'non'}},
+    atallo_radar:{codes:['VI482E','BS423A'],days:30,since:'2026-12-27',lang:'es'}
   }
   for(const tool of tools){
     const args=queries[tool.name]

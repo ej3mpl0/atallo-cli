@@ -53,10 +53,19 @@ El servidor [MCP](https://modelcontextprotocol.io/) usa la entrada y salida est�
 | `atallo_calendar` | `{"days":7,"type":"end","lang":"es"}` | Cierres en siete días, en hora de Madrid. |
 | `atallo_changes` | `{"codes":["VI406M","BS427A"],"since":"2026-12-27","lang":"es"}` | Altas, bajas y modificaciones por códigos y desde una fecha de Madrid, ambos filtros opcionales. |
 | `atallo_archive` | `{"query":"formación","lang":"es"}` | Convocatorias anteriores de códigos ausentes de la guía actual. |
+| `atallo_aids` | `{"answers":{"areas":["vivenda"],"obxectivo":"alugueiro"},"lang":"es"}` | Ayudas y gestiones relacionadas, preguntas pendientes y requisitos que revisar. |
+| `atallo_journey` | `{"route":"desemprego","answers":{"demanda":"renovar"},"lang":"es"}` | Recorrido por fases. Omite la ruta y las respuestas para ver los cuatro recorridos. |
+| `atallo_radar` | `{"codes":["VI482E","BS423A"],"days":30,"lang":"es"}` | Para cada código, situación pública, fechas próximas y último cambio detectado. |
 
-`lang` acepta `gl`, el valor predeterminado, y `es`. Las consultas de búsqueda, calendario, cambios y archivo aceptan `limit` de 1 a 20, con 5 por defecto, y `offset` desde 0. Comprueba `total` antes de dar una lista por completa. Para el calendario escoge `month` (`AAAA-MM`) o `days` (1 a 366, incluido hoy). Puedes filtrar por apertura (`start`) o cierre (`end`).
+`lang` acepta `gl`, el valor predeterminado, y `es`. Las consultas de búsqueda, calendario, cambios, Radar y archivo aceptan `limit` de 1 a 20, con 5 por defecto, y `offset` desde 0. Para ayudas y recorridos se admiten hasta 10 resultados por página. Comprueba `total` antes de dar una lista por completa. Para el calendario escoge `month` (`AAAA-MM`) o `days` (1 a 366, incluido hoy). Puedes filtrar por apertura (`start`) o cierre (`end`).
 
 También puedes usar `range` en lugar de `days` o `month`. `tomorrow` consulta el día siguiente en Madrid y `this_month` abarca desde ahora hasta el final del mes actual. `aidsOnly: true` limita el calendario a ayudas y subvenciones. Por ejemplo, `{"range":"tomorrow","aidsOnly":true,"type":"start","lang":"es"}`.
+
+El calendario y los cambios admiten `codes` y `topic` (`todo`, `vivenda`, `emprego`, `familia`, `educacion`, `empresa` o `rural`). Los enlaces `topicCalendarUrl` y `topicFeedUrl` ofrecen el calendario iCalendar y las novedades Atom del tema completo. Los demás filtros solo acotan la respuesta.
+
+`atallo_radar` necesita de uno a cien códigos públicos distintos. Pagina los códigos en el orden recibido. `days` abarca 30 días por defecto y `since` filtra cambios por día de detección en Madrid. En la respuesta, `since` indica el inicio disponible. Si falta el historial, `since` y `changeCount` son nulos y `partial` es verdadero. Un código `archived` sirve de referencia histórica. Un código `not_found` carece de ficha conocida. El servidor no guarda ni lee selecciones, marcas ni recordatorios.
+
+Para ayudas y recorridos comienza sin `answers`. La primera pregunta de `questions` ofrece opciones con `value` y `label`. Reenvía las elecciones por `id` en cada llamada. Usa listas para las preguntas múltiples y `?` para omitir una pregunta individual. Descarta las respuestas de ramas inactivas. Las opciones de `items` son orientativas. Comprueba `role`, `reference`, `why` y `verify` antes de indicar el siguiente paso.
 
 ### Cómo interpretar una consulta
 
@@ -69,7 +78,7 @@ También puedes usar `range` en lugar de `days` o `month`. `tomorrow` consulta e
 | `shortcut` | Indica qué organismo presta el servicio y enlaza su página. |
 | `archived` | Trata la referencia como histórica. Busca una convocatoria actual por tema. |
 | `calendar` | Lee `events`, `total` y los filtros `days` y `type` cuando aparezcan. Incluye hasta diez fechas. Usa `atallo_calendar` para paginar. |
-| `explore` | Ofrece el enlace `url` a la sección indicada por `view` y, si existe, `route`. El cuestionario y el Radar de la persona permanecen en la web. |
+| `explore` | Ofrece la vista `url` para responder en privado o usa `atallo_aids` y `atallo_journey` según `view` y `route`. Con `atallo_radar` solo se consultan códigos públicos explícitos. |
 | `not_found` | Prueba una formulación más breve o pide el nombre oficial del trámite. |
 
 `atallo_compare` y `node atallo.mjs comparar … --json` rechazan códigos ausentes, repetidos o históricos. Omiten los enlaces de presentación. Una coincidencia no demuestra que cumplas los requisitos.
@@ -97,7 +106,7 @@ node scripts/demo-mcp.mjs
 
 La primera orden crea `atallo-skill.zip` y la segunda, `atallo.mcpb`. Ambas incluyen una selección explícita de archivos y datos públicos. La extensión [MCPB](https://github.com/modelcontextprotocol/mcpb) se distribuye sin firma. Si tu cliente exige firma, usa `stdio`. La tercera orden guarda `atallo-demo.html` con tres ejemplos en ambos idiomas y las respuestas estructuradas del servidor. La demo funciona sin conexión. Solo necesitas Internet si sigues enlaces externos.
 
-Los tres comandos necesitan un destino nuevo. Puedes indicarlo al final, por ejemplo `node scripts/demo-mcp.mjs muestra.html`. Los [paquetes de la versión 1.1.0](../web/descargas/v1.1.0/) conservan los datos de su publicación. No los sustituyas al actualizar el catálogo.
+Los tres comandos necesitan un destino nuevo. Puedes indicarlo al final, por ejemplo `node scripts/demo-mcp.mjs muestra.html`. Los [paquetes de la versión 1.2.0](../web/descargas/v1.2.0/) conservan los datos de su publicación. No los sustituyas al actualizar el catálogo.
 
 ## Fechas e historial
 
@@ -138,7 +147,7 @@ Las plantillas con huella SHA-256 conocida pueden abrirse sin conexión si ya la
 
 ## API local
 
-Los cuestionarios y el Radar del navegador funcionan en el cliente. El permiso **Recordar en este navegador** habilita la clave `atallo.radar.v1` en el almacenamiento local de ese origen. El servidor no sirve `.atallo/radar.json`. Los ocho métodos de MCP consultan información pública y no leen el seguimiento personal.
+Los cuestionarios y el Radar del navegador funcionan en el cliente. El permiso **Recordar en este navegador** habilita la clave `atallo.radar.v1` en el almacenamiento local de ese origen. El servidor no sirve `.atallo/radar.json`. Los once métodos de MCP consultan información pública y no leen el seguimiento personal.
 
 Usa un equipo de confianza y mantén el servidor en `127.0.0.1`. Las respuestas, el perfil opcional y los PDF seleccionados permanecen en la pestaña. La API local recibe el código y los pasos marcados si vinculas una sesión. Para recuperar requisitos o modelos se usan identificadores públicos de trámite y edición, idioma y, cuando hace falta, el número de documento.
 

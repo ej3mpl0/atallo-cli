@@ -9,9 +9,9 @@ const modern='2026-07-28'
 const legacy=['2025-11-25','2025-06-18']
 const supportedVersions=[modern,...legacy]
 const prefix='io.modelcontextprotocol/'
-const serverInfo={name:'atallo',version:'1.1.0'}
+const serverInfo={name:'atallo',version:'1.2.0'}
 const capabilities={tools:{},prompts:{}}
-const instructions='Start public questions with atallo_guide in Galician or Spanish. Omit all personal data and credentials. If kind is clarify, ask the question before choosing. Use atallo_compare for alternatives and atallo_calendar for date ranges. Cite the official URL and flag refreshDue, unknown or unconfirmed dates. This local guide cannot verify eligibility, submit, sign or pay.'
+const instructions='Start public questions with atallo_guide in Galician or Spanish. Omit personal data and credentials. For clarify, ask before choosing. For explore, offer the private web view or use atallo_aids and atallo_journey one question at a time with option values only. Use atallo_compare for alternatives, atallo_calendar for date ranges and atallo_radar only for explicit public codes. Cite the official URL and flag refreshDue, unknown or unconfirmed dates. This local guide cannot read private Radar, verify eligibility, submit, sign or pay.'
 const cache={ttlMs:300_000,cacheScope:'private'}
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 const identity=v=>object(v)&&typeof v.name==='string'&&typeof v.version==='string'

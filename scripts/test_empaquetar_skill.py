@@ -10,6 +10,22 @@ from scripts.empaquetar_skill import empaquetar
 
 
 class SkillPortatil(unittest.TestCase):
+    def test_descargas_publicadas_comparten_motor_y_version(self):
+        project = Path(__file__).resolve().parents[1]
+        version = json.loads((project / ".agents/skills/atallo/assets/atallo-mcpb.json").read_text(encoding="utf-8"))["version"]
+        downloads = project / "web/descargas" / ("v" + version)
+        with ZipFile(downloads / "atallo.mcpb") as ext, ZipFile(downloads / "atallo-skill.zip") as skill:
+            manifest = json.loads(ext.read("manifest.json"))
+            self.assertEqual(manifest["version"], version)
+            self.assertIn("version:'" + version + "'", ext.read("server/mcp.mjs").decode())
+            for entry in manifest["tools"]:
+                self.assertIn(entry["name"], skill.read("atallo/SKILL.md").decode())
+            server = {n.removeprefix("server/") for n in ext.namelist() if n.startswith("server/")}
+            prefix = "atallo/scripts/runtime/"
+            self.assertEqual(server, {n.removeprefix(prefix) for n in skill.namelist() if n.startswith(prefix)})
+            for name in server:
+                self.assertEqual(ext.read("server/" + name), skill.read(prefix + name), name)
+
     def test_extension_incluye_solo_el_servidor_publico(self):
         with TemporaryDirectory() as root:
             dest = Path(root) / "atallo.mcpb"
@@ -70,6 +86,20 @@ class SkillPortatil(unittest.TestCase):
             result = json.loads(run.stdout)
             self.assertEqual(result["kind"], "clarify")
             self.assertEqual({i["id"] for i in result["items"]}, {"MT806A", "PE405A"})
+            calls = [
+                ("aids", {"lang": "es", "answers": {"areas": ["vivenda"]}}),
+                ("journey", {"route": "desemprego"}),
+                ("radar", {"codes": ["BS423A"]}),
+                ("calendar", {"topic": "vivenda"}),
+            ]
+            aids, journey, radar, calendar = [
+                json.loads(subprocess.run(command + [name, "-"], input=json.dumps(options), **opts).stdout)
+                for name, options in calls
+            ]
+            self.assertEqual(aids["questions"][0]["id"], "obxectivo")
+            self.assertEqual(journey["questions"][0]["id"], "demanda")
+            self.assertEqual(radar["items"][0]["id"], "BS423A")
+            self.assertTrue(calendar["topicCalendarUrl"].endswith("/axenda/vivenda-gl.ics"))
             config = json.loads(subprocess.run(command + ["--config"], **opts).stdout)
             entry = config["mcpServers"]["atallo"]
             self.assertEqual(Path(entry["args"][0]).resolve(), script.parent.resolve() / "runtime/mcp.mjs")

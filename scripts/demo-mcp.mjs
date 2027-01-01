@@ -31,6 +31,13 @@ for(const lang of ['gl','es']){
       if(codes.length>=2)calls.push(chamar('atallo_compare',{codes}))
       for(const i of items)calls.push(chamar('atallo_procedure',{code:i.id}))
     }
+    if(name==='atallo_alugueiro'){
+      const aids=chamar('atallo_aids',{answers:{areas:['vivenda'],obxectivo:'alugueiro',contrato:'cuarto'}})
+      calls.push(aids)
+      const codes=aids.output.items.filter(i=>i.official).map(i=>i.id)
+      if(codes.length)calls.push(chamar('atallo_radar',{codes,days:30}))
+    }
+    if(name==='atallo_nacemento')calls.push(chamar('atallo_journey',{route:'nacemento',answers:{momento:'despois'}}))
     return {name,question,prompt,calls}
   }
   mostra[lang]=[

@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync,spawn,spawnSync} from 'node:child_process'
 import {once} from 'node:events'
+import {createHash} from 'node:crypto'
 import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {dirname,join} from 'node:path'
@@ -9,7 +10,8 @@ import {createInterface} from 'node:readline'
 import {fileURLToPath} from 'node:url'
 
 const server=fileURLToPath(new URL('../mcp.mjs',import.meta.url))
-const names=['atallo_search','atallo_procedure','atallo_prepare','atallo_calendar','atallo_changes','atallo_archive','atallo_guide','atallo_compare']
+const names=['atallo_search','atallo_procedure','atallo_prepare','atallo_calendar','atallo_changes','atallo_archive',
+  'atallo_guide','atallo_compare','atallo_aids','atallo_journey','atallo_radar']
 const rpc=(id,method,params)=>({jsonrpc:'2.0',id,method,params})
 const initialize=(protocolVersion='2025-11-25')=>rpc(0,'initialize',{
   protocolVersion,capabilities:{},clientInfo:{name:'Atallo test',version:'1'}
@@ -96,7 +98,7 @@ test('Modern requests negotiate independently and support discovery without a ha
   }
 })
 
-test('Desktop bundle advertises the same eight tools and version as stdio',()=>{
+test('Desktop bundle advertises the same eleven tools and version as stdio',()=>{
   const manifest=JSON.parse(readFileSync(new URL('../.agents/skills/atallo/assets/atallo-mcpb.json',import.meta.url),'utf8'))
   const [discovery,listing]=run([modern(0,'server/discover'),modern(1,'tools/list')])
   const info=discovery.result._meta['io.modelcontextprotocol/serverInfo']
@@ -111,6 +113,15 @@ test('Web and both editions of the README link to the same release as the MCP bu
   const {version}=JSON.parse(read('.agents/skills/atallo/assets/atallo-mcpb.json'))
   const web=read('web/app.js')
   assert.equal(web.match(/const version\s*=\s*['"]([^'"]+)['"]/)?.[1],version)
+  const folder='web/descargas/v'+version+'/'
+  const checks=read(folder+'SHA256SUMS.txt').trim().split(/\r?\n/)
+  assert.equal(checks.length,3)
+  for(const name of ['atallo-skill.zip','atallo.mcpb','atallo-demo.html']){
+    const bytes=readFileSync(new URL('../'+folder+name,import.meta.url))
+    const hash=createHash('sha256').update(bytes).digest('hex')
+    assert.ok(checks.includes(hash+'  '+name),name)
+  }
+  assert.ok(web.includes("download+'SHA256SUMS.txt'"))
   for(const path of ['README.md','docs/README.gl.md']){
     const readme=read(path)
     assert.ok(readme.includes('/archive/refs/tags/v'+version+'.zip'),path)
@@ -122,7 +133,7 @@ test('Web and both editions of the README link to the same release as the MCP bu
 
 test('Clients can explicitly choose three bilingual prompts without sending personal data or calling a tool',()=>{
   const names=['atallo_alugueiro','atallo_peches','atallo_nacemento']
-  const tasks=[/atallo_compare/,/atallo_calendar.*days 7.*type end/,/atallo_guide/]
+  const tasks=[/atallo_aids.*atallo_compare.*atallo_radar/,/atallo_calendar.*days 7.*type end/,/atallo_journey.*nacemento/]
   for(const send of [modern,rpc]){
     const handshake=send===rpc?[initialize(),initialized]:[]
     const [list,...replies]=run([...handshake,send(1,'prompts/list'),
@@ -178,6 +189,19 @@ test('Protocol failures stay separate from tool errors and do not echo private i
     ['changes',{codes:[]}],['changes',{codes:['VI482E','vi482e']}],['changes',{codes:['secret']}],
     ['changes',{since:'2026-02-29'}],['changes',{since:'01-01-2027'}],['changes',{codes:'BS423A'}],
     ['calendar',{radar:true}],['calendar',{type:'reminder'}],['guide',{query:'Radar',profile:'secret'}],
+    ['calendar',{codes:['BS423A','bs423a']}],['calendar',{topic:'secret'}],['changes',{topic:'constructor'}],
+    ['aids',{answers:['secret']}],['aids',{answers:null}],['aids',{answers:{idade:'18-35'}}],
+    ['aids',{answers:{areas:[]}}],['aids',{answers:{areas:['vivenda','vivenda']}}],
+    ['aids',{answers:{areas:['vivenda'],obxectivo:'compra',contrato:'cuarto'}}],
+    ['aids',{answers:{areas:['vivenda'],obxectivo:'alugueiro',xestion:'fianza'}}],
+    ['aids',{answers:{areas:['vivenda'],obxectivo:'secret@example.org'}}],
+    ['aids',{answers:{areas:['familia'],familia:'numerosa',dni:'12345678X'}}],
+    ['aids',{answers:{['__proto__']:'secret'}}],['aids',{answers:{constructor:'secret'}}],
+    ['journey',{answers:{}}],['journey',{route:'../secret'}],['journey',{route:'vivenda',answers:{areas:['vivenda']}}],
+    ['journey',{route:'nacemento',answers:{demanda:'alta'}}],['journey',{route:'desemprego',answers:{demanda:3}}],
+    ['radar',{}],['radar',{codes:['12345678X']}],['radar',{codes:['BS423A','bs423a']}],
+    ['radar',{codes:['BS423A'],since:'2026-02-29'}],['radar',{codes:['BS423A'],days:0}],
+    ['radar',{codes:['BS423A'],reminder:'secret'}],['radar',{codes:['BS423A'],path:'../secret'}],
     ['search',{limit:0}],['search',{limit:21}],['search',{limit:1.5}],['search',{query:null}],
     ['search',{query:'a'.repeat(201)}],['archive',{url:'https://example.org/secret'}],
     ...['','   ','???','12345678X','secret@example.org','https://example.org','C:\\secret','/tmp/secret',
@@ -210,7 +234,7 @@ test('Valid UTF-8 across chunks and replies before stdin closes', {timeout:20000
   assert.equal((await closed)[0],0)
 })
 
-test('Advertised schemas, annotations, bilingual results and CLI parity for all eight tools',()=>{
+test('Advertised schemas, annotations, bilingual results and CLI parity for all eleven tools',()=>{
   const [discovery,...results]=run([modern(0,'tools/list'),
     call(1,'search',{query:'Quero pescar',limit:2}),
     call(2,'procedure',{code:'pe405a',lang:'es'}),
@@ -219,7 +243,10 @@ test('Advertised schemas, annotations, bilingual results and CLI parity for all 
     call(5,'changes',{limit:1}),
     call(6,'archive',{query:'formación',lang:'es',limit:3}),
     call(7,'guide',{query:'Quero pescar nun encoro'}),
-    call(8,'compare',{codes:['pr212d','PR212A'],lang:'es'})])
+    call(8,'compare',{codes:['pr212d','PR212A'],lang:'es'}),
+    call(9,'aids',{answers:{areas:['familia'],familia:'numerosa'},lang:'es'}),
+    call(10,'journey',{route:'desemprego',answers:{demanda:'renovar',formacion:'non'}}),
+    call(11,'radar',{codes:['BS423A']})])
   const {tools}=discovery.result
   assert.deepEqual(tools.map(t=>t.name),names)
   const values=results.map(data)
@@ -229,7 +256,8 @@ test('Advertised schemas, annotations, bilingual results and CLI parity for all 
     assert.equal(input.additionalProperties,false)
     assert.deepEqual(input.properties.lang.enum,['gl','es'])
     assert.equal(input.properties.lang.default,'gl')
-    assert.deepEqual(input.required,i===1||i===2?['code']:i===6?['query']:i===7?['codes']:[])
+    const required={atallo_procedure:['code'],atallo_prepare:['code'],atallo_guide:['query'],atallo_compare:['codes'],atallo_radar:['codes']}
+    assert.deepEqual(input.required,required[tools[i].name]||[])
     for(const spec of Object.values(input.properties)){
       if(spec.pattern)new RegExp(spec.pattern,'u')
     }
@@ -241,10 +269,13 @@ test('Advertised schemas, annotations, bilingual results and CLI parity for all 
         assert.equal(input.properties.codes.maxItems,4)
         assert.equal(output.properties.items.maxItems,4)
       }else{
-        assert.equal(input.properties.limit.maximum,20)
-        assert.equal(output.properties.items.maxItems,20)
+        const max=['atallo_aids','atallo_journey'].includes(tools[i].name)?10:20
+        assert.equal(input.properties.limit.maximum,max)
+        assert.equal(output.properties.items.maxItems,max)
       }
-      for(const row of values[i].items)for(const key of output.properties.items.items.required)
+      const schema=output.properties.items.items
+      const item=schema.oneOf?.[values[i].kind==='journeys'?0:1]||schema
+      for(const row of values[i].items)for(const key of item.required)
         assert.ok(Object.hasOwn(row,key),key)
     }
     assert.equal(values[i].timeZone,'Europe/Madrid')
@@ -295,6 +326,84 @@ test('Guide links keep private plans in the app and dates agree with the public 
   assert.equal(guide.days,7)
   assert.equal(guide.total,calendar.total)
   assert.deepEqual(guide.events,calendar.items)
+})
+
+test('Question schemas only advertise choices available in that mode',()=>{
+  const [{result:{tools}}]=run([modern(0,'tools/list')])
+  const fields=name=>tools.find(t=>t.name===name).inputSchema.properties.answers.properties
+  const aids=fields('atallo_aids'),routes=fields('atallo_journey')
+  assert.equal(aids.areas.type,'array')
+  assert.equal(aids.areas.items.enum.length,6)
+  for(const name of ['momento','demanda','formacion','fianza']){
+    assert.ok(!Object.hasOwn(aids,name))
+    assert.ok(Object.hasOwn(routes,name))
+  }
+  assert.ok(!Object.hasOwn(routes,'areas'))
+  for(const [id,value] of [['xestion','fianza'],['apoio','seguimento']]){
+    assert.ok(!aids[id].enum.includes(value))
+    assert.ok(routes[id].enum.includes(value))
+  }
+})
+
+test('Aid questions and journeys follow the CLI across branches, languages and pages',()=>{
+  const answers={areas:['vivenda'],obxectivo:'alugueiro',xestion:'nova',contrato:'cuarto',idade:'18-35'}
+  const [start,area,options,room,gl,again,routes,journey,first,second,skip]=run([
+    call(1,'aids',{lang:'es'}),call(2,'aids',{answers:{areas:['vivenda']}}),
+    call(3,'aids',{answers:{areas:['vivenda'],obxectivo:'alugueiro'},lang:'es'}),
+    call(4,'aids',{answers,lang:'es'}),call(5,'aids',{answers}),call(6,'aids',{lang:'es'}),
+    call(7,'journey'),call(8,'journey',{route:'desemprego',answers:{demanda:'renovar',formacion:'non'}}),
+    call(9,'journey',{route:'desemprego',answers:{demanda:'renovar',formacion:'non'},limit:1}),
+    call(10,'journey',{route:'desemprego',answers:{demanda:'renovar',formacion:'non'},limit:1,offset:1}),
+    call(11,'journey',{route:'vivenda',answers:{obxectivo:'alugueiro',xestion:'fianza',fianza:'?'}})
+  ]).map(data)
+  assert.equal(start.kind,'aids')
+  assert.equal(start.questions[0].multiple,true)
+  assert.equal(start.questions[0].options.length,6)
+  assert.deepEqual(start,again)
+  assert.equal(area.questions[0].id,'obxectivo')
+  assert.equal(options.questions[0].id,'xestion')
+  assert.ok(!options.questions[0].options.some(o=>o.value==='fianza'))
+  assert.deepEqual(room.questions,[])
+  assert.equal(room.url,'https://atallo-cli.vercel.app/?vista=axudas#es')
+  assert.ok(!('answers' in room)&&!('answers' in gl))
+  assert.deepEqual(room.items,cli('ayudas','--areas=vivienda','--objetivo=alquiler','--gestion=nueva',
+    '--contrato=habitacion','--edad=18-35','--es').items.slice(0,5))
+  assert.deepEqual(gl.items.map(i=>i.id),room.items.map(i=>i.id))
+  assert.notEqual(gl.guidance,room.guidance)
+  assert.ok(room.items.every(i=>i.why&&i.verify&&(!i.reference||i.steps.length===0)))
+  assert.equal(routes.kind,'journeys')
+  assert.deepEqual(routes.items,cli('percorridos').items)
+  assert.equal(routes.total,4)
+  assert.equal(journey.kind,'journey')
+  assert.deepEqual(journey.items,cli('percorrido','desemprego','--demanda=renovar','--formacion=non').items)
+  assert.deepEqual(first.items.concat(second.items),journey.items)
+  assert.equal(first.total,journey.total)
+  assert.deepEqual(skip.questions,[])
+  assert.equal(new URL(skip.url).search,'?vista=vivenda')
+})
+
+test('Public Radar shares date and change filters but never embeds the selection in subscriptions',()=>{
+  const codes=['vi482e','BS423A'],days=366,lang='es',topic='vivenda'
+  const [radar,calendar,changes,housing,feed,page]=run([
+    call(1,'radar',{codes,days,lang,since:'2000-01-01'}),call(2,'calendar',{codes,days,lang}),
+    call(3,'changes',{codes,lang,limit:20}),call(4,'calendar',{codes,days,lang,topic}),
+    call(5,'changes',{codes,lang,topic}),call(6,'radar',{codes,days,lang,offset:1,limit:1})
+  ]).map(data)
+  assert.equal(radar.partial,true)
+  assert.equal(radar.total,2)
+  assert.equal(radar.since,changes.since)
+  assert.deepEqual(radar.items.map(i=>i.id),['VI482E','BS423A'])
+  assert.deepEqual(page.items,radar.items.slice(1))
+  assert.equal(radar.url,'https://atallo-cli.vercel.app/?vista=radar#es')
+  for(const item of radar.items){
+    const expected=calendar.items.filter(e=>e.id===item.id)
+    assert.deepEqual(item.events,expected.map(({date,time,type,unconfirmed=false})=>({date,time,type,unconfirmed})))
+    if(changes.total<=20)assert.equal(item.changeCount,changes.items.filter(r=>r.id===item.id).length)
+  }
+  assert.ok(housing.items.every(e=>e.id==='VI482E'))
+  assert.ok(feed.items.every(e=>e.id==='VI482E'))
+  assert.equal(housing.topicCalendarUrl,'https://atallo-cli.vercel.app/axenda/vivenda-es.ics')
+  assert.equal(feed.topicFeedUrl,'https://atallo-cli.vercel.app/novas/vivenda-es.atom')
 })
 
 test('The guide, CLI and calendar expose the same grants and relative dates',()=>{
@@ -497,7 +606,8 @@ function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'atallo-mcp-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   for(const sub of ['web','.atallo'])mkdirSync(join(dir,sub))
-  for(const name of ['mcp','mcp-tools','mcp-prompts','consultas','actualidade','web/motor','web/lingua','web/orientacion','web/pesca','web/itinerario','web/documentos','web/calendario','web/arquivo','web/revision'])
+  for(const name of ['mcp','mcp-tools','mcp-prompts','consultas','actualidade','web/motor','web/lingua','web/orientacion','web/pesca','web/itinerario','web/documentos','web/calendario','web/arquivo','web/revision',
+    'web/preguntas','web/plans','web/radar','web/subscricions'])
     copyFileSync(new URL('../'+name+'.mjs',import.meta.url),join(dir,name+'.mjs'))
   return dir
 }
@@ -553,6 +663,20 @@ test('Only local data is read, including pending, closed, changed and removed ed
   put('.atallo/catalogo',{date:'2001-03-01',items:[current,closed]})
   put('.atallo/servizos',{[current.id]:current,[closed.id]:closed})
   put('.atallo/cambios',history)
+  const hidden={id:'XX123X',secret:'private reminder'}
+  put('.atallo/radar',hidden)
+  const [overview,later]=run([
+    call(8,'radar',{codes:[current.id,closed.id,removed.id,'ZZ999Z']}),
+    call(9,'radar',{codes:[current.id],since:'2001-03-02'})
+  ],path).map(data)
+  assert.deepEqual(overview.items.map(i=>i.status),['unconfirmed','closed','archived','not_found'])
+  assert.deepEqual(overview.items.map(i=>i.lastChange?.type??null),['updated','added','removed',null])
+  assert.equal(overview.items[0].edition,'2001/2')
+  assert.ok(overview.items[0].lastChange.reasons.includes('edition'))
+  assert.equal(overview.items[3].url,null)
+  assert.equal(later.items[0].changeCount,0)
+  assert.doesNotMatch(JSON.stringify(overview),/XX123X|private reminder/)
+  assert.deepEqual(JSON.parse(readFileSync(join(dir,'.atallo','radar.json'))),hidden)
   const [pending,past,dates,changed,archive,deleted,all]=run([
     call(1,'procedure',{code:current.id}),call(2,'procedure',{code:closed.id}),
     call(3,'calendar',{month:'2001-02',query:current.id}),
@@ -583,6 +707,10 @@ test('Only local data is read, including pending, closed, changed and removed ed
   assert.equal(data(fallback).bundledFallback,true)
   assert.equal(data(fallback).sourceDate,'2001-02-01')
   assert.equal(noHistory.result.isError,true)
+  const missing=data(run([call(3,'radar',{codes:[base.id]})],path)[0])
+  assert.equal(missing.partial,true)
+  assert.equal(missing.since,null)
+  assert.equal(missing.items[0].changeCount,null)
   assert.equal(readFileSync(broken,'utf8'),'{')
   writeFileSync(join(dir,'web','catalogo.json'),'{')
   const [error]=run([call(1,'search')],path)

@@ -120,13 +120,16 @@ export function detalle(actual,f){
     audienceUrl:f.official?f.url+'#DS002':null,deadlineUrl:f.official?f.url+'#DS003':null}
 }
 
+export const webPublica='https://atallo-cli.vercel.app'
+export const urlVista=(vista,lang)=>webPublica+'/?vista='+vista+(lang==='es'?'#es':'')
+
 // Unha única consulta, sen abrir unha sesión, gardar preguntas nin buscar
 // na rede. As opcións aínda non elixidas non inclúen ligazóns de presentación.
 export function orientar(actual,q,lang){
   const destino=destinoConsulta(q,lang)
   if(destino){
     const vista=destino.type?rutaPrazo(filtroCalendario(destino)):destino.route||destino.view
-    const url='https://atallo-cli.vercel.app/?vista='+vista+(lang==='es'?'#es':'')
+    const url=urlVista(vista,lang)
     if(['peches','aperturas','calendario'].includes(destino.view)){
       const lista=calendario(actual,'','',destino)
       return {kind:'calendar',...destino,url,total:lista.length,

@@ -25,6 +25,8 @@ test('A demo bilingüe usa respostas reais, só exemplos públicos e ningún rec
   assert.equal(data.to,moverDia(data.from,6))
   for(const lang of ['gl','es']){
     assert.deepEqual(data[lang].map(x=>x.name),['atallo_alugueiro','atallo_peches','atallo_nacemento'])
+    const calls=data[lang].flatMap(x=>x.calls.map(c=>c.name))
+    for(const name of ['atallo_aids','atallo_journey','atallo_radar'])assert.ok(calls.includes(name))
     for(const example of data[lang]){
       assert.equal(example.prompt,getPrompt(example.name,{lang}).messages[0].content.text)
       const base=example.calls[0]

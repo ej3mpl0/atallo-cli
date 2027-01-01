@@ -24,10 +24,12 @@ export function rutas(lang){
   return percorridos.map(key=>({key,title:nomePlan(key,lang),summary:texto[key]}))
 }
 
-export function preguntas(a={},lang='gl',ruta=''){
+// Para o esquema de entrada do asistente enumeramos tamén as ramas que aínda
+// non se abriron. Ao aplicar respostas só se admiten as preguntas activas.
+export function preguntas(a={},lang='gl',ruta='',{todas=false}={}){
   const t=(es,gl)=>lang==='es'?es:gl
   const result=[]
-  const aonde=key=>ruta?key===ruta:Array.isArray(a.areas)&&a.areas.includes(key)
+  const aonde=key=>ruta?key===ruta:todas?ambitos.includes(key):Array.isArray(a.areas)&&a.areas.includes(key)
   function engadir(id,es,gl,opciones){
     result.push({id,title:t(es,gl),options:opciones.map(([value,txt,g])=>({value,label:t(txt,g||txt)})),
       multiple:id==='areas'})
@@ -41,7 +43,7 @@ export function preguntas(a={},lang='gl',ruta=''){
       ['rehabilitar','Rehabilitar o hacer obras','Rehabilitar ou facer obras'],
       ['protexida','Acceder a vivienda protegida','Acceder a vivenda protexida']
     ])
-    if(a.obxectivo==='alugueiro'){
+    if(todas||a.obxectivo==='alugueiro'){
       engadir('xestion','¿En qué punto está tu alquiler?','En que punto está o teu alugueiro?',[
         ['nova','Busco una ayuda nueva','Busco unha axuda nova'],
         ['renovar','Quiero renovar una ayuda','Quero renovar unha axuda'],
@@ -50,20 +52,20 @@ export function preguntas(a={},lang='gl',ruta=''){
         ['xustificar','Debo justificar una ayuda concedida','Debo xustificar unha axuda concedida'],
         ...(ruta?[['fianza','Tengo que gestionar una fianza','Teño que xestionar unha fianza']]:[])
       ])
-      if(a.xestion==='renovar')engadir('plan','¿Qué ayuda tienes concedida?','Que axuda tes concedida?',[
+      if(todas||a.xestion==='renovar')engadir('plan','¿Qué ayuda tienes concedida?','Que axuda tes concedida?',[
         ['estatal','Plan estatal 2022–2025'],['outra','Otro programa','Outro programa'],['ningunha','Ninguna todavía','Aínda ningunha']])
-      if(a.xestion==='fianza')engadir('fianza','¿Qué necesitas hacer con la fianza?','Que precisas facer coa fianza?',[
+      if(ruta&&(todas||a.xestion==='fianza'))engadir('fianza','¿Qué necesitas hacer con la fianza?','Que precisas facer coa fianza?',[
         ['depositar','Depositarla como arrendador','Depositala como arrendador'],
         ['cancelar','Cancelar el depósito al terminar el contrato','Cancelar o depósito ao rematar o contrato'],
         ['devolucion','Pedir el saldo como inquilino','Pedir o saldo como inquilino']])
-      if(!['social','emenda','xustificar','fianza'].includes(a.xestion)&&(a.xestion!=='renovar'||a.plan==='ningunha')){
+      if(todas||!['social','emenda','xustificar','fianza'].includes(a.xestion)&&(a.xestion!=='renovar'||a.plan==='ningunha')){
         engadir('contrato','¿Qué alquilas o vas a alquilar?','Que alugas ou vas alugar?',[
           ['vivenda','Una vivienda completa','Unha vivenda completa'],['cuarto','Una habitación','Un cuarto']])
         engadir('idade','¿En qué franja de edad estás al solicitarla?','En que franxa de idade estás ao solicitala?',[
           ['18-35','De 18 a 35 años','De 18 a 35 anos'],['36+','36 años o más','36 anos ou máis'],['menor','Menos de 18 años','Menos de 18 anos']])
       }
     }
-    if(a.obxectivo==='rehabilitar')engadir('obras','¿Dónde se harían las obras?','Onde se farían as obras?',[
+    if(todas||a.obxectivo==='rehabilitar')engadir('obras','¿Dónde se harían las obras?','Onde se farían as obras?',[
       ['edificio','En el conjunto del edificio o en una vivienda unifamiliar','No conxunto do edificio ou nunha vivenda unifamiliar'],
       ['piso','Dentro de un piso en un edificio','Dentro dun piso nun edificio'],
       ['rural','En una vivienda en el rural','Nunha vivenda no rural']])
@@ -71,14 +73,14 @@ export function preguntas(a={},lang='gl',ruta=''){
   if(aonde('familia'))engadir('familia','¿Qué situación familiar quieres consultar?','Que situación familiar queres consultar?',[
     ['nacemento','Embarazo o nacimiento','Embarazo ou nacemento'],['adopcion','Adopción, guarda o acogimiento','Adopción, garda ou acollemento'],
     ['numerosa','Familia numerosa'],['monoparental','Familia monoparental'],['escola','Escuela infantil de 0 a 3 años','Escola infantil de 0 a 3 anos']])
-  if(aonde('familia')&&a.familia==='escola')engadir('rede','¿En qué red buscas plaza?','En que rede buscas praza?',[
+  if(aonde('familia')&&(todas||a.familia==='escola'))engadir('rede','¿En qué red buscas plaza?','En que rede buscas praza?',[
     ['axencia','Agencia Gallega de Servicios Sociales','Axencia Galega de Servizos Sociais'],
     ['consorcio','Consorcio · A Galiña Azul'],
     ['persoal','Centros para personal del sector público autonómico','Centros para persoal do sector público autonómico']])
   if(aonde('nacemento'))engadir('momento','¿En qué momento estás?','En que momento estás?',[
     ['antes','Antes del nacimiento','Antes do nacemento'],['despois','El bebé ya nació','O bebé xa naceu'],
     ['adopcion','Adopción, guarda o acogimiento','Adopción, garda ou acollemento']])
-  if(aonde('nacemento')||aonde('familia')&&['nacemento','adopcion'].includes(a.familia))
+  if(aonde('nacemento')||aonde('familia')&&(todas||['nacemento','adopcion'].includes(a.familia)))
     engadir('periodo','¿Alguno de los hechos de la convocatoria de Benvida ocurrió en 2026?',
       'Algún dos feitos da convocatoria de Benvida ocorreu en 2026?',[
         ['2026','Sí, gestación desde la semana 21, nacimiento, adopción, guarda o acogimiento en 2026',
@@ -100,7 +102,7 @@ export function preguntas(a={},lang='gl',ruta=''){
     ['libros','Libros de texto y material escolar','Libros de texto e material escolar'],
     ['transporte','Transporte escolar'],['permiso','Permiso de conducir A2 o B','Permiso de conducir A2 ou B'],
     ['descontos','Descuentos con el Carné Xove','Descontos co Carné Xove']])
-  if(aonde('estudos')&&a.estudos==='permiso')engadir('permiso',
+  if(aonde('estudos')&&(todas||a.estudos==='permiso'))engadir('permiso',
     '¿Tienes entre 18 y 30 años y ya obtuviste el permiso A2 o B?',
     'Tes entre 18 e 30 anos e xa obtiveches o permiso A2 ou B?',[
       ['si','Sí','Si'],['pendente','Aún no lo tengo','Aínda non o teño'],
