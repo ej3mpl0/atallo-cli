@@ -17,7 +17,7 @@ from scripts.servizos import message
 
 OUTPUT = Path(__file__).resolve().parent / 'web' / 'catalogo.json'
 SOURCE = 'https://abertos.xunta.gal/catalogo/administracion-publica/-/dataset/0035/guia-procedementos-servizos-xunta-galicia'
-FILES = ('servizos.json','cambios.json','documentos.json','catalogo.json')
+FILES = ('servizos.json','documentos.json','cambios.json','catalogo.json')
 try:
     MADRID = ZoneInfo('Europe/Madrid')
 except ZoneInfoNotFoundError:
@@ -42,9 +42,10 @@ def rows(es, gl):
                  direct=e['direct'] and gl[code]['direct'],es=e['card'],gl=gl[code]['card'])
             for code,e in es.items()]
 
+def clean(value):
+    return normalize('NFC',' '.join(value.split()).strip(' .'))
+
 def signature(item):
-    def clean(value):
-        return normalize('NFC',' '.join(value.split()).strip(' .'))
     def info(card):
         return (clean(card['title']),frozenset(map(clean,card['topics'])),
                 frozenset(map(clean,card['audience'])))
@@ -179,7 +180,59 @@ def previous(directory, today, checked):
         raise ValueError(message('Revisa o catálogo, o historial e o reloxo',
                                  'Revisa el catálogo, el historial y el reloj')) from error
 
-def changes(old, items, at):
+def matching(entry, item):
+    return (isinstance(entry,dict) and all(entry.get(k)==item[k] for k in ('year','pub'))
+            and all(isinstance(entry.get(k),dict) for k in ('gl','es')))
+
+def annexes_by_id(entry, lang):
+    # O extractor omite a lista baleira. Unha ficha parcial non é unha baixa.
+    result = {}
+    for row in entry[lang].get('annexes',[]):
+        key = row['id']
+        if (not re.fullmatch(r'[0-9]{1,14}',key) or key in result
+                or not all(isinstance(row[k],str) and row[k].strip() for k in ('title','stage','format'))):
+            raise ValueError('anexo')
+        result[key] = dict(title=clean(row['title']),stage=clean(row['stage']),
+                           format=row['format'],later=bool(row.get('later')))
+    return result
+
+def public_changes(item, docs, services):
+    """Gardar só as diferenzas públicas da mesma edición, sen URL nin ficheiros."""
+    updates = {}
+    channels = set()
+    code = item['id']
+    if services:
+        a,b = (index.get(code) for index in services)
+        if matching(a,item) and matching(b,item):
+            if a.get('paper') != b.get('paper'):
+                channels.add('paper')
+            for lang in ('es','gl'):
+                for key,name in (('formUrl','model'),('serviceUrl','portal')):
+                    if (a[lang].get(key) or '') != (b[lang].get(key) or ''):
+                        channels.add(name)
+    if docs:
+        a,b = (index.get(code) for index in docs)
+        if matching(a,item) and matching(b,item):
+            try:
+                pairs = [(lang,annexes_by_id(a,lang),annexes_by_id(b,lang)) for lang in ('gl','es')]
+            except (TypeError,AttributeError,KeyError,ValueError):
+                pairs = []
+            for lang,prev,cur in pairs:
+                delta = [dict(id=k,before=prev.get(k),after=cur.get(k))
+                         for k in sorted(prev.keys() | cur.keys()) if prev.get(k) != cur.get(k)]
+                if delta:
+                    updates.setdefault('annexes',{})[lang] = delta
+                if bool(a[lang].get('print')) != bool(b[lang].get('print')):
+                    channels.add('print')
+                old_model,new_model = (r[lang].get('model') for r in (a,b))
+                if (isinstance(old_model,dict) and isinstance(new_model,dict)
+                        and old_model.get('sha256') and new_model.get('sha256') and old_model != new_model):
+                    channels.add('document')
+    if channels:
+        updates['channels'] = sorted(channels)
+    return updates
+
+def changes(old, items, at, *, docs=None, services=None):
     diff = dict(at=at,added=[],removed=[],updated=[])
     if not old:
         return diff
@@ -190,8 +243,13 @@ def changes(old, items, at):
         raise ValueError(message('Falta máis do 10 % do catálogo', 'Falta más del 10 % del catálogo'))
     diff['removed'] = [old[k] for k in sorted(missing)]
     diff['added'] = [new[k] for k in sorted(new.keys() - old.keys())]
-    diff['updated'] = [dict(before=old[k],after=new[k]) for k in sorted(old.keys() & new.keys())
-                       if signature(old[k]) != signature(new[k])]
+    for k in sorted(old.keys() & new.keys()):
+        before,after = old[k],new[k]
+        extra = {}
+        if all(before[field]==after[field] for field in ('year','pub')):
+            extra = public_changes(after,docs,services)
+        if extra or signature(before) != signature(after):
+            diff['updated'].append(dict(before=before,after=after,**extra))
     return diff
 
 def encode(data):
@@ -232,7 +290,7 @@ def recover(directory):
             (stage/(name+suffix)).unlink(missing_ok=True)
     stage.rmdir()
 
-def publish(directory, files):
+def publish(directory, files, *, fallback=None):
     # Preparar todos os ficheiros no mesmo volume. O catálogo marca a última
     # comprobación correcta e publícase ao final. Só se toca baixo bloqueo.
     stage = directory / '.actualizar.tmp'
@@ -255,9 +313,16 @@ def publish(directory, files):
                     raise
                 warn_documents()
         pending.touch()
+        saved = False
         for name in ready:
+            # A guía pode publicarse sen o índice opcional. O historial nunca
+            # debe anunciar anexos que finalmente non se puideron publicar.
+            if name == 'cambios.json' and not saved and fallback:
+                (stage/name).write_bytes(fallback())
             try:
                 (stage/name).replace(directory/name)
+                if name == 'documentos.json':
+                    saved = True
             except OSError:
                 if name != 'documentos.json':
                     raise
@@ -357,8 +422,8 @@ def main(es=None, gl=None, *, now=None, local=False, completo=False):
         horarios(items,index,old)
         extra,annexes,state = ampliar(items,old,original,today,online=es is None,completo=completo,
                                       hora=madrid_local(checked).strftime('%H:%M'))
+        prior_services = None
         if extra:
-            prior_services = None
             for record in extra:
                 check_item(record)
                 code = record['id']
@@ -378,16 +443,25 @@ def main(es=None, gl=None, *, now=None, local=False, completo=False):
                 files[path.name] = encode(index)
             items.extend(extra)
         files['servizos.json'] = encode(services)
-        diff = changes(old,items,at)
-        counts = [len(diff[k]) for k in ('added','removed','updated')]
-        if any(counts):
-            history['entries'].insert(0,diff)
+        if old and prior_services is None:
+            try:
+                prior_services = load(original/'servizos.json')
+            except (OSError,ValueError):
+                pass
+        pair = (prior_services,services) if isinstance(prior_services,dict) else None
+        docs = (cached,index) if cached is not None and path.name in files else None
+        counts = []
+        def history_bytes(indices=None):
+            diff = changes(old,items,at,docs=indices,services=pair)
+            counts[:] = [len(diff[k]) for k in ('added','removed','updated')]
+            entries = ([diff] if any(counts) else []) + history['entries']
+            return encode(dict(history,entries=entries))
         catalog = dict(date=today,checkedAt=at,source=SOURCE,author='Xunta de Galicia',
                        license='https://creativecommons.org/licenses/by-sa/4.0/',items=items)
         if state:
             catalog['aperturas'] = state
-        files.update({'cambios.json':encode(history),'catalogo.json':encode(catalog)})
-        publish(directory,files)
+        files.update({'cambios.json':history_bytes(docs),'catalogo.json':encode(catalog)})
+        publish(directory,files,fallback=history_bytes if docs else None)
     print(message('{} fichas, {} altas, {} baixas, {} modificacións.',
                   '{} fichas, {} altas, {} bajas, {} modificaciones.').format(len(items),*counts))
 

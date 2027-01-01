@@ -189,13 +189,19 @@ def actualizar_indice(items, servizos, previo, *, completo=False, carpeta=None, 
     deadline = None if completo else time.monotonic() + 8
     last = -1
     fin = (date.fromisoformat(hoxe) + timedelta(days=2)).isoformat() if hoxe else ''
+    # Reservar o tempo que quede para revisar por quendas fichas sen data
+    # de peche. Non enviar os códigos seguidos nin aumentar o límite de rede.
+    cutoff = (date.fromisoformat(hoxe)-timedelta(days=30)).isoformat() if hoxe else ''
     def priority(item):
         old = previo.get(item['id'], {})
         if item['id'] in revisar:
             return (-1, item.get('start') or '')
         if any(old.get(k) != item[k] for k in ('year','pub')):
             return (0, '')
-        return (1, item.get('end') or '9999')
+        if item.get('end') and (any(item.get(k) != old.get('schedule',{}).get(k) for k in ('start','end'))
+                                or hoxe and hoxe <= item['end'] <= fin):
+            return (1, item['end'])
+        return (2, old.get('checked',''))
     if not completo:
         items = sorted(items, key=priority)
     for item in items:
@@ -210,7 +216,8 @@ def actualizar_indice(items, servizos, previo, *, completo=False, carpeta=None, 
         schedule = old.get('schedule', {})
         check_dates = item.get('end') and any(item.get(k) != schedule.get(k) for k in ('start','end'))
         near = hoxe and hoxe <= (item.get('end') or '') <= fin and old.get('checked') != hoxe
-        if same and not completo and not check_dates and not near and code not in revisar:
+        stale = cutoff and old.get('checked','') < cutoff
+        if same and not completo and not check_dates and not near and not stale and code not in revisar:
             continue
         if deadline and time.monotonic() >= deadline:
             continue
@@ -255,7 +262,7 @@ def actualizar_indice(items, servizos, previo, *, completo=False, carpeta=None, 
                     # Dúas respostas correctas sen acordo invalidan a hora
                     # antiga. Un fallo de rede conserva a ficha anterior.
                     row['timeUnconfirmed'] = True
-                if hoxe and (item.get('end') or code in revisar):
+                if hoxe:
                     row['checked'] = hoxe
                 if code in revisar or (same and old.get('rdfChecked')):
                     row['rdfChecked'] = True

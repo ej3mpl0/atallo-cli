@@ -16,7 +16,7 @@ const tipos = {
     'simulacion.mjs', 'modelo.mjs', 'modelo-core.mjs', 'modelo-worker.mjs', 'pdf-lib.mjs',
     'documentos.mjs','calendario.mjs','cambios.mjs','arquivo.mjs','publicacion.mjs','impresos.mjs','impreso-editor.mjs',
     'impreso-worker.mjs','impreso-core.mjs','impreso-campos.mjs','impreso-paxina.mjs',
-    'pdf.min.mjs','pdf.worker.min.mjs'
+    'pdf.min.mjs','pdf.worker.min.mjs','revision.mjs'
   ],
   'text/css; charset=utf-8': ['estilo.css', 'conversa.css', 'perfil.css','calendario.css','cambios.css','catalogo.css','impreso.css'],
   'application/json; charset=utf-8': ['catalogo.json', 'guias.json', 'servizos.json','cambios.json','documentos.json','arquivo.json'],

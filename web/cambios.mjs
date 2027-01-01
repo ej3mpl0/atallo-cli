@@ -1,5 +1,6 @@
 import {dataConHora} from './motor.mjs'
 import {filtroTitulo,tituloBuscable} from './lingua.mjs'
+import {nomeMotivo,textosAnexos} from './revision.mjs'
 
 const lote = 20
 const zona = 'Europe/Madrid'
@@ -55,16 +56,16 @@ function ler(historial) {
       continue
     }
     const instante = new Date(at)
-    function engadir(tipo, r, antes) {
+    function engadir(tipo, r, antes, par) {
       if (!rexistro(r) || (tipo === 'updated' && (!rexistro(antes) || antes.id !== r.id))) {
         erro = true
         return
       }
-      filas.push({tipo,r,antes,instante,busca:tituloBuscable(r,antes)})
+      filas.push({tipo,r,antes,par,instante,busca:tituloBuscable(r,antes)})
     }
     for (const r of added) engadir('added',r)
     for (const r of removed) engadir('removed',r)
-    for (const par of updated) engadir('updated',par?.after,par?.before)
+    for (const par of updated) engadir('updated',par?.after,par?.before,par)
   }
   return {filas,erro}
 }
@@ -142,7 +143,7 @@ export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,esta
     return t('Fechas no indicadas','Datas non indicadas')
   }
 
-  function ficha({tipo,r,antes,instante}) {
+  function ficha({tipo,r,antes,instante,par}) {
     const cando = el('time','small',hora.format(instante))
     cando.dateTime = instante.toISOString()
     const detalle = el('dl','cambiosDatos')
@@ -158,6 +159,11 @@ export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,esta
     if (antes) {
       const directo = f => f.direct ? t('Sí','Si') : t('No','Non')
       if (r.direct !== antes.direct) campo(t('Enlace directo','Ligazón directa'),directo(r),directo(antes))
+      if(Array.isArray(par.channels)&&par.channels.length)
+        campo(t('Vías revisadas','Vías revisadas'),par.channels.map(k=>nomeMotivo(k,idioma)).join(', '))
+      for(const texto of textosAnexos(par,idioma))campo('Anexos',texto)
+      if(par.annexes)campo('Índice',t('Comprueba en la sede si ha cambiado algún requisito.',
+        'Comproba na sede se cambiou algún requisito.'))
       const etiquetas = {title:'Título',topics:'Temas',audience:'Destinatarios'}
       for (const [clave,nome] of Object.entries(etiquetas)) {
         const valor = (f,k) => clave === 'title' ? f[k].title : f[k][clave].join(', ') || t('Sin datos','Sen datos')

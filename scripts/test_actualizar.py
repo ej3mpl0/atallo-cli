@@ -179,6 +179,56 @@ class UpdateTest(TestCase):
         self.assertEqual(latest['at'],'2026-06-04T12:30:00.000Z')
         self.assertEqual(len(latest['updated']),1)
 
+    def test_annex_and_portal_diffs_use_only_complete_matching_editions(self):
+        self.refresh()
+        item = self.read('catalogo')['items'][0]
+        code = item['id']
+        one = dict(id='11',title='Anexo   I.',stage='Inicio',format='pdf')
+        two = dict(id='12',title='Anexo II',stage='Fin',format='web',later=True)
+        def doc(annexes):
+            return dict(year=item['year'],pub=item['pub'],es=dict(annexes=annexes),gl=dict(annexes=annexes))
+        old = doc([two,one])
+        def delta(new,**kwargs):
+            return update.changes({code:item},[item],'2026-06-02T10:00:00Z',
+                                  docs=({code:old},{code:new}),**kwargs)['updated']
+        for value in (None, {}, dict(old,gl=None), dict(old,pub='5'), doc([{}]),doc([one,one]),
+                      dict(doc([dict(one,title=' Anexo I '),two]),checked='2026-06-02')):
+            self.assertEqual(delta(value),[])
+        modified = doc([dict(one,stage='Fin',format='docx'),dict(two,id='13')])
+        portal = self.read('servizos')
+        after = dict(portal[code],gl=dict(portal[code]['gl'], serviceUrl='https://sede.xunta.gal/'))
+        pair, = delta(modified,services=(portal,{code:after}))
+        self.assertEqual(pair['channels'],['portal'])
+        for lang in ('es','gl'):
+            a,b,c = pair['annexes'][lang]
+            self.assertEqual((a['id'],a['before']['stage'],a['after']['format']),('11','Inicio','docx'))
+            self.assertIsNone(b['after'])
+            self.assertIsNone(c['before'])
+        self.assertNotIn('serviceUrl',str(pair))
+
+    def test_unpublished_index_cannot_report_a_removed_annex(self):
+        self.refresh()
+        annex = dict(id='1797204',title='Anexo V',format='pdf',stage='Inicio')
+        docs = self.web/'documentos.json'
+        before = dict(year='2026',pub='1',gl=dict(annexes=[annex]),es=dict(annexes=[annex]))
+        docs.write_bytes(update.encode({'AA000A':before}))
+        self.index.side_effect = None
+        self.index.return_value = update.encode({'AA000A':dict(before,es={},gl={})})
+        self.request.side_effect = lambda url,**kw: Response(rdf('es' if '/es/' in url else 'gl').encode())
+        replace = Path.replace
+        def fail(path,target):
+            if path.name == 'documentos.json':
+                raise PermissionError(target)
+            return replace(path,target)
+        with mock.patch.object(Path,'replace',fail),redirect_stderr(StringIO()),redirect_stdout(StringIO()):
+            update.main(now=utc(2))
+        self.assertEqual(self.read('cambios')['entries'],[])
+        with redirect_stdout(StringIO()):
+            update.main(now=utc(3))
+        delta, = self.read('cambios')['entries'][0]['updated']
+        self.assertEqual(delta['annexes']['gl'][0]['id'],'1797204')
+        self.assertIsNone(delta['annexes']['es'][0]['after'])
+
     def test_invalid_or_partial_editions(self):
         self.refresh()
         original = self.snapshot()

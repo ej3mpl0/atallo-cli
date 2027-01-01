@@ -3,6 +3,7 @@ import {lerCatalogo,lerInicial,contexto,detalle,orientar,comparar,preparacion,ca
   patronConsulta,consultaPublica,patronCodigo,codigosValidos} from './consultas.mjs'
 import {buscarArquivo,fichaArquivo} from './web/arquivo.mjs'
 import {filtroTitulo,tituloBuscable} from './web/lingua.mjs'
+import {filtrarHistorial,inicioValido,seleccionValida,textosAnexos} from './web/revision.mjs'
 
 // JSON Schema 2020-12. Inputs accept only the fields listed by each tool.
 const string={type:'string'},boolean={type:'boolean'},integer={type:'integer'}
@@ -77,7 +78,10 @@ export const tools=[
     {...filters,month,days,type},[],pageSchema({date:string,time:nullable,type},{},{archived:boolean,unconfirmed:boolean}),
     {not:{required:['month','days']}}),
   tool('atallo_changes','List individual additions, removals and revisions detected locally, optionally by code or title. A removal does not confirm closure.',
-    filters,[],pageSchema({at:string,type:{enum:['added','removed','updated']}},{since:string},{before:object(link)})),
+    {...filters,codes:{...codes,minItems:1,maxItems:100,description:'One to 100 distinct public procedure codes.'},
+      since:{...string,pattern:'^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$',description:'First Madrid day, YYYY-MM-DD.'}},
+    [],pageSchema({at:string,type:{enum:['added','removed','updated']}},{since:string,partial:boolean},
+      {before:object(link),reasons:list(string),annexChanges:list(string),channels:list(string)})),
   tool('atallo_archive','Find the last known closed or removed listing for codes absent from the current catalogue. Filter by code or title.',
     filters,[],pageSchema({period:string,status:string,archived:boolean})),
   tool('atallo_guide','Start here for a public question or code. Returns a guide, a shortcut, a clarification, an archived record, calendar events, an app view or no match. For clarify, ask and wait before choosing. Never decides eligibility. Keep personal answers and Radar private.',
@@ -92,7 +96,7 @@ function validate({properties,required},args){
     const value=args[key]
     if(value===undefined&&!required.includes(key))continue
     if(rule.type==='array'){
-      if(!codigosValidos(value))return rule.description
+      if(!(rule.minItems===1?seleccionValida(value):codigosValidos(value)))return rule.description
     }else if(rule.type==='integer'){
       if(!Number.isInteger(value)||value<rule.minimum||value>rule.maximum)
         return key+' must be an integer from '+rule.minimum+' to '+rule.maximum+'.'
@@ -104,6 +108,7 @@ function validate({properties,required},args){
   if(args.query!==undefined&&!consultaPublica(args.query))
     return 'Use public keywords or a procedure code without personal data.'
   if(args.month&&args.days)return 'Choose either month or days, not both.'
+  if(args.since&&!inicioValido(args.since))return 'Invalid date. Use YYYY-MM-DD.'
 }
 
 function page(rows,{limit:n=limit.default,offset:start=offset.default},project){
@@ -113,21 +118,23 @@ function page(rows,{limit:n=limit.default,offset:start=offset.default},project){
 function changes(history,args,lang){
   const coincide=filtroTitulo(args.query||'')
   const rows=[]
-  function add(at,type,r,before){
-    if(coincide(tituloBuscable(r,before)))rows.push({at,type,r,before})
+  const filtered=filtrarHistorial(history,{codes:args.codes,desde:args.since})
+  function add(at,type,r,before,changes){
+    if(coincide(tituloBuscable(r,before)))rows.push({at,type,r,before,changes})
   }
-  for(const {at,added,removed,updated} of history.entries){
+  for(const {at,added,removed,updated} of filtered.entries){
     for(const r of added)add(at,'added',r)
     for(const r of removed)add(at,'removed',r)
-    for(const {before,after} of updated)add(at,'updated',after,before)
+    for(const par of updated)add(at,'updated',par.after,par.before,par)
   }
   const edition=r=>({
     id:r.id,title:r[lang].title,url:fichaArquivo(r,lang).url,year:r.year,pub:r.pub,
     start:r.start,startTime:r.startTime,end:r.end,endTime:r.endTime,timeUnconfirmed:r.timeUnconfirmed,
     direct:r.direct,audience:r[lang].audience,topics:r[lang].topics
   })
-  return {since:history.since,...page(rows,args,({at,type,r,before})=>({
-    at,type,...edition(r),...(before?{before:edition(before)}:{})
+  return {since:history.since,partial:!!filtered.partial,...page(rows,args,({at,type,r,before,changes})=>({
+    at,type,...edition(r),...(before?{before:edition(before),reasons:changes.reasons,
+      channels:changes.channels||[],annexChanges:textosAnexos(changes,lang)}:{})
   }))}
 }
 

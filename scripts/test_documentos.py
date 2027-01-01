@@ -33,6 +33,18 @@ def html(lang='es'):
 
 
 class Documentos(TestCase):
+    def test_rotate_undated_documents_and_stamp_only_complete_downloads(self):
+        old = {'AA123A':dict(ITEM,gl={},es={})}
+        with mock.patch.object(docs.time,'sleep'),mock.patch.object(docs,'descargar') as get:
+            get.side_effect = [html('gl'),OSError()]
+            self.assertEqual(docs.actualizar_indice([ITEM],{'AA123A':{}},old,hoxe='2027-01-01'),old)
+            get.side_effect = [html('gl'),html()]
+            current = docs.actualizar_indice([ITEM],{'AA123A':{}},old,hoxe='2027-01-02')
+            self.assertEqual(current['AA123A']['checked'],'2027-01-02')
+            get.reset_mock()
+            self.assertEqual(docs.actualizar_indice([ITEM],{'AA123A':{}},current,hoxe='2027-01-03'),current)
+            get.assert_not_called()
+
     def test_only_complete_truncated_titles_matching_the_edition_and_prefix(self):
         body = b'<meta property="og:title" content="AA123A - Ayuda para el comedor.">'
         info = docs.extraer(html()+body, ITEM, 'es')

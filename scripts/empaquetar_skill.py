@@ -10,7 +10,7 @@ FILES = ("SKILL.md", "agents/openai.yaml", "assets/marca.png", "scripts/atallo.m
 RUNTIME = (
     "mcp.mjs", "mcp-tools.mjs", "mcp-prompts.mjs", "consultas.mjs", "actualidade.mjs",
     "web/motor.mjs", "web/lingua.mjs", "web/orientacion.mjs", "web/pesca.mjs",
-    "web/itinerario.mjs", "web/documentos.mjs", "web/calendario.mjs", "web/arquivo.mjs",
+    "web/itinerario.mjs", "web/documentos.mjs", "web/calendario.mjs", "web/arquivo.mjs", "web/revision.mjs",
     "web/guias.json", "web/catalogo.json", "web/servizos.json", "web/documentos.json",
     "web/arquivo.json", "web/cambios.json",
 )

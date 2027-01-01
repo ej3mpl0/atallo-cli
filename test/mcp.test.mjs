@@ -231,7 +231,7 @@ test('Advertised schemas, annotations, bilingual results and CLI parity for all 
     assert.equal(output.type,'object')
     for(const field of output.required)assert.ok(Object.hasOwn(values[i],field),field)
     if(values[i].items){
-      if(input.properties.codes){
+      if(tools[i].name==='atallo_compare'){
         assert.equal(input.properties.codes.minItems,2)
         assert.equal(input.properties.codes.maxItems,4)
         assert.equal(output.properties.items.maxItems,4)
@@ -443,7 +443,7 @@ function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'atallo-mcp-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   for(const sub of ['web','.atallo'])mkdirSync(join(dir,sub))
-  for(const name of ['mcp','mcp-tools','mcp-prompts','consultas','actualidade','web/motor','web/lingua','web/orientacion','web/pesca','web/itinerario','web/documentos','web/calendario','web/arquivo'])
+  for(const name of ['mcp','mcp-tools','mcp-prompts','consultas','actualidade','web/motor','web/lingua','web/orientacion','web/pesca','web/itinerario','web/documentos','web/calendario','web/arquivo','web/revision'])
     copyFileSync(new URL('../'+name+'.mjs',import.meta.url),join(dir,name+'.mjs'))
   return dir
 }

@@ -6,6 +6,7 @@ import {guiaURL} from './web/motor.mjs'
 import {buscarArquivo,fichaArquivo} from './web/arquivo.mjs'
 import {icalendar} from './web/calendario.mjs'
 import {destinoConsulta} from './web/orientacion.mjs'
+import {filtrarHistorial,nomeMotivo,textosAnexos,inicioValido,seleccionValida} from './web/revision.mjs'
 import {crearSincronizacion} from './sincronizacion.mjs'
 import {lerCatalogo,lerDatos,lerInicial,calendario,evento,itinerario,remate,periodo,preparacion,
   orientar,comparar,contexto,consultaPublica} from './consultas.mjs'
@@ -35,6 +36,7 @@ node atallo.mjs catalogo                    Amosa os códigos da Xunta
 node atallo.mjs calendario [AAAA-MM]        Aperturas e peches. --ics para exportar
 node atallo.mjs calendario --dias=7 --tipo=peche --buscar=vivenda
 node atallo.mjs cambios                     Altas, baixas e revisións detectadas
+node atallo.mjs cambios --codigos=VI406M,BS427A --desde=2026-12-27
 node atallo.mjs arquivo [texto ou código]   Consulta convocatorias anteriores
 node atallo.mjs actualizar [--completo]     Actualiza a guía e revisa as aperturas
 
@@ -58,6 +60,7 @@ node atallo.mjs catalogo                    Lista los códigos de la Xunta
 node atallo.mjs calendario [AAAA-MM]        Aperturas y cierres. --ics para exportar
 node atallo.mjs calendario --dias=7 --tipo=cierre --buscar=vivienda
 node atallo.mjs cambios                     Altas, bajas y revisiones detectadas
+node atallo.mjs cambios --codigos=VI406M,BS427A --desde=2026-12-27
 node atallo.mjs archivo [texto o código]    Consulta convocatorias anteriores
 node atallo.mjs actualizar [--completo]     Actualiza la guía y revisa las aperturas
 
@@ -196,14 +199,26 @@ async function main(){
   }
   if(command==='cambios'){
     if(!actual.publicos.cambios)throw Error(t('Historial no disponible','Historial non dispoñible'))
-    const {since,entries}=actual.publicos.cambios
-    if(json)return print({since,total:entries.length,entries:entries.slice(0,limit)})
+    const codes=option('codigos')?.split(','),desde=option('desde')
+    if(args.includes('--codigos')||codes&&!seleccionValida(codes))
+      throw Error(t('Usa --codigos con hasta 100 códigos distintos.','Usa --codigos con ata 100 códigos distintos.'))
+    if(args.includes('--desde')||desde!==undefined&&!inicioValido(desde))
+      throw Error(t('Usa --desde=AAAA-MM-DD con una fecha válida.','Usa --desde=AAAA-MM-DD cunha data válida.'))
+    const {since,entries,partial}=filtrarHistorial(actual.publicos.cambios,{codes,desde})
+    if(json)return print({since,partial,total:entries.length,entries:entries.slice(0,limit)})
     output(t('Historial desde ','Historial desde ')+since)
+    if(partial)output(t('Historial parcial. Faltan días del período solicitado.','Historial parcial. Faltan días do período solicitado.'))
     for(const {at,added,removed,updated} of entries.slice(0,limit)){
       output(new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}).format(new Date(at)))
       for(const row of added)output('+ '+row.id+'  '+row[lang].title)
       for(const row of removed)output('- '+row.id+'  '+row[lang].title)
-      for(const {before,after} of updated)output('~ '+after.id+'  '+after[lang].title+'  '+[before,after].map(r=>[r.year+'/'+r.pub,r.start,r.startTime,r.end,r.endTime].filter(Boolean).join(' · ')).join(' → '))
+      for(const par of updated){
+        const {before,after,reasons}=par
+        output('~ '+after.id+'  '+after[lang].title+' · '+reasons.map(k=>nomeMotivo(k,lang)).join(', '))
+        const datas=[before,after].map(r=>[r.year+'/'+r.pub,r.start,r.startTime,r.end,r.endTime].filter(Boolean).join(' · '))
+        if(datas[0]!==datas[1])output('  '+datas.join(' → '))
+        for(const texto of textosAnexos(par,lang))output('  '+texto)
+      }
     }
     if(!entries.length)output(t('Sin cambios detectados.','Sen cambios detectados.'))
     return
