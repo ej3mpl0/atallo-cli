@@ -98,6 +98,7 @@ export function nomeMotivo(key,lang){
     verification:t('Verificación del horario','Verificación do horario'),
     channel:'Vía de presentación',model:'Modelo',annexes:'Anexos',
     title:'Título',audience:'Destinatarios',topics:'Temas',guide:'Guía revisada',
+    list:t('Cambio en la lista de pasos','Cambio na lista de pasos'),
     paper:'Atención presencial',print:t('Formulario imprimible','Formulario para imprimir'),
     document:t('Contenido del modelo','Contido do modelo'),portal:'Portal',
     direct:t('Enlace directo','Ligazón directa')
@@ -109,9 +110,11 @@ export function textosAnexos(par,lang){
   const outra=lang==='es'?'gl':'es'
   const filas=k=>Array.isArray(par.annexes?.[k])?par.annexes[k]:[]
   const describir=a=>[a.title,a.stage,a.format?.toUpperCase(),a.later&&t('Fase posterior','Fase posterior')].filter(Boolean).join(' · ')
-  const cambios=filas(lang).length?filas(lang):filas(outra)
-  const idioma=filas(lang).length?'':outra.toUpperCase()+' · '
-  return cambios.filter(a=>a&&(a.before||a.after)).map(({id,before,after})=>{
+  const cambios=filas(lang).filter(a=>a&&(a.before||a.after))
+  const vistos=new Set(cambios.map(a=>a.id))
+  const extra=filas(outra).filter(a=>a&&!vistos.has(a.id)&&(a.before||a.after))
+  return [...cambios,...extra].map(({id,before,after})=>{
+    const idioma=vistos.has(id)?'':outra.toUpperCase()+' · '
     const tipo=!before?t('Añadido','Engadido'):!after?'Retirado':'Modificado'
     return idioma+tipo+' · '+id+' · '+[before,after].filter(Boolean).map(describir).join(' → ')
   })

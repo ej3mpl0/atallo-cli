@@ -226,7 +226,8 @@ def public_changes(item, docs, services):
                     channels.add('print')
                 old_model,new_model = (r[lang].get('model') for r in (a,b))
                 if (isinstance(old_model,dict) and isinstance(new_model,dict)
-                        and old_model.get('sha256') and new_model.get('sha256') and old_model != new_model):
+                        and old_model.get('sha256') and new_model.get('sha256')
+                        and old_model['sha256'] != new_model['sha256']):
                     channels.add('document')
     if channels:
         updates['channels'] = sorted(channels)

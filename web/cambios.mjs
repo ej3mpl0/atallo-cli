@@ -70,7 +70,7 @@ function ler(historial) {
   return {filas,erro}
 }
 
-export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,estado,seguir}) {
+export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,estado,seguir,radar}) {
   const idioma = lang === 'es' ? 'es' : 'gl'
   const titulo = el('div','sectiontitle',el('h2','','Historial de cambios'))
   const raiz = el('section','cambios',titulo)
@@ -105,6 +105,18 @@ export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,esta
   busca.placeholder = t('Buscar por código o título','Buscar por código ou título')
   busca.setAttribute('aria-label',t('Buscar en el historial por código o título','Buscar no historial por código ou título'))
   busca.value = estado.q || ''
+  const desde=el('input')
+  desde.type='date'
+  desde.value=estado.desde||''
+  desde.min='1000-01-01'
+  desde.max='9999-12-31'
+  desde.onchange=()=>{if(!desde.value||diaValido(desde.value))filtrar()}
+  const meus=el('input')
+  meus.type='checkbox'
+  meus.checked=!!radar&&!!estado.radar
+  meus.onchange=()=>filtrar()
+  const parcial=el('p','small',t('El historial guardado empieza el ','O historial gardado comeza o ')+data(historial.since)+'.')
+  parcial.setAttribute('aria-live','polite')
   if (!Object.hasOwn(filtros,estado.tipo)) estado.tipo = 'all'
   const grupo = el('div','cambiosTipos')
   grupo.setAttribute('role','group')
@@ -123,6 +135,8 @@ export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,esta
   total.setAttribute('role','status')
   const limpar = button(t('Limpiar filtros','Limpar filtros'),() => {
     busca.value = ''
+    desde.value = ''
+    meus.checked=false
     estado.tipo = 'all'
     filtrar()
     busca.focus()
@@ -133,6 +147,8 @@ export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,esta
     'Atallo muestra cuándo detectó cada cambio (hora de Madrid). La fecha puede diferir de la oficial. Una baja del catálogo no confirma que haya terminado el plazo.',
     'Atallo amosa cando detectou cada cambio (hora de Madrid). A data pode diferir da oficial. Unha baixa no catálogo non confirma que rematase o prazo.')),
     el('div','cambiosFiltros',el('label','cambiosBusca',icon('search'),busca),grupo),
+    el('div','cambiosData',el('label','','Desde',desde),
+      radar?el('label','radarRemember',meus,t('Solo mi radar','Só o meu radar')):null),parcial,
     el('div','cambiosResumo',total,limpar),lista,mais)
 
   function prazo(r) {
@@ -176,7 +192,7 @@ export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,esta
       }
     }
     const accions = el('div','cambiosAccions')
-    if(seguir)accions.append(seguir(r.id))
+    if(seguir)accions.append(seguir(r.id,()=>{if(meus.checked)filtrar()}))
     const actual = actuais.get(r.id)
     if (actual) {
       const nome = 'Abrir ficha actual'
@@ -225,10 +241,14 @@ export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,esta
 
   function filtrar(limite = lote) {
     estado.q = busca.value
+    estado.desde=desde.value
+    estado.radar=meus.checked
+    parcial.hidden=!estado.desde||estado.desde>=historial.since
     const coincide = filtroTitulo(estado.q)
     const contas = {all:0,added:0,removed:0,updated:0}
     resultados = filas.filter(f => {
-      if (!coincide(f.busca)) return false
+      if (!coincide(f.busca)||estado.desde&&madrid.format(f.instante)<estado.desde||
+        estado.radar&&!radar.mapa.has(f.r.id)) return false
       contas.all++
       contas[f.tipo]++
       return estado.tipo === 'all' || estado.tipo === f.tipo
@@ -237,7 +257,7 @@ export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,esta
       b.setAttribute('aria-pressed',String(tipo === estado.tipo))
       numero.textContent = String(contas[tipo])
     }
-    limpar.hidden = !estado.q && estado.tipo === 'all'
+    limpar.hidden = !estado.q && estado.tipo === 'all'&&!estado.desde&&!estado.radar
     lista.replaceChildren()
     visibles = 0
     ultimoDia = null

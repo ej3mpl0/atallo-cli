@@ -3,6 +3,9 @@
 .cambiosInfo{color:#384c68;line-height:1.55;max-width:76ch;text-wrap:pretty}
 .cambiosFiltros,.cambiosBusca,.cambiosTipos,.cambiosTipo,.cambiosResumo,.cambiosDia h3,.cambiosAccions{display:flex;align-items:center}
 .cambiosFiltros{gap:16px;margin-top:22px;flex-wrap:wrap}
+.cambiosData,.cambiosData label{display:flex;align-items:center;gap:10px;font-size:.94rem}
+.cambiosData{gap:8px 24px;flex-wrap:wrap;margin:12px 0 6px}
+.cambiosData input[type=date]{background:white;padding:6px 9px;border:1px solid #c8d5e9;border-radius:9px;min-height:40px}
 .cambiosBusca{flex:1 1 17rem;min-width:0;gap:10px;padding:0 14px;border:1px solid #c8d5e9;border-radius:13px;color:var(--gray)}
 .cambiosBusca input{width:100%;min-width:0;min-height:46px;color:var(--ink);background:none;border:0;padding:0;outline:none}
 .cambiosBusca input::placeholder{color:var(--gray);opacity:1}

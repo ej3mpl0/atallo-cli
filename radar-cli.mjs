@@ -45,7 +45,7 @@ function item(s,lang){
     edition:edicion(base)||null,previousEdition:edicion(entry.base)||null,period:ficha.period,
     reviewedAt:entry.at,documentChecked:s.documentChecked??null,guideReviewedOn:ficha.reviewedOn??null,
     partial:s.partial,incomplete:s.incomplete,older:s.older,unconfirmed:s.pending,reset:s.reset,
-    changes,channels:s.diff.channels||[],annexChanges:textosAnexos(s.diff,lang),
+    changes,channels:s.diff.channels||[],annexChanges:textosAnexos(s.diff,lang),next:s.next,related:s.related,
     ...(changes.includes('deadline')?{schedule:[entry.base,base].map(({start,startTime,end,endTime})=>({start,startTime,end,endTime}))}:{}),
     days:entry.days,alerts:s.alerts.map(evento),events:s.events.map(evento),due:s.due,
     stage:progress.stage,reminder:progress.reminder||null,steps:s.steps.map((text,i)=>({text,done:progress.flags[i]}))}
@@ -128,6 +128,8 @@ export function radarCLI(actual,{positional,lang,option,args,json,t,print,output
     'Seguimento manual en .atallo/radar.json. Consulta o estado oficial na sede.')
   if(json)return print({...contexto(actual,lang),notice,total:items.length,items})
   output('Atallo Radar · '+actual.data.date+' · '+items.length)
+  if(contexto(actual,lang).refreshDue)output(t('Actualiza la guía para comprobar los cambios.',
+    'Actualiza a guía para comprobar os cambios.')+' · node atallo.mjs actualizar')
   if(!items.length)output(t('Sin resultados. Para empezar, usa «node atallo.mjs radar seguir VI406M».',
     'Sen resultados. Para comezar, usa «node atallo.mjs radar seguir VI406M».'))
   for(const s of items){
@@ -148,6 +150,8 @@ export function radarCLI(actual,{positional,lang,option,args,json,t,print,output
     if(s.reminder)output('  Recordatorio · '+s.reminder+(s.due?t(' · Pendiente',' · Pendente'):''))
     if(!s.archived||s.stage!=='preparando')output('  '+nomeFase(s.stage,lang)+(s.steps.length?' · '+s.steps.filter(a=>a.done).length+'/'+s.steps.length:''))
     if(action==='progreso')s.steps.forEach((v,i)=>output('  '+(i+1)+(v.done?' [x] ':' [ ] ')+v.text))
+    for(const similar of s.related)output('  '+t('Mismo título, confirma la relación','Mesmo título, confirma a relación')+' · '+similar.id+' · '+similar.url)
+    if(s.next)output('  '+s.next.title+' · '+s.next.url)
     output('  '+s.url)
   }
   output('\n'+notice)

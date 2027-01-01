@@ -19,9 +19,9 @@ function el(tag, cls, ...children) {
 const nodos = (n,tag) => n.tag ? [...(n.tag === tag ? [n] : []),...n.children.flatMap(x => nodos(x,tag))] : []
 const boton = (n,s) => nodos(n,'button').find(b => b.textContent.startsWith(s))
 const textos = (n,tag) => nodos(n,tag).map(x => x.textContent)
-function vista(historial,items = [],estado = {},lang = 'gl',abrir = assert.fail) {
+function vista(historial,items = [],estado = {},lang = 'gl',abrir = assert.fail,radar) {
   return cambios({
-    catalog:{items},historial,lang,estado,el,abrir,
+    catalog:{items},historial,lang,estado,el,abrir,radar,
     t:(es,gl) => lang === 'gl' ? gl : es,
     icon:() => el('svg'),
     button:(s,onclick,cls) => Object.assign(el('button',cls,s),{onclick}),
@@ -170,4 +170,26 @@ test('Amplía o historial sen repetir o día, mantén o foco e busca tamén nas 
   assert.equal(nodos(senAmpliar,'article').length,1)
   assert.match(textos(senAmpliar,'h4')[0],/XY124Z/)
   assert.ok(boton(senAmpliar,'Ver máis').hidden)
+})
+test('O filtro de data usa o día de Madrid e combínase co radar privado',()=>{
+  const estado={},radar={mapa:new Map([[actual.id,{}]])}
+  const n=vista(mostra,[actual],estado,'gl',assert.fail,radar)
+  const [,desde,meus]=nodos(n,'input')
+  desde.value='2026-03-30'
+  desde.onchange()
+  assert.equal(nodos(n,'article').length,2)
+  meus.checked=true
+  meus.onchange()
+  assert.equal(nodos(n,'article').length,1)
+  assert.equal(estado.radar,true)
+  const parcial=nodos(n,'p').find(p=>p.textContent.includes('historial gardado'))
+  assert.ok(parcial.hidden)
+  desde.value='2025-02-02'
+  desde.onchange()
+  assert.ok(!parcial.hidden)
+  assert.equal(nodos(n,'article').length,2)
+  boton(n,'Limpar').onclick()
+  assert.equal(estado.radar,false)
+  assert.equal(estado.desde,'')
+  assert.equal(nodos(n,'article').length,3)
 })

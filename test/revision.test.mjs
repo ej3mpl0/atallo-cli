@@ -52,3 +52,11 @@ test('Os filtros do historial conservan a compatibilidade e usan o día de Madri
   assert.ok(seleccionValida(['VI406M']))
   for(const c of [[],['VI406M','vi406m'],['VI406M','12345678X']])assert.equal(seleccionValida(c),false)
 })
+test('Se as dúas linguas teñen cambios diferentes, mantéñense os anexos exclusivos de cada versión',()=>{
+  const cambio=a=>({id:a.id,before:a,after:null})
+  const par={annexes:{es:[cambio(anexo)],gl:[cambio(anexo),cambio(outro)]}}
+  const es=textosAnexos(par,'es')
+  assert.equal(es.length,2)
+  assert.match(es[1],/^GL · Retirado · 42/)
+  assert.equal(textosAnexos(par,'gl').length,2)
+})

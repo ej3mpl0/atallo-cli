@@ -7,7 +7,8 @@ import {descargarDatas,nomeTipo,horaEvento} from './calendario.mjs'
 import {sensible} from './itinerario.mjs'
 
 const data=d=>d?d.slice(0,10).split('-').reverse().join('/'):'—'
-const tramo=r=>[r.start?dataConHora(r.start,r.startTime):'—',r.end?dataConHora(r.end,r.endTime):'—'].join(' – ')
+const tramo=r=>[r.start?dataConHora(r.start,horaEvento({reg:r,tipo:'apertura'})):'—',
+  r.end?dataConHora(r.end,horaEvento({reg:r,tipo:'peche'})):'—'].join(' – ')
 
 export function crearRadar({actual,idioma,el,button,t,icon,checks,modal,ligada,cambio}){
   const mem=memoriaRadar(),{mapa}=mem
@@ -181,7 +182,7 @@ export function vistaRadar({actual,lang,el,button,link,t,icon,estado,abrir,radar
   function avisosCambio(s,card){
     if(s.older)card.append(el('p','radarWarn',t('Esta copia es anterior a tu revisión. Actualiza la guía antes de continuar.',
       'Esta copia é anterior á túa revisión. Actualiza a guía antes de continuar.')))
-    if(s.pending)card.append(el('p','radarWarn',t('Plazo sin confirmar. Compruébalo en la sede.',
+    if(s.pending&&!s.base.timeUnconfirmed)card.append(el('p','radarWarn',t('Plazo sin confirmar. Compruébalo en la sede.',
       'Prazo sen confirmar. Compróbao na sede.')))
     if(!s.changes.length)return
     const d=el('div','radarDelta',el('strong','',s.changes.map(k=>nomeMotivo(k,lang)).join(' · ')))
@@ -189,8 +190,13 @@ export function vistaRadar({actual,lang,el,button,link,t,icon,estado,abrir,radar
       'O código xa non figura na guía actual. A baixa non confirma o peche.')))
     if(s.changes.includes('edition'))d.append(el('p','',edicion(s.entry.base)+' → '+edicion(s.base)+t(' · Revisa los requisitos y el modelo antes de reutilizar documentos.',
       ' · Revisa os requisitos e o modelo antes de reutilizar documentos.')))
+    if(s.changes.includes('list')||s.changes.includes('edition'))d.append(el('p','',
+      t('Revisa los pasos de esta edición. Las marcas anteriores no se trasladan.',
+        'Revisa os pasos desta edición. As marcas anteriores non se trasladan.')))
     if(s.changes.includes('deadline'))d.append(el('p','',tramo(s.entry.base)+' → '+tramo(s.base)),
-      el('p','',t('Actualiza las fechas que hayas descargado.','Actualiza as datas que descargaches.')))
+      el('p','',t('Actualiza las fechas que hayas descargado.','Actualiza as datas que descargaches.')),
+      s.events.length?button(t('Descargar nuevos plazos .ics','Descargar novos prazos .ics'),
+        ()=>descargarDatas(s.events,lang,s.id),'textLink','calendar'):null)
     if(s.changes.includes('title'))d.append(el('p','',t('Título anterior · ','Título anterior · ')+s.entry.base[lang].title))
     if(s.changes.includes('channel')||s.changes.includes('model')){
       const via=r=>r.direct?t('Enlace directo','Ligazón directa'):t('Sin enlace directo','Sen ligazón directa')
@@ -284,6 +290,9 @@ export function vistaRadar({actual,lang,el,button,link,t,icon,estado,abrir,radar
       el('h3','',f.title))
     if(base.archived)card.append(el('p','small',t('Convocatoria anterior. Se avisará aquí si el código vuelve a la guía.',
       'Convocatoria anterior. Avisarase aquí se o código volve á guía.')))
+    if(s.related.length)card.append(el('div','radarDelta',
+      el('p','',t('Mismo título con otro código. Comprueba si hay relación.','Mesmo título con outro código. Comproba se hai relación.')),
+      ...s.related.map(r=>link(r.id+' · '+r.title,r.url,'textLink'))))
     if(f.period)card.append(el('p','small',f.period))
     if(s.alerts.length||s.due)card.append(el('p','radarWarn',[
       ...s.alerts.map(e=>nomeTipo(e.tipo,lang)+' · '+dataConHora(e.dia,horaEvento(e))),
@@ -291,7 +300,8 @@ export function vistaRadar({actual,lang,el,button,link,t,icon,estado,abrir,radar
     avisosCambio(s,card)
     if(!s.older)card.append(progreso(s))
     const links=el('div','radarActions')
-    if(!base.archived&&!s.older)links.append(button(t('Continuar','Continuar'),()=>abrir(id),'textLink','next'))
+    if(s.next)links.append(link(s.next.title,s.next.url,'textLink','next'))
+    else if(!base.archived&&!s.older)links.append(button(t('Continuar','Continuar'),()=>abrir(id),'textLink','next'))
     links.append(link(base.archived?t('Ficha histórica','Ficha histórica'):t('Fuente oficial','Fonte oficial'),f.url,'textLink','file'))
     if(!base.shortcut)links.append(button('Historial',()=>verHistorial(id),'textLink','history'))
     card.append(links)

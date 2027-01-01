@@ -1,6 +1,6 @@
 // O radar só coñece códigos da guía e marcas voluntarias. Non recibe campos
 // de formularios, preguntas, números de expediente nin o perfil da persoa.
-import {hoxeMadrid,horaMadrid,situacion} from './motor.mjs'
+import {hoxeMadrid,horaMadrid,situacion,normal} from './motor.mjs'
 import {fichaArquivo} from './arquivo.mjs'
 import {resolver,pasos} from './itinerario.mjs'
 import {prazos,axendaDatas,proximosDias,horaEvento} from './calendario.mjs'
@@ -17,6 +17,7 @@ export const nomeFase=(fase,lang)=>(lang==='es'?
 const oficial=/^[A-Z]{2}\d{3}[A-Z]$/
 const atallo=/^[A-Z]{2,30}$/
 const dataCopia=actual=>actual.data.checkedAt||actual.data.date+'T00:00:00Z'
+const maxChars=5_000_000
 const cadea=s=>typeof s==='string'
 const data=s=>s===''||cadea(s)&&inicioValido(s)
 const marcas=flags=>Array.isArray(flags)&&flags.length<=100&&flags.every(v=>typeof v==='boolean')
@@ -43,7 +44,8 @@ function baseValida(r){
 }
 
 function valida(e){
-  return estrito(e,['id','at','base','days','progress'])&&baseValida(e.base)&&e.id===e.base.id&&
+  return estrito(e,['id','at','base','days','progress','reviewedList'])&&baseValida(e.base)&&e.id===e.base.id&&
+    (e.reviewedList===undefined||cadea(e.reviewedList)&&/^(?:[0-9a-f]{8})?$/.test(e.reviewedList))&&
     cadea(e.at)&&Number.isFinite(Date.parse(e.at))&&avisos.includes(e.days)&&
     estrito(e.progress,['edition','stage','flags','list','reminder'])&&
     /^(?:\d{4}\/[1-9]\d*)?$/.test(e.progress.edition)&&fases.includes(e.progress.stage)&&
@@ -51,20 +53,22 @@ function valida(e){
 }
 
 export function lerRadar(raw){
-  if(typeof raw!=='string'||raw.length>5_000_000)throw Error('Radar')
+  if(typeof raw!=='string'||raw.length>maxChars)throw Error('Radar')
   const obj=JSON.parse(raw)
-  if(obj?.version!==1||!Array.isArray(obj.entries)||obj.entries.length>maximo||
+  if(!estrito(obj,['version','entries'])||obj.version!==1||!Array.isArray(obj.entries)||obj.entries.length>maximo||
     !obj.entries.every(valida)||new Set(obj.entries.map(e=>e.id)).size!==obj.entries.length)throw Error('Radar')
   return new Map(obj.entries.map(e=>[e.id,e]))
 }
 
 export function gardarRadar(mapa){
   const entries=[...mapa.values()]
-  if(entries.length>maximo||!entries.every(valida))throw Error('Radar')
-  return JSON.stringify({version:1,entries})
+  if(entries.length>maximo||!entries.every(valida)||entries.some(e=>mapa.get(e.id)!==e))throw Error('Radar')
+  const raw=JSON.stringify({version:1,entries})
+  if(raw.length>maxChars)throw Error('Radar')
+  return raw
 }
 
-// Sinal curto da lista pública en galego, só para detectar cambios de texto
+// Sinal curto da lista pública nos dous idiomas, só para detectar cambios de texto
 // ou de orde, mesmo cando se cambia de idioma ou remata o prazo.
 function marca(steps){
   if(!steps.length)return ''
@@ -78,7 +82,9 @@ export function fichaRadar(actual,id,lang='gl',agora=new Date(),previa){
   const hoxe=hoxeMadrid(agora),hora=horaMadrid(agora)
   const f=actual.engine.ficha(id,lang,hoxe,hora)
   if(!f){
-    const old=actual.anteriores().find(r=>r.id===id)||previa
+    // Un código retirado pode ter varias edicións no arquivo. Unha edición
+    // anterior non debe substituír a última que seguiu a persoa.
+    const old=previa||actual.anteriores().find(r=>r.id===id)
     if(!old||old.shortcut)return null
     const base=captura({...old,archived:true})
     return {base,ficha:fichaArquivo(base,lang),steps:[],list:''}
@@ -87,7 +93,8 @@ export function fichaRadar(actual,id,lang='gl',agora=new Date(),previa){
   const base=reg?captura(reg,extra):{id,shortcut:true}
   const lista=ficha=>pasos(ficha,resolver(ficha,reg,extra,hoxe,hora),(es,gl)=>ficha.lang==='gl'?gl:es)
   const steps=lista(f)
-  const list=marca(lang==='gl'?steps:lista(actual.engine.ficha(id,'gl',hoxe,hora)))
+  const idiomas=linguas.map(k=>k===lang?steps:lista(actual.engine.ficha(id,k,hoxe,hora)))
+  const list=marca(idiomas.flat())
   const checked=reg&&base.documents&&extra?.documentos?.checked
   return {reg,base,ficha:f,steps,list,documentChecked:checked||null}
 }
@@ -100,7 +107,43 @@ function inicio(ctx,flags){
 export function seguir(actual,id,flags,agora=new Date()){
   const ctx=fichaRadar(actual,id,'gl',agora)
   if(!ctx)return null
-  return {id,at:dataCopia(actual),base:ctx.base,days:7,progress:inicio(ctx,flags)}
+  return {id,at:dataCopia(actual),base:ctx.base,days:7,reviewedList:ctx.list,progress:inicio(ctx,flags)}
+}
+
+// Un título pode repetirse entre varios procedementos. Amósanse só posibles
+// coincidencias. Nunca se cambia o código seguido nin se copian as marcas.
+const titulosPorCopia=new WeakMap()
+function relacionadas(actual,base,lang,hoxe,hora){
+  if(!base.archived)return []
+  const {registros}=actual
+  if(!titulosPorCopia.has(registros)){
+    const indice=new Map()
+    for(const reg of registros.values())for(const k of linguas){
+      const titulo=normal(reg[k].title)
+      if(titulo.length<20)continue
+      const clave=k+':'+titulo
+      if(!indice.has(clave))indice.set(clave,[])
+      indice.get(clave).push(reg.id)
+    }
+    titulosPorCopia.set(registros,indice)
+  }
+  const indice=titulosPorCopia.get(registros)
+  const ids=new Set(linguas.flatMap(k=>indice.get(k+':'+normal(base[k].title))||[]))
+  const coinciden=[]
+  for(const id of ids){
+    if(id===base.id)continue
+    const f=actual.engine.ficha(id,lang,hoxe,hora)
+    if(f)coinciden.push({id,title:f.officialTitle,url:f.url})
+    if(coinciden.length===3)break
+  }
+  return coinciden
+}
+
+export function seguintePaso(actual,base,stage,lang){
+  if(base.shortcut||!['presentada','emenda','resolta'].includes(stage))return null
+  const id=stage==='emenda'?'EMENDA':'EXPEDIENTES'
+  const f=actual.engine.ficha(id,lang)
+  return f?{id,title:f.title,url:f.url}:null
 }
 
 export function estadoRadar(actual,entry,lang='gl',agora=new Date()){
@@ -111,9 +154,11 @@ export function estadoRadar(actual,entry,lang='gl',agora=new Date()){
   const {base,list,steps,reg}=ctx
   const changed=old.edition!==edicion(base)
   const invalidList=!base.archived&&(old.list!==list||old.flags.length!==steps.length)
-  const progress=changed?inicio(ctx):invalidList?{...old,list,flags:steps.map(()=>false)}:old
+  const progress=older?old:changed?inicio(ctx):invalidList?{...old,list,flags:steps.map(()=>false)}:old
   const diff=compararCopias(entry.base,base)
   const changes=older||base.shortcut?[]:motivos(diff)
+  if(!older&&!base.archived&&!entry.base.archived&&!changes.includes('edition')&&
+    entry.reviewedList!==undefined&&entry.reviewedList!==list)changes.push('list')
   const history=actual.publicos?.cambios
   if(!older&&!base.archived&&!base.shortcut&&!changes.includes('returned')&&
     history?.entries?.some(e=>Date.parse(e.at)>Date.parse(entry.at)&&e.removed?.some(r=>r.id===id)))changes.unshift('returned')
@@ -125,7 +170,9 @@ export function estadoRadar(actual,entry,lang='gl',agora=new Date()){
   const alerts=days&&progress.stage!=='resolta'?proximosDias(events,hoxe,days):[]
   const due=!!progress.reminder&&progress.stage!=='resolta'&&progress.reminder<=hoxe
   return {entry,id,...ctx,older,pending,partial,progress,diff,changes,events,alerts,due,
-    reset:changed||invalidList,incomplete:!!reg&&(!base.documents||!base.service)}
+    next:seguintePaso(actual,base,progress.stage,lang),
+    related:older?[]:relacionadas(actual,base,lang,hoxe,hora),
+    reset:!older&&(changed||invalidList),incomplete:!!reg&&(!base.documents||!base.service)}
 }
 
 export function revisar(actual,estado){
@@ -137,7 +184,7 @@ export function revisar(actual,estado){
     if(!snapshot.documents&&entry.base.documents)snapshot.documents=entry.base.documents
     if(!snapshot.service&&entry.base.service)snapshot.service=entry.base.service
   }
-  return {...entry,at:dataCopia(actual),base:snapshot,progress}
+  return {...entry,at:dataCopia(actual),base:snapshot,progress,reviewedList:estado.list}
 }
 
 export function actualizarMarca(estado,{stage,flags,reminder,days}){
@@ -223,10 +270,10 @@ export function memoriaRadar(almacen=()=>window.localStorage){
   }
   function permitir(on){
     if(on){recordar=true;return gardar()}
+    recordar=false
     try{
       almacen().removeItem(claveRadar)
       ultima=null
-      recordar=false
       erro=''
       return true
     }catch{

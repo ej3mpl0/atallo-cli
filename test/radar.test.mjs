@@ -169,3 +169,61 @@ test('A CLI escribe só por petición explícita, con permisos privados e sen su
   assert.throws(()=>run('seguir',rex.id))
   assert.equal(readFileSync(file,'utf8'),'?')
 })
+test('O seguinte paso dunha solicitude presentada leva ao expediente e unha emenda á resposta',()=>{
+  const e=seguirUn()
+  const ver=stage=>estado(antes,actualizarMarca(estado(antes,e),{stage})).next
+  assert.equal(ver('presentada').id,'EXPEDIENTES')
+  assert.equal(ver('resolta').id,'EXPEDIENTES')
+  assert.equal(ver('emenda').id,'EMENDA')
+  assert.equal(ver('preparando'),null)
+  assert.equal(ver('lista'),null)
+  const atallo=estado(antes,seguir(antes,'SEPE',undefined,agora))
+  assert.equal(estado(antes,actualizarMarca(atallo,{stage:'presentada'})).next,null)
+})
+
+test('Unha baixa conserva a edición seguida e un título idéntico só suxire unha posible relación',()=>{
+  const title='Rehabilitación de edificios de vivenda colectiva'
+  const item={...rex,gl:{title},es:{title}}
+  const e=seguir(copia(item),rex.id,undefined,agora)
+  const outra={...item,id:'VI901M'}
+  const nova=copia(outra,{dia:'2027-01-06',previas:[{...item,year:'2023'}]})
+  const r=estado(nova,e)
+  assert.equal(r.base.year,'2026')
+  assert.equal(r.base.id,rex.id)
+  assert.equal(r.base.archived,true)
+  assert.equal(r.reset,false)
+  assert.deepEqual(r.changes,['removed'])
+  assert.deepEqual(r.related.map(x=>x.id),[outra.id])
+  assert.equal(revisar(nova,r).id,rex.id)
+  assert.equal(estado(antes,seguirUn()).related.length,0)
+})
+
+test('Modificar unha lista nun só idioma invalida as marcas e o aviso require revisión expresa',()=>{
+  const e=seguir(antes,'SEPE',[true,false],agora)
+  const changed=structuredClone(guias)
+  changed.find(g=>g.id==='SEPE').es.steps[0]+=' Actualizado.'
+  const nova={...antes,engine:motor(antes.data,changed)}
+  const s=estadoRadar(nova,e,'gl',agora)
+  assert.deepEqual(s.changes,['list'])
+  assert.ok(s.reset)
+  assert.ok(!s.progress.flags.some(Boolean))
+  const editada=actualizarMarca(s,{flags:[false,true]})
+  assert.deepEqual(estado(nova,editada).changes,['list'])
+  const final=estado(nova,revisar(nova,estado(nova,editada)))
+  assert.deepEqual(final.changes,[])
+  assert.deepEqual(final.progress.flags,[false,true])
+})
+
+test('Se o navegador non deixa retirar o permiso de gardado, o radar deixa de escribir e avisa',()=>{
+  let raw=null
+  const store={getItem:()=>raw,setItem:(k,v)=>{raw=v},removeItem:()=>{throw Error('blocked')}}
+  const r=memoriaRadar(()=>store)
+  assert.ok(r.permitir(true))
+  const old=raw
+  assert.equal(r.permitir(false),false)
+  assert.equal(r.recordar,false)
+  r.mapa.set(rex.id,seguirUn())
+  r.gardar()
+  assert.equal(raw,old)
+  assert.equal(r.erro,'erase')
+})
