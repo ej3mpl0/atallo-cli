@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {guiaURL} from './web/motor.mjs'
 import {buscarArquivo,fichaArquivo} from './web/arquivo.mjs'
 import {icalendar} from './web/calendario.mjs'
+import {destinoConsulta} from './web/orientacion.mjs'
 import {crearSincronizacion} from './sincronizacion.mjs'
 import {lerCatalogo,lerDatos,lerInicial,calendario,evento,itinerario,remate,periodo,preparacion,
   orientar,comparar,contexto,consultaPublica} from './consultas.mjs'
@@ -97,7 +98,7 @@ async function main(){
     if(actual)console.error(t('No se pudo leer la copia local. Se usa el catálogo incluido con Atallo.',
       'Non se puido ler a copia local. Úsase o catálogo incluído con Atallo.'))
   }
-  if(command==='orientar'||command==='comparar'){
+  if(command==='orientar'||command==='comparar'||command==='buscar'&&destinoConsulta(q,lang)){
     if(command==='orientar'&&!consultaPublica(q))throw Error(t('Usa un código o una pregunta sin datos personales.','Usa un código ou unha pregunta sen datos persoais.'))
     if(!actual)throw Error(t('No se pudo leer la guía local.','Non se puido ler a guía local.'))
     const consulta=command==='comparar'?comparar(actual,positional.slice(1),lang):orientar(actual,q,lang)
@@ -112,6 +113,13 @@ async function main(){
         output(f.period)
         if(f.steps.length)output('  '+f.steps[0])
         output(f.url+'\n')
+      }
+    }else if(r.kind==='explore'||r.kind==='calendar'){
+      output(r.title+' · '+r.url)
+      if(r.kind==='calendar'){
+        for(const i of r.events)output(i.date+(i.time?' '+i.time:'')+' · '+(i.type==='start'?'Apertura':t('Cierre','Peche'))+' · '+i.id+' · '+i.title+(i.unconfirmed?t(' · Confirmar en la sede',' · Confirmar na sede'):''))
+        if(!r.total)output(t('No hay fechas publicadas para este período.','Non hai datas publicadas para este período.'))
+        output('node atallo.mjs calendario'+(r.days?' --dias='+r.days:'')+(r.type?' --tipo='+(r.type==='end'?t('cierre','peche'):'apertura'):'')+(gl?'':' --es'))
       }
     }else if(r.kind==='clarify'){
       output(r.question)

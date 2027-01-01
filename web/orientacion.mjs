@@ -1,6 +1,31 @@
 import {esPesca,entender} from './pesca.mjs'
 import {normal,aluguer,axuda} from './lingua.mjs'
 
+// Só navegación explícita. Un código, o prazo dunha axuda concreta ou un
+// expediente persoal deben seguir o mesmo camiño que as demais consultas.
+export function destinoConsulta(q,lang='gl'){
+  const t=(es,gl)=>lang==='es'?es:gl
+  const texto=normal(q).replace(/^(?:(?:quiero|quero|necesito|preciso|podo|puedo) )?(?:(?:ver|abrir|buscar|consultar|mostrame|ensename|muestrame|amosame) )?(?:el |o |los |os |las |as )?/,'')
+  if(!texto||/\b[a-z]{2}\d{3}[a-z]\b/.test(texto))return
+  const destino=(view,title,params={})=>({view,title,...params})
+  if(/^(?:mi radar|o meu radar|meu radar|atallo radar|radar|mi seguimiento|meu seguimento|mis tramites guardados|meus tramites gardados)$/.test(texto))
+    return destino('radar',t('Mi radar','O meu radar'))
+  if(/^(?:(?:a )?(?:que|cuales|cales) (?:ayudas|axudas|subvenciones|subvencions) (?:(?:puedo|podo) (?:solicitar|pedir|optar|recibir)|(?:me )?corresponden|(?:hay|hai) para (?:mi|min))|(?:buscador|asistente) de (?:ayudas|axudas))(?: en galicia)?$/.test(texto))
+    return destino('axudas',t('¿Qué ayudas puedo solicitar?','Que axudas podo solicitar?'))
+  if(/^(?:recorridos?|percorridos?|itinerarios?)(?: guiados?)?$/.test(texto))
+    return destino('percorridos',t('Recorridos guiados','Percorridos guiados'))
+  if(/^(?:historial de cambios|cambios|novidades|novedades)(?: (?:del|do) catalogo)?$/.test(texto))
+    return destino('cambios',t('Cambios en la guía','Cambios na guía'))
+  if(/^(?:calendario|agenda|axenda)(?: de (?:tramites|plazos|prazos))?$/.test(texto))
+    return destino('calendario',t('Calendario de plazos','Calendario de prazos'))
+  const prazo=/^(?:(?:que |cales |cuales )?(?:(?:plazos|prazos|convocatorias|tramites) )?(?:(?:proximos|proximas) )?)(cierres?|peches?|cierran|pechan|vencen|rematan|terminan|caducan|abren|aperturas?)(?: de (?:plazos|prazos|convocatorias|tramites))?(?: (esta semana|(?:en |nos |en los |en os |dentro de |durante los |durante os )?(?:(?:proximos|vindeiros) )?(?:7|siete|sete) dias))?$/.exec(texto)
+  if(!prazo)return
+  const type=/^(?:apertura|abren)/.test(prazo[1])?'start':'end'
+  const title=type==='start'?'Aperturas':t('Cierres','Peches')
+  if(prazo[2])return destino(type==='end'?'peches':'aperturas',title+' en 7 días',{type,days:7})
+  return destino('calendario',title,{type})
+}
+
 // Conservar a intención ao engadir un código coñecido. A mera mención
 // dun campo de notificación ou do estado civil non implica seguimento.
 function seguimentoConCodigo(texto){

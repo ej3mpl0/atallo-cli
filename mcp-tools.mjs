@@ -36,7 +36,9 @@ const route={official:boolean,officialTitle:string,summary:string,steps:list(str
   agency:nullable,paperListed:boolean,...schedule,
   startUrl:nullable,formUrl:nullable,printUrl:nullable,annexes:list(object({title:string,url:string,format:string,
     stage:string,later:boolean},['title','url','format']))}
-const guide=object({...details,...route,kind:{...string,enum:['clarify','procedure','shortcut','archived','not_found']},
+const guide=object({...details,...route,kind:{...string,enum:['clarify','procedure','shortcut','archived','calendar','explore','not_found']},
+  view:string,days,type,events:{...list(object({...link,date:string,time:nullable,type,unconfirmed:boolean},
+    [...Object.keys(link),'date','time','type'])),maxItems:10},
   question:string,total:integer,status:string,year:string,pub:string,
   items:{...list(object({...link,official:boolean,period:string,deadlineStatus,summary:nullable,reviewedOn:nullable})),minItems:1,maxItems:6}},
   [...Object.keys(common),'kind'])
@@ -49,6 +51,8 @@ guide.oneOf=[
   variant('procedure',[...guideFields,'year','pub'],{official:{const:true},archived:{const:false}}),
   variant('shortcut',guideFields,{official:{const:false},archived:{const:false}}),
   variant('archived',[...Object.keys(record),'status','year','pub'],{archived:{const:true}}),
+  variant('calendar',['title','view','url','total','events']),
+  variant('explore',['title','view','url']),
   variant('not_found',['url','summary'])
 ]
 const comparison=object({...common,items:{...list(object({...link,officialTitle:string,year:string,pub:string,
@@ -76,7 +80,7 @@ export const tools=[
     filters,[],pageSchema({at:string,type:{enum:['added','removed','updated']}},{since:string},{before:object(link)})),
   tool('atallo_archive','Find the last known closed or removed listing for codes absent from the current catalogue. Filter by code or title.',
     filters,[],pageSchema({period:string,status:string,archived:boolean})),
-  tool('atallo_guide','Start here for a public question or code. Returns a filing guide with sources, an orientation shortcut, a clarification, an archived record or no match. For clarify, ask the question and wait before choosing. Never decides eligibility.',
+  tool('atallo_guide','Start here for a public question or code. Returns a guide, a shortcut, a clarification, an archived record, calendar events, an app view or no match. For clarify, ask and wait before choosing. Never decides eligibility. Keep personal answers and Radar private.',
     {query},['query'],guide),
   tool('atallo_compare','Compare two to four current procedure codes from the same snapshot. Returns published audience, dates, source links and preparation notes where available. Do not rank eligibility or submit.',
     {codes},['codes'],comparison)

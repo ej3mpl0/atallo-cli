@@ -5,6 +5,7 @@ import {precisaActualizar} from './actualidade.mjs'
 import {resolver,pasos,comoRematar,sensible} from './web/itinerario.mjs'
 import {conDocumentos} from './web/documentos.mjs'
 import {arquivo,fichaArquivo,datasArquivo,referencia} from './web/arquivo.mjs'
+import {destinoConsulta} from './web/orientacion.mjs'
 import {prazos,hoxeMadrid,horaEvento,axendaDatas,proximosDias} from './web/calendario.mjs'
 
 const datos = new Set(['catalogo','servizos','documentos','cambios'])
@@ -113,6 +114,16 @@ export function detalle(actual,f){
 // Unha única consulta, sen abrir unha sesión, gardar preguntas nin buscar
 // na rede. As opcións aínda non elixidas non inclúen ligazóns de presentación.
 export function orientar(actual,q,lang){
+  const destino=destinoConsulta(q,lang)
+  if(destino){
+    const url='https://atallo-cli.vercel.app/?vista='+destino.view+(lang==='es'?'#es':'')
+    if(['peches','aperturas','calendario'].includes(destino.view)){
+      const lista=calendario(actual,'','',destino)
+      return {kind:'calendar',...destino,url,total:lista.length,
+        events:lista.slice(0,10).map(e=>evento(e,actual.engine.ficha,lang))}
+    }
+    return {kind:'explore',...destino,url}
+  }
   const {items,question}=actual.engine.consultar(q,lang)
   if(question)return {kind:'clarify',question,total:items.length,items:items.slice(0,6)
     .map(({id,title,url,period,official,deadlineStatus,summary,guided,reviewedOn,archived})=>({

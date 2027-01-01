@@ -6,6 +6,7 @@ import { ejemplo } from './pesca.mjs'
 import { rellenar as cubrirGL } from './gl-pesca-pdf.mjs'
 import { rellenar as cubrirES } from './pesca-pdf.mjs'
 import { motor, texto, guiaURL, normal, horaMadrid, situacion } from './motor.mjs'
+import { destinoConsulta } from './orientacion.mjs'
 import { calendario, hoxeMadrid, botonPrazos } from './calendario.mjs'
 import { cambios } from './cambios.mjs'
 import { arquivo, buscarArquivo, fichaArquivo, referencia } from './arquivo.mjs'
@@ -470,6 +471,9 @@ function teclasInicio(event){
   $input.setAttribute('aria-activedescendant',btns[seleccion].id)
 }
 function consultaWeb(q){
+  const destino=destinoConsulta(q,lang)
+  if(destino&&(['peches','aperturas'].includes(destino.view)||Object.values(areas).includes(destino.view)))
+    return {destino,items:[]}
   const consulta=engine.consultar(q,lang)
   // O asistente de pesca non debe interceptar outros códigos ou títulos.
   const pesca=esPesca(q)&&pescaDisponible()&&consulta.items.length>0&&
@@ -500,7 +504,7 @@ function suxerir(){
   if(box.hidden)indicar(t('Te leo…','Estou a lerte…'))
   reloxo=setTimeout(()=>{
     if($input.value.trim()!==q||!document.body.classList.contains('home'))return
-    const {items,question,pesca}=consultaWeb(q)
+    const {items,question,pesca,destino}=consultaWeb(q)
     let rows=pesca?[]:items.slice(0,3)
     if(!rows.length&&!pesca&&!v.includes(' ')){
       const ultimo=v.split(' ').at(-1)
@@ -514,6 +518,11 @@ function suxerir(){
       b.append(icon('next',20))
       b.id='resultado-'+box.childElementCount
       box.append(b)
+    }
+    if(destino){
+      indicar(t('Ir a la sección','Ir á sección'))
+      opcion(destino.title,destino.days?t('Incluye hoy · Hora de Madrid','Inclúe hoxe · Hora de Madrid'):'Atallo',()=>search(q))
+      return
     }
     if(pesca)opcion(t('Licencia de pesca','Licenza de pesca'),t('Mar o río · Abrir el chat','Mar ou río · Abrir a conversa'),()=>search(q))
     for(const r of previas)opcion(r[lang].title,r.id+' · '+t('Solo consulta','Só consulta'),()=>search(r.id,false,false,true))
@@ -543,13 +552,14 @@ function marcarSeccion(id,ruta=areas[id]){
   }
   document.body.classList.toggle('indice',!!sections[id])
   const u=new URL(location.href)
-  if(id==='calendar'&&estadoArea.calendar.vista==='semana'&&estadoArea.calendar.tipo==='peche')ruta='peches'
+  if(id==='calendar'&&estadoArea.calendar.vista==='semana'&&estadoArea.calendar.tipo)
+    ruta=estadoArea.calendar.tipo==='peche'?'peches':'aperturas'
   if(ruta)u.searchParams.set('vista',ruta)
   else u.searchParams.delete('vista')
   if(u.href!==location.href)history.replaceState(null,'',u)
 }
-function verPeches(){
-  estadoArea.calendar={vista:'semana',tipo:'peche'}
+function verPeches(apertura=false){
+  estadoArea.calendar={vista:'semana',tipo:apertura===true?'apertura':'peche'}
   verSeccion('calendar')
 }
 function verSeccion(section){
@@ -656,7 +666,12 @@ async function search(q, demo=false, soloFicha=false, historico=false) {
   cerrarChat()
   view=null
   aplicarPendiente()
-  const {items:rows,question,pesca,comparando}=consultaWeb(q)
+  const {items:rows,question,pesca,comparando,destino}=consultaWeb(q)
+  if(destino&&!historico){
+    if(destino.days)return verPeches(destino.type==='start')
+    if(destino.view==='calendario')estadoArea.calendar={tipo:destino.type==='start'?'apertura':destino.type==='end'?'peche':''}
+    return verSeccion(Object.keys(areas).find(k=>areas[k]===destino.view))
+  }
   if(!historico&&!demo&&!soloFicha&&pesca)return abrirChat(q)
   if(!historico&&!question&&rows[0]?.archived)return search(rows[0].id,false,false,true)
   const verArquivo=historico||(!rows.length&&buscarArquivo(anteriores,q).length>0)
@@ -1178,7 +1193,7 @@ async function start() {
   const vista=new URL(location.href).searchParams.get('vista')
   const section=Object.keys(areas).find(k=>areas[k]===vista)
   if (section)verSeccion(section)
-  else if (vista==='peches')verPeches()
+  else if (vista==='peches'||vista==='aperturas')verPeches(vista==='aperturas')
   else if (vista==='alugueiro')await search(t('Ayudas al alquiler','Axudas ao alugueiro'))
   else if (vista==='agentes'){
     agentes()

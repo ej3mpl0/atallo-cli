@@ -497,3 +497,21 @@ test('A orientación conserva todas as ambigüidades e os casos sen resposta da 
     }
   }
 })
+
+test('As preguntas de calendario abren exactamente o intervalo de Madrid e non ocultan trámites',()=>{
+  for(const [q,type] of [
+    ['Cierres en 7 días','end'],['Que prazos pechan nos vindeiros 7 días?','end'],
+    ['¿Qué plazos cierran esta semana?','end'],['Aperturas en sete días','start']
+  ]){
+    const r=orientar(bundled,q,'gl')
+    const eventos=calendario(bundled,'','',{days:7,type})
+    assert.equal(r.kind,'calendar')
+    assert.equal(r.type,type)
+    assert.equal(r.total,eventos.length)
+    assert.deepEqual(ids(r.events),eventos.slice(0,10).map(e=>e.reg.id))
+  }
+  for(const q of ['¿Qué ayudas puedo solicitar?','A que axudas podo optar?','Que axudas podo pedir en Galicia?'])
+    assert.equal(orientar(bundled,q,'es').view,'axudas',q)
+  for(const q of ['Plazos del alquiler','¿Qué ayudas puedo solicitar para el alquiler?', 'Plazo VI482H', 'Mi expediente BS423A'])
+    assert.equal(orientar(vivenda,q,'es').view,undefined,q)
+})
