@@ -178,7 +178,9 @@ La web y la aplicación local comprueban si toca actualizar el catálogo al pasa
 
 ### Cloudflare Workers y GitHub
 
-El Worker `atallo-cli` sirve [atallo.jairoms.dev](https://atallo.jairoms.dev/) con Workers Static Assets. En Cloudflare, el dominio personalizado se gestiona en **Settings → Domains & Routes**. La conexión de **Settings → Builds** usa el repositorio `ej3mpl0/atallo-cli`, la rama `main` y la raíz del repositorio. El permiso de despliegue se limita a este Worker.
+El Worker `atallo-cli` sirve [atallo.jairoms.dev](https://atallo.jairoms.dev/) con Workers Static Assets. En Cloudflare, el dominio personalizado se gestiona en **Settings → Domains & Routes**. [GitHub Actions](../.github/workflows/deploy.yml) comprueba las descargas y las suscripciones, despliega `main` y verifica el catálogo público. Puedes repetir el despliegue desde **Actions → Deploy Atallo to Cloudflare → Run workflow**.
+
+El repositorio usa la variable `CLOUDFLARE_ACCOUNT_ID` y el secreto `CLOUDFLARE_API_TOKEN` de Actions. El token tiene permiso de edición solo sobre el Worker `atallo-cli`. Para evitar despliegues duplicados, deja desactivado el despliegue automático de Workers Builds.
 
 [Wrangler](../wrangler.json) ejecuta [scripts/publicar.mjs](../scripts/publicar.mjs). Este genera 14 calendarios y 14 canales Atom a partir del catálogo e historial públicos y prepara `.wrangler/atallo-web/` con los recursos de la web, las descargas versionadas y las [reglas de Cloudflare](../cloudflare/). La API y las sesiones de la terminal solo funcionan en local.
 
@@ -186,7 +188,7 @@ Para comprobar la publicación sin subir archivos, ejecuta `npx --yes wrangler@4
 
 El [flujo de actualización](../.github/workflows/catalogue.yml) comprueba cada quince minutos si corresponde renovar el catálogo. Las [ejecuciones programadas](https://docs.github.com/es/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) pueden retrasarse. Quien administra el repositorio puede ejecutar [Refresh Xunta catalogue](https://github.com/ej3mpl0/atallo-cli/actions/workflows/catalogue.yml) en `main` para forzar una comprobación.
 
-El [script de actualización](../scripts/actualizar-web.mjs) valida juntos el catálogo bilingüe, los servicios, los documentos y el historial. Solo incorpora a `main` los JSON públicos, lo que activa el despliegue en Cloudflare. Una comprobación sin novedades puede cambiar la marca de tiempo sin añadir una entrada al historial. Si falla, se conserva la publicación anterior. El proceso no lee `.atallo/` ni modifica los paquetes versionados.
+El [script de actualización](../scripts/actualizar-web.mjs) valida juntos el catálogo bilingüe, los servicios, los documentos y el historial. Cuando el flujo incorpora cambios a `main`, llama directamente al flujo de despliegue. Una comprobación sin novedades puede cambiar la marca de tiempo sin añadir una entrada al historial. Si falla la actualización, se conserva la publicación anterior. El proceso no lee `.atallo/` ni modifica los paquetes versionados.
 
 ## Pruebas y mantenimiento
 

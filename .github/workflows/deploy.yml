@@ -1,0 +1,49 @@
+name: Deploy Atallo to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-atallo-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'ej3mpl0/atallo-cli' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A scheduled refresh can have pushed a new snapshot since the run began.
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - name: Check static files, downloads and subscriptions
+        run: node --test servidor.test.mjs test/subscricions.test.mjs
+      - name: Deploy static assets
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4.177.0 deploy --message "$(git rev-parse HEAD)"
+      - name: Verify the public catalogue
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS --max-time 20 https://atallo.jairoms.dev/catalogo.json | cmp -s - web/catalogo.json; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The published catalogue does not match the deployed snapshot."
+          exit 1

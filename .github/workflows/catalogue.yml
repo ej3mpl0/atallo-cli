@@ -18,6 +18,8 @@ jobs:
     if: github.repository == 'ej3mpl0/atallo-cli' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    outputs:
+      published: ${{ steps.snapshot.outputs.published }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,6 +35,7 @@ jobs:
           fi
 
       - name: Publish the snapshot for the static site
+        id: snapshot
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -45,3 +48,14 @@ jobs:
           git commit -m "Refresh Xunta catalogue and deadlines"
           # A concurrent push to main must win. The next check will start from it.
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+  # A push with GITHUB_TOKEN does not start another push workflow.
+  deploy:
+    needs: catalogue
+    if: needs.catalogue.outputs.published == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
