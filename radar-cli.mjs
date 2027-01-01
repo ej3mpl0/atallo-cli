@@ -64,13 +64,15 @@ export function radarCLI(actual,{positional,lang,option,args,json,t,print,output
     ids.length>maximo||action==='progreso'&&ids.length!==1||
     ids.some(id=>!/^(?:[A-Z]{2}\d{3}[A-Z]|[A-Z]{2,30})$/.test(id)))error()
   const permitidos=['--gl','--es','--json']
-  if(action==='lista')permitidos.push('--ics','--cambios','--avisos')
+  if(action==='lista')permitidos.push('--ics','--alarma','--cambios','--avisos')
   if(action==='progreso')permitidos.push('--estado','--paso','--desmarcar','--fecha','--data','--aviso')
   if(action==='seguir')permitidos.push('--aviso')
   if(action==='borrar')permitidos.push('--confirmar')
   const options=args.filter(a=>a.startsWith('--')).map(a=>a.split('=')[0])
   if(options.some(k=>!permitidos.includes(k))||new Set(options).size!==options.length||args.includes('--ics')&&json||
-    args.some(a=>a.startsWith('--')&&a.includes('=')!==['--estado','--paso','--fecha','--data','--aviso'].includes(a.split('=')[0])))error()
+    args.some(a=>a.startsWith('--')&&a.includes('=')!==['--estado','--paso','--fecha','--data','--aviso','--alarma'].includes(a.split('=')[0])))error()
+  const alarma=option('alarma')
+  if(alarma!==undefined&&(!args.includes('--ics')||!['1','3','7'].includes(alarma)))error()
   const alias={preparando:'preparando',lista:'lista',presentada:'presentada',subsanacion:'emenda',emenda:'emenda',
     resuelta:'resolta',resolta:'resolta',siguiendo:'seguindo',seguindo:'seguindo'}
   const stage=option('estado')===undefined?undefined:alias[option('estado')]
@@ -120,7 +122,7 @@ export function radarCLI(actual,{positional,lang,option,args,json,t,print,output
   if(action==='progreso')rows=rows.filter(s=>s.id===ids[0])
   if(args.includes('--cambios'))rows=rows.filter(s=>s.changes.length)
   if(args.includes('--avisos'))rows=rows.filter(s=>s.alerts.length||s.due)
-  if(args.includes('--ics'))return process.stdout.write(icalendar(datasRadar(rows),lang,agora,{name:'Atallo Radar'}))
+  if(args.includes('--ics'))return process.stdout.write(icalendar(datasRadar(rows),lang,agora,{name:'Atallo Radar',alarm:Number(alarma)}))
   const items=rows.map(s=>item(s,lang))
   const notice=t('Seguimiento manual en .atallo/radar.json. Consulta el estado oficial en la sede.',
     'Seguimento manual en .atallo/radar.json. Consulta o estado oficial na sede.')

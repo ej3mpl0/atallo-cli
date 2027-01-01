@@ -88,7 +88,7 @@ export function proximosDias(proximas,hoxe,dias){
 
 export const nomeTipo = (tipo,lang) => tipo==='recordatorio'?'Recordatorio':tipo==='apertura'?'Apertura':lang==='es'?'Cierre':'Peche'
 export function horaEvento({reg,tipo}){
-  if(tipo==='recordatorio')return ''
+  if(tipo==='recordatorio'||reg.timeUnconfirmed)return ''
   const hora=tipo==='apertura'?reg.startTime:reg.endTime
   return horaValida(hora)?hora:''
 }
@@ -142,7 +142,7 @@ export function icalendar(datas,lang='gl',agora=new Date(),{alarm=0,name,feed=fa
     if(feed)liñas.push('LAST-MODIFIED:'+marca,'SEQUENCE:'+Math.floor(agora.getTime()/60000))
     if(cancelled)liñas.push('STATUS:CANCELLED')
     else if(!persoal&&situacion(reg,hoxe,horaActual).pendiente)liñas.push('STATUS:TENTATIVE')
-    if(!feed&&[1,3,7].includes(alarm)&&dia>=hoxe)liñas.push('BEGIN:VALARM','ACTION:DISPLAY',
+    if(!feed&&!cancelled&&[1,3,7].includes(alarm)&&dia>=hoxe)liñas.push('BEGIN:VALARM','ACTION:DISPLAY',
       'TRIGGER:-P'+alarm+'D','DESCRIPTION:'+texto,'END:VALARM')
     liñas.push('END:VEVENT')
   }
@@ -170,7 +170,7 @@ export function botonPrazos(reg,lang,button,t){
 
 const porPaxina=10
 export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,t,abrir,estado={},aoCambiar,
-  radar,subscricion,seguir,verRadar}){
+  radar,subscricion,seguir,verRadar,filtroTemas}){
   const hoxe=t('Hoy','Hoxe')
   // Non todos os navegadores inclúen datos de localización para «gl».
   const meses=t('enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre',
@@ -227,10 +227,11 @@ export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,
   }
   alarma.onchange=()=>{estado.alarma=Number(alarma.value)}
   const gardado=el('label','calAlarm',t('Aviso en la descarga .ics','Aviso na descarga .ics'),alarma)
+  const tema=filtroTemas?.({el,t,lang,estado,actualizar})
   raiz.append(el('h2','',t('Calendario de plazos','Calendario de prazos')),
     el('p','small',datos+t('Confirma las fechas y la hora límite en la ficha oficial.',
       'Confirma as datas e a hora límite na ficha oficial.')),
-    el('div','calBusca',el('label','',icon('search'),busca),vista),
+    el('div','calBusca',el('label','',icon('search'),busca),tema?.control,vista),
     el('div','calControls',radar?el('label','calPersonal',persoal,t('Solo mi radar','Só o meu radar')):null,
       subscricion?.({el,t,button,lang,icon,estado})))
 
@@ -366,8 +367,8 @@ export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,
     b.prepend(etiqueta)
     if(persoal)b.append(el('span','small',t('Fecha personal · Ir al radar','Data persoal · Ir ao radar')))
     else if(estado.vista!=='senDatas'){
-      const inicio=reg.start?dataConHora(reg.start,reg.startTime):t('Inicio sin publicar','Inicio sen publicar')
-      const fin=reg.end?dataConHora(reg.end,reg.endTime):vistas.senFin
+      const inicio=reg.start?dataConHora(reg.start,horaEvento({reg,tipo:'apertura'})):t('Inicio sin publicar','Inicio sen publicar')
+      const fin=reg.end?dataConHora(reg.end,horaEvento({reg,tipo:'peche'})):vistas.senFin
       b.append(el('span','small',inicio+' – '+fin))
     }
     if(!seguir||persoal)return b
@@ -401,11 +402,11 @@ export function calendario({catalog,anteriores=[],lang='gl',el,button,link,icon,
     if(['proximas','semana'].includes(estado.vista))estado.mes=hoxeISO.slice(0,7)
     if(reiniciar)estado.limite=porPaxina
     const previas=datasArquivo(anteriores,estado.mes,hoxeISO)
-    const items=[...catalog.items,...previas].filter(r=>!estado.radar||radar.mapa.has(r.id))
+    const items=[...catalog.items,...previas].filter(r=>(!tema||tema.acepta(r))&&(!estado.radar||radar.mapa.has(r.id)))
     const {datas,abertos,senFin,senDatas}=prazos(items,hoxeISO,estado.busca)
     if(estado.radar){
       const coincide=filtroTitulo(estado.busca)
-      datas.push(...radar.recordatorios().filter(e=>coincide(tituloBuscable(e.reg))))
+      datas.push(...radar.recordatorios().filter(e=>(!tema||tema.acepta(e.reg))&&coincide(tituloBuscable(e.reg))))
       datas.sort((a,b)=>comparar(a.dia,b.dia)||comparar(horaEvento(a),horaEvento(b)))
     }
     const {seguinte:proxima,...seleccion}=axendaDatas(datas,estado,hoxeISO)

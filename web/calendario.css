@@ -5,6 +5,11 @@
 .calendario .calBusca :is(label,select){min-height:48px;min-width:0;border:1px solid #c8d5e9;border-radius:13px;padding:8px 13px;background:white}
 .calendario .calBusca label{flex:1;gap:10px;color:var(--gray)}
 .calendario .calBusca select{font-weight:550;cursor:pointer}
+@media(min-width:601px) and (max-width:880px){
+  .calendario .calBusca{flex-wrap:wrap}
+  .calendario .calBusca label{flex:1 0 100%}
+  .calendario .calBusca select{flex:1}
+}
 .calendario .calBusca input{width:100%;padding:0;min-width:0;border:0;outline:none;color:var(--ink);background:transparent}
 .calendario .calBusca input::placeholder{color:var(--gray)}
 .calendario .calBusca label:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #2456ce1b}

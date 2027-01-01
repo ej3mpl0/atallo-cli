@@ -8,7 +8,7 @@ import { rellenar as cubrirES } from './pesca-pdf.mjs'
 import { motor, texto, guiaURL, normal, horaMadrid, situacion } from './motor.mjs'
 import { destinoConsulta } from './orientacion.mjs'
 import { calendario, hoxeMadrid, botonPrazos } from './calendario.mjs'
-import { subscricion } from './subscricions.mjs'
+import { subscricion,filtroTemas } from './subscricions.mjs'
 import { cambios } from './cambios.mjs'
 import { crearRadar,vistaRadar } from './radar-vista.mjs'
 import { vistaAxudas,vistaPercorridos } from './plans-vista.mjs'
@@ -629,7 +629,7 @@ function verPercorrido(ruta){
 function renderSeccion(){
   const {section}=view
   const main=sections[section]({catalog:data,historial,anteriores,lang,el,button,link,t,icon,estado:estadoArea[section],
-    actual:contextoActual(),radar,check,sync,seguir:radar.boton,subscricion,verRadar:()=>verSeccion('radar'),
+    actual:contextoActual(),radar,check,sync,seguir:radar.boton,subscricion,filtroTemas,verRadar:()=>verSeccion('radar'),
     verCalendario:()=>{estadoArea.calendar={radar:true};verSeccion('calendar')},
     verHistorial:id=>{estadoArea.history={q:id};verSeccion('history')},
     aoCambiar:()=>marcarSeccion(section),

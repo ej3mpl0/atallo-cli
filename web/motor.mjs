@@ -11,8 +11,9 @@ export const horaMadrid = (agora=new Date()) => reloxo.format(agora)
 export const horaValida = s => typeof s==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s)
 export function situacion(reg,hoxe=hoxeMadrid(),hora=horaMadrid()){
   const {start,end,startTime,endTime}=reg||{}
-  const pasado=!!end&&(end<hoxe||(end===hoxe&&horaValida(endTime)&&endTime<hora))
-  const futuro=!!start&&(start>hoxe||(start===hoxe&&horaValida(startTime)&&startTime>hora))
+  const horario=!reg?.timeUnconfirmed
+  const pasado=!!end&&(end<hoxe||(horario&&end===hoxe&&horaValida(endTime)&&endTime<hora))
+  const futuro=!!start&&(start>hoxe||(horario&&start===hoxe&&horaValida(startTime)&&startTime>hora))
   // Pasar a hora anunciada non confirma que a sede activase a solicitude.
   const anuncio=reg?.openingPending||(reg?.origin==='sede'&&
     (reg.verified<start||(reg.verified===start&&horaValida(startTime)&&(reg.verifiedTime||'')<startTime)))
@@ -73,10 +74,12 @@ export function motor(data, guides, anterior){
      (gl?'Consulta na ficha oficial que requisitos debes cumprir e que documentos precisas.':'Consulta en la ficha oficial los requisitos y documentos de este procedimiento.')
     const aviso=r.timeUnconfirmed?(gl?'Horario sen confirmar. Consulta a sede. ':'Horario sin confirmar. Consulta la sede. '):
       pendiente?(gl?'Convocatoria pendente de verificación. Consulta a sede. ':'Convocatoria pendiente de verificación. Consulta la sede. '):''
+    const inicio=r.start&&dataConHora(r.start,r.timeUnconfirmed?'':r.startTime)
+    const fin=r.end&&dataConHora(r.end,r.timeUnconfirmed?'':r.endTime)
     const period= !official?'':aviso+(r.end?
-      (past?(gl?'Prazo pechado':'Plazo cerrado'):future?'Próxima apertura':(gl?'Prazo publicado':'Plazo publicado'))+' · '+(r.start?dataConHora(r.start,r.startTime)+' – ':'')+dataConHora(r.end,r.endTime):
-      future?'Apertura prevista · '+dataConHora(r.start,r.startTime):
-      (r.start?(gl?'Desde o ':'Desde el ')+dataConHora(r.start,r.startTime)+' · ':'')+
+      (past?(gl?'Prazo pechado':'Plazo cerrado'):future?'Próxima apertura':(gl?'Prazo publicado':'Plazo publicado'))+' · '+(inicio?inicio+' – ':'')+fin:
+      future?'Apertura prevista · '+inicio:
+      (inicio?(gl?'Desde o ':'Desde el ')+inicio+' · ':'')+
       (gl?'Sen data de peche publicada. Confirma o prazo na ficha oficial.':'Sin fecha de cierre publicada. Confirma el plazo en la ficha oficial.'))
     return {id:r.id,official,title:guide?.title||info.title,officialTitle:official?info.title:'',category:info.topics?.[0]||(r.origin==='sede'?'Convocatoria':'Orientación'),
       deadlineStatus,atalloUrl:official?enlacePublico(r.id,lang):null,reviewedOn:c?.reviewedOn||null,

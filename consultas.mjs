@@ -6,6 +6,7 @@ import {resolver,pasos,comoRematar,sensible} from './web/itinerario.mjs'
 import {conDocumentos} from './web/documentos.mjs'
 import {arquivo,fichaArquivo,datasArquivo,referencia} from './web/arquivo.mjs'
 import {destinoConsulta} from './web/orientacion.mjs'
+import {filtroTitulo,tituloBuscable} from './web/lingua.mjs'
 import {prazos,hoxeMadrid,horaEvento,axendaDatas,proximosDias} from './web/calendario.mjs'
 
 const datos = new Set(['catalogo','servizos','documentos','cambios'])
@@ -59,11 +60,17 @@ export function lerCatalogo(read=lerDatos,data=read('catalogo')){
     servizos:conDocumentos(servizos,documentos),publicos:{catalogo:data,servizos,documentos,cambios}}
 }
 
-export function calendario({data,anteriores},mes='',query='',{days,type}={},agora=new Date()){
+export function calendario({data,anteriores},mes='',query='',{days,type,filter,reminders=[]}={},agora=new Date()){
   const hoy=hoxeMadrid(agora),hora=horaMadrid(agora)
   const previas=mes&&mes<=hoy.slice(0,7)?datasArquivo(anteriores(),mes,hoy,hora):[]
-  const {datas}=prazos([...data.items,...previas],hoy,query,hora)
-  const tipo=type==='start'?'apertura':type==='end'?'peche':''
+  const records=[...data.items,...previas]
+  const {datas}=prazos(filter?records.filter(filter):records,hoy,query,hora)
+  if(reminders.length){
+    const coincide=filtroTitulo(query)
+    datas.push(...reminders.filter(e=>e.tipo==='recordatorio'&&(!filter||filter(e.reg))&&coincide(tituloBuscable(e.reg))))
+    datas.sort((a,b)=>a.dia.localeCompare(b.dia)||horaEvento(a).localeCompare(horaEvento(b)))
+  }
+  const tipo=type==='start'?'apertura':type==='end'?'peche':type==='reminder'?'recordatorio':''
   const agenda=axendaDatas(datas,{mes,tipo},hoy,hora)
   if(mes)return agenda.mes
   if(!days)return agenda.proximas
@@ -71,6 +78,7 @@ export function calendario({data,anteriores},mes='',query='',{days,type}={},agor
 }
 
 export function evento({dia,tipo,reg},ficha,lang){
+  if(tipo==='recordatorio')return {date:dia,time:null,type:'reminder',id:reg.id,title:reg[lang].title,personal:true}
   return {date:dia,time:horaEvento({reg,tipo})||null,
     ...(situacion(reg).pendiente?{unconfirmed:true}:{}),
     type:tipo==='apertura'?'start':'end',id:reg.id,title:reg[lang].title,

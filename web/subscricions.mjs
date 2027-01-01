@@ -15,8 +15,17 @@ export const areasPublicas=Object.keys(temas)
 export const idiomasPublicos=['gl','es']
 export const temaCalendario=(key,lang)=>temas[key][lang==='es'?0:1]
 export function doTema(reg,key){
+  if(key==='todo')return true
   const texto=normal(['gl','es'].flatMap(k=>[reg[k].title,...(reg[k].topics||[])]).join(' '))
   return Object.hasOwn(temas,key)&&temas[key][2](reg.id,texto)
+}
+export function filtroTemas({el,t,lang,estado,actualizar}){
+  const control=el('select','calTema')
+  control.setAttribute('aria-label',t('Filtrar por tema','Filtrar por tema'))
+  for(const key of areasPublicas)control.add(new Option(key==='todo'?t('Todos los temas','Todos os temas'):temaCalendario(key,lang),
+    key,false,key===estado.area))
+  control.onchange=()=>{estado.area=control.value;actualizar()}
+  return {control,acepta:r=>doTema(r,control.value)}
 }
 export function rutaCalendario(key,lang){
   if(!Object.hasOwn(temas,key)||!idiomasPublicos.includes(lang))throw Error('Calendario')

@@ -172,7 +172,7 @@ export function datasRadar(rows,hoxe=hoxeMadrid()){
     if(reminder>=hoxe&&stage!=='resolta'){
       const {id,year='',pub=''}=s.base
       const info={title:s.ficha.title}
-      eventos.push({dia:reminder,tipo:'recordatorio',reg:{id,year,pub,gl:info,es:info}})
+      eventos.push({dia:reminder,tipo:'recordatorio',reg:{id,year,pub,gl:s.base.gl||info,es:s.base.es||info}})
     }
   }
   const clave=e=>e.dia+horaEvento(e)+e.reg.id+e.tipo

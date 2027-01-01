@@ -4,7 +4,8 @@ import {spawn,spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {guiaURL} from './web/motor.mjs'
 import {buscarArquivo,fichaArquivo} from './web/arquivo.mjs'
-import {icalendar} from './web/calendario.mjs'
+import {icalendar,nomeTipo} from './web/calendario.mjs'
+import {areasPublicas,doTema} from './web/subscricions.mjs'
 import {destinoConsulta} from './web/orientacion.mjs'
 import {filtrarHistorial,nomeMotivo,textosAnexos,inicioValido,seleccionValida} from './web/revision.mjs'
 import {crearSincronizacion} from './sincronizacion.mjs'
@@ -39,6 +40,8 @@ node atallo.mjs web                         Serve a web e a API en 127.0.0.1
 node atallo.mjs catalogo                    Amosa os códigos da Xunta
 node atallo.mjs calendario [AAAA-MM]        Aperturas e peches. --ics para exportar
 node atallo.mjs calendario --dias=7 --tipo=peche --buscar=vivenda
+node atallo.mjs calendario --tema=vivenda --ics --alarma=3
+node atallo.mjs calendario --radar          Prazos e recordatorios que gardaches
 node atallo.mjs cambios                     Altas, baixas e revisións detectadas
 node atallo.mjs cambios --codigos=VI406M,BS427A --desde=2026-12-27
 node atallo.mjs radar seguir VI406M ED330B  Garda o seguimento en .atallo/radar.json
@@ -72,6 +75,8 @@ node atallo.mjs web                         Sirve la web y API en 127.0.0.1
 node atallo.mjs catalogo                    Lista los códigos de la Xunta
 node atallo.mjs calendario [AAAA-MM]        Aperturas y cierres. --ics para exportar
 node atallo.mjs calendario --dias=7 --tipo=cierre --buscar=vivienda
+node atallo.mjs calendario --tema=vivienda --ics --alarma=3 --es
+node atallo.mjs calendario --radar --es     Plazos y recordatorios guardados
 node atallo.mjs cambios                     Altas, bajas y revisiones detectadas
 node atallo.mjs cambios --codigos=VI406M,BS427A --desde=2026-12-27
 node atallo.mjs radar seguir VI406M ED330B  Guarda el seguimiento en .atallo/radar.json
@@ -214,17 +219,39 @@ async function main(){
   if(command==='calendario'){
     if(q&&!/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(q))throw Error(t('Usa AAAA-MM para indicar el mes.','Usa AAAA-MM para indicar o mes.'))
     const dias=option('dias'),tipo=option('tipo'),filtro=option('buscar')
+    const persoal=args.includes('--radar'),ics=args.includes('--ics'),alarma=option('alarma')
+    const tema=new Map([['vivienda','vivenda'],['empleo','emprego']]).get(option('tema'))??option('tema')??'todo'
+    if(args.includes('--tema')||!areasPublicas.includes(tema))
+      throw Error(t('Temas disponibles','Temas dispoñibles')+' · '+areasPublicas.join(', '))
+    if(args.includes('--alarma')||alarma!==undefined&&(!ics||!['1','3','7'].includes(alarma)))
+      throw Error(t('Usa --ics con --alarma=1, 3 o 7.','Usa --ics con --alarma=1, 3 ou 7.'))
+    if(ics&&json)throw Error(t('Elige --ics o --json.','Escolle --ics ou --json.'))
     if(dias!==undefined&&(q||!/^[1-9]\d{0,2}$/.test(dias)||Number(dias)>366)||args.includes('--dias'))
       throw Error(t('Usa un mes o --dias=1…366, contando hoy.','Usa un mes ou --dias=1…366, contando hoxe.'))
-    if(tipo!==undefined&&!['apertura','cierre','peche'].includes(tipo)||args.includes('--tipo'))
-      throw Error(t('Usa --tipo=apertura o --tipo=cierre.','Usa --tipo=apertura ou --tipo=peche.'))
+    if(tipo!==undefined&&!['apertura','cierre','peche',...(persoal?['recordatorio']:[])].includes(tipo)||args.includes('--tipo'))
+      throw Error(t('Usa --tipo=apertura, --tipo=cierre o --radar --tipo=recordatorio.',
+        'Usa --tipo=apertura, --tipo=peche ou --radar --tipo=recordatorio.'))
     if(filtro!==undefined&&!consultaPublica(filtro)||args.includes('--buscar'))
       throw Error(t('Usa --buscar con un código o título público.','Usa --buscar cun código ou título público.'))
-    const eventos=calendario(actual,q,filtro,{days:Number(dias),type:tipo&&(tipo==='apertura'?'start':'end')})
-    if(args.includes('--ics'))return process.stdout.write(icalendar(eventos,lang))
+    const agora=new Date()
+    let mapa,reminders
+    if(persoal){
+      const {lerPrivado}=await import('./radar-cli.mjs')
+      const {resumenRadar,datasRadar}=await import('./web/radar.mjs')
+      try{mapa=lerPrivado()}catch{
+        throw Error(t('No se pudo leer .atallo/radar.json.','Non se puido ler .atallo/radar.json.'))
+      }
+      reminders=datasRadar(resumenRadar(actual,mapa,lang,agora).rows)
+    }
+    const type=tipo&&(tipo==='apertura'?'start':tipo==='recordatorio'?'reminder':'end')
+    const filter=r=>(!persoal||mapa.has(r.id))&&doTema(r,tema)
+    const eventos=calendario(actual,q,filtro,{days:Number(dias),type,filter,reminders},agora)
+    if(ics)return process.stdout.write(icalendar(eventos,lang,agora,{alarm:Number(alarma),name:persoal?'Atallo Radar':undefined}))
     const items=eventos.slice(0,limit).map(e=>evento(e,ficha,lang))
     if(json)return print({date:data.date,...contexto(actual,lang),total:eventos.length,items})
-    for(const i of items)output(i.date+(i.time?' '+i.time+' (Madrid)':'')+'  '+(i.type==='start'?'Apertura':t('Cierre','Peche'))+' · '+i.id+'  '+i.title+(i.unconfirmed?t(' · Confirmar en la sede',' · Confirmar na sede'):''))
+    for(const i of items)output(i.date+(i.time?' '+i.time+' (Madrid)':'')+'  '+
+      nomeTipo(i.type==='start'?'apertura':i.type==='reminder'?'recordatorio':'peche',lang)+' · '+i.id+'  '+i.title+
+      (i.unconfirmed?t(' · Confirmar en la sede',' · Confirmar na sede'):''))
     if(!items.length)output(t('No hay fechas publicadas para este período.','Non hai datas publicadas para este período.'))
     if(eventos.length>items.length)output('…  --limite='+eventos.length)
     return

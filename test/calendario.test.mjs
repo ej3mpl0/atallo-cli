@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {hoxeMadrid,diasDoMes,moverMes,dataTecla,prazos,axendaDatas,icalendar} from '../web/calendario.mjs'
 import {situacion,horaMadrid} from '../web/motor.mjs'
 import {resolver} from '../web/itinerario.mjs'
+import {calendario,evento} from '../consultas.mjs'
+import {doTema} from '../web/subscricions.mjs'
 
 const ficha=(id,start,end='')=>({
   id,year:'2023',pub:'2',start,end,direct:false,
@@ -154,4 +156,38 @@ test('iCalendar escapa texto, usa CRLF e dobra as liñas UTF-8 sen partir caract
   assert.equal(texto.match(/^END:VEVENT$/gm).length,2)
   assert.ok(texto.includes('A\\, B\\; C\\\\D\\nEND:VEVENT\\n'+'á🐟'.repeat(48)))
   assert.equal(texto.match(/DTEND;VALUE=DATE:20240301/g).length,2)
+})
+test('O filtro persoal, as datas e o tema aplícanse tamén aos recordatorios, sen inventar unha canle',()=>{
+  const item=ficha('VI901B','2027-01-03','2027-02-01')
+  const outro=ficha('TR913E','2027-01-02')
+  const actual={data:{items:[item,outro]},anteriores:()=>[]}
+  const ago=new Date('2027-01-01T10:00:00Z')
+  const reminders=[{dia:'2027-01-02',tipo:'recordatorio',reg:item},{dia:'2027-01-01',tipo:'recordatorio',reg:outro}]
+  const filter=r=>doTema(r,'vivenda')
+  const lista=opt=>calendario(actual,'','',{filter,reminders,...opt},ago)
+  assert.deepEqual(lista({days:3}).map(e=>[e.reg.id,e.tipo]),[['VI901B','recordatorio'],['VI901B','apertura']])
+  const persoais=lista({type:'reminder'})
+  assert.equal(persoais.length,1)
+  assert.deepEqual(evento(persoais[0],assert.fail,'es'),{
+    date:'2027-01-02',time:null,type:'reminder',id:'VI901B',title:item.es.title,personal:true
+  })
+  assert.equal(calendario(actual,'','TR913E',{filter,reminders},ago).length,0)
+  assert.equal(calendario(actual,'2027-02','',{filter,reminders},ago).length,1)
+  assert.ok(calendario(actual,'','',{},ago).every(x=>x.tipo!=='recordatorio'))
+})
+
+test('Unha hora non confirmada non se exporta como instante exacto nin se programa unha alarma dunha baixa',()=>{
+  const instante=new Date('2027-02-01T12:00:00Z')
+  const reg={...ficha('VI901B','2027-02-01','2027-03-01'),startTime:'08:15',endTime:'19:45',timeUnconfirmed:true}
+  assert.deepEqual(situacion(reg,'2027-03-01','22:00'),{pasado:false,futuro:false,pendiente:true})
+  assert.deepEqual(situacion(reg,'2027-02-01','07:59'),{pasado:false,futuro:false,pendiente:true})
+  const {datas}=prazos([reg],'2027-02-01')
+  const filas=axendaDatas(datas,{},'2027-02-01','14:00').proximas
+  assert.equal(filas.length,2)
+  const texto=icalendar([filas[0],{...filas[1],cancelled:true}],'es',instante,{alarm:1})
+  assert.match(texto,/DTSTART;VALUE=DATE:20270201/)
+  assert.match(texto,/STATUS:TENTATIVE/)
+  assert.match(texto,/STATUS:CANCELLED/)
+  assert.equal(texto.match(/BEGIN:VALARM/g).length,1)
+  assert.ok(!texto.includes('DTSTART:'))
 })
