@@ -2,14 +2,14 @@
   "manifest_version": "0.2",
   "name": "atallo",
   "display_name": "Atallo · Trámites en Galicia",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Explora ayudas y recorridos de Galicia, compara trámites y consulta plazos y cambios con Radar en gallego y castellano.",
   "long_description": "Guía independiente con una copia local de datos públicos. Solo lectura. Confirma la vigencia, los requisitos y el canal de presentación en la fuente oficial. No escribas datos personales ni credenciales. Para renovar la copia instala un paquete actualizado.",
   "author": {
     "name": "ej3mpl0",
     "url": "https://github.com/ej3mpl0"
   },
-  "homepage": "https://atallo-cli.vercel.app/",
+  "homepage": "https://atallo.jairoms.dev/",
   "documentation": "https://github.com/ej3mpl0/atallo-cli#agent-skill-and-mcp",
   "support": "https://github.com/ej3mpl0/atallo-cli/issues",
   "icon": "marca.png",

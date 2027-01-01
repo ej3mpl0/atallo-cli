@@ -14,6 +14,6 @@ __pycache__/
 /web/documentos.json.tmp
 /web/arquivo.json.tmp
 /.atallo/
-/.vercel/
+/.wrangler/
 /web/axenda/
 /web/novas/

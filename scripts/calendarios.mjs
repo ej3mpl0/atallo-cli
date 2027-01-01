@@ -1,4 +1,4 @@
-// Vercel executa este xerador sen dependencias. Só usa as copias públicas.
+// Xerador sen dependencias. Só usa as copias públicas.
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {rutasPublicas,calendarioPublico,rutasNovas,novasPublicas} from '../web/subscricions.mjs'
 const web=new URL('../web/',import.meta.url)

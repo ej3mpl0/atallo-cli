@@ -22,7 +22,7 @@ export function validarPublicacion({catalog,extras,docs,log,guides,indice}){
 
 const etiqueta=r=>r.headers.get('etag')?.replace(/^W\//,'')||r.headers.get('last-modified')
 
-// Vercel serve o mesmo ETag en GET e HEAD. Nos servidores sen validador
+// Comparamos o ETag de GET e HEAD. Nos servidores sen validador
 // HTTP usamos a marca de comprobación que publica actualizar.py.
 export async function cargarCatalogo({local=false,anterior,peticion=fetch}={}){
   const pedir=async (nome,method='GET')=>{

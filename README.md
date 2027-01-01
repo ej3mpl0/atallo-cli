@@ -2,9 +2,9 @@
 
 **Encuentra el trámite que necesitas en Galicia.** Explora ayudas, prepara los pasos de varias gestiones y sigue los cambios de plazo o de convocatoria con Atallo Radar.
 
-**[Abrir Atallo](https://atallo-cli.vercel.app/#es)** · [Radar y recorridos](#radar-y-recorridos) · [Descargas 1.2.0](#descargas) · [Skill y MCP](#skill-para-codex-y-servidor-mcp) · [Terminal](#uso-en-la-terminal) · [Leer en gallego](docs/README.gl.md)
+**[Abrir Atallo](https://atallo.jairoms.dev/#es)** · [Radar y recorridos](#radar-y-recorridos) · [Descargas 1.2.1](#descargas) · [Skill y MCP](#skill-para-codex-y-servidor-mcp) · [Terminal](#uso-en-la-terminal) · [Leer en gallego](docs/README.gl.md)
 
-[![Portada de Atallo en castellano con el buscador, las ayudas, los recorridos y Radar](docs/atallo-es.jpg)](https://atallo-cli.vercel.app/#es)
+[![Portada de Atallo en castellano con el buscador, las ayudas, los recorridos y Radar](docs/atallo-es.jpg)](https://atallo.jairoms.dev/#es)
 
 ## Radar y recorridos
 
@@ -18,11 +18,11 @@ Para probar esta versión desde el código, ejecuta `node atallo.mjs web --es --
 
 ## Prueba con una pregunta
 
-**«Alquilo una habitación. ¿Qué ayuda miro?»** Abre [las ayudas al alquiler](https://atallo-cli.vercel.app/?vista=alugueiro#es) y pulsa **Comparar opciones**. Mira qué convocatoria menciona las habitaciones y cuál exige una ayuda anterior. Entra en una opción y pulsa **¿Qué necesito?** para preparar la documentación.
+**«Alquilo una habitación. ¿Qué ayuda miro?»** Abre [las ayudas al alquiler](https://atallo.jairoms.dev/?vista=alugueiro#es) y pulsa **Comparar opciones**. Mira qué convocatoria menciona las habitaciones y cuál exige una ayuda anterior. Entra en una opción y pulsa **¿Qué necesito?** para preparar la documentación.
 
 | Si necesitas… | Prueba esto |
 | --- | --- |
-| Saber qué plazos vencen | [Cierres en 7 días](https://atallo-cli.vercel.app/?vista=peches#es) permite filtrar y descargar las fechas en `.ics`. |
+| Saber qué plazos vencen | [Cierres en 7 días](https://atallo.jairoms.dev/?vista=peches#es) permite filtrar y descargar las fechas en `.ics`. |
 | Orientarte tras un nacimiento | Escribe «Acabo de tener un bebé» para distinguir la ayuda de la Xunta, la prestación y el certificado. |
 | Corregir una solicitud | Escribe «Me piden subsanar una solicitud». El plazo individual figura en la notificación. |
 | Consultar una solicitud presentada | «¿Cómo va mi expediente BS423A?» lleva a Mi sede. «Tengo una notificación de BS423A» lleva a Notifica.gal. |
@@ -36,16 +36,16 @@ La web funciona en castellano y gallego, sin instalar nada. El buscador, la term
 
 ## Descargas
 
-En la versión 1.2.0 puedes explorar ayudas, seguir recorridos y consultar Radar por códigos públicos desde tu asistente. Tu seguimiento personal se gestiona en el navegador o en la terminal.
+La versión 1.2.1 actualiza los enlaces a [atallo.jairoms.dev](https://atallo.jairoms.dev/#es). Si usabas la web anterior, vuelve a seguir tus trámites en Radar. El navegador guarda el seguimiento por dominio. El radar de la terminal se conserva.
 
-[Versión 1.2.0](https://github.com/ej3mpl0/atallo-cli/tree/v1.2.0) · [Sumas SHA-256 de la Skill, la extensión y la demo](https://atallo-cli.vercel.app/descargas/v1.2.0/SHA256SUMS.txt)
+[Versión 1.2.1](https://github.com/ej3mpl0/atallo-cli/tree/v1.2.1) · [Sumas SHA-256 de la Skill, la extensión y la demo](https://atallo.jairoms.dev/descargas/v1.2.1/SHA256SUMS.txt)
 
 | Descarga | Para qué sirve |
 | --- | --- |
-| [Skill para Codex (.zip)](https://atallo-cli.vercel.app/descargas/v1.2.0/atallo-skill.zip) | Consultar Atallo desde otro proyecto, incluso sin configurar MCP. |
-| [Extensión MCP (.mcpb)](https://atallo-cli.vercel.app/descargas/v1.2.0/atallo.mcpb) | Conectar un cliente compatible con MCPB. El paquete se distribuye **sin firma**. |
-| [Demo interactiva (.html)](https://atallo-cli.vercel.app/descargas/v1.2.0/atallo-demo.html) | Abrir ejemplos guardados, copiar preguntas y ver respuestas del MCP sin instalar nada. |
-| [Proyecto completo (.zip)](https://github.com/ej3mpl0/atallo-cli/archive/refs/tags/v1.2.0.zip) | Usar la terminal, la web local y el servidor MCP con un catálogo actualizable. |
+| [Skill para Codex (.zip)](https://atallo.jairoms.dev/descargas/v1.2.1/atallo-skill.zip) | Consultar Atallo desde otro proyecto, incluso sin configurar MCP. |
+| [Extensión MCP (.mcpb)](https://atallo.jairoms.dev/descargas/v1.2.1/atallo.mcpb) | Conectar un cliente compatible con MCPB. El paquete se distribuye **sin firma**. |
+| [Demo interactiva (.html)](https://atallo.jairoms.dev/descargas/v1.2.1/atallo-demo.html) | Abrir ejemplos guardados, copiar preguntas y ver respuestas del MCP sin instalar nada. |
+| [Proyecto completo (.zip)](https://github.com/ej3mpl0/atallo-cli/archive/refs/tags/v1.2.1.zip) | Usar la terminal, la web local y el servidor MCP con un catálogo actualizable. |
 
 La Skill y la extensión incluyen una copia fija del catálogo del 1 de enero de 2027. Para consultar datos más recientes, usa la web o actualiza el proyecto completo.
 
@@ -114,7 +114,7 @@ Los formularios compatibles permiten preparar un PDF. Comprueba el modelo, la ed
 
 ## Plazos e historial
 
-El [calendario](https://atallo-cli.vercel.app/?vista=calendario#es) usa la hora de Madrid. La vista semanal incluye hoy y los seis días siguientes. Si una fecha cambia, vuelve a descargar el archivo. En [Cambios](https://atallo-cli.vercel.app/?vista=cambios#es) puedes revisar altas, bajas y modificaciones.
+El [calendario](https://atallo.jairoms.dev/?vista=calendario#es) usa la hora de Madrid. La vista semanal incluye hoy y los seis días siguientes. Si una fecha cambia, vuelve a descargar el archivo. En [Cambios](https://atallo.jairoms.dev/?vista=cambios#es) puedes revisar altas, bajas y modificaciones.
 
 **Solo mi radar** filtra las fechas y los cambios. También puedes suscribirte a un tema público desde el calendario (`.ics`) o el historial (Atom). Tu lector decide cuándo consultar la suscripción. Los recordatorios personales solo se incluyen en las descargas que los seleccionan.
 

@@ -1,5 +1,5 @@
 // Lista pechada: o URL público nunca contén a selección persoal nin a busca.
-import {normal} from './lingua.mjs'
+import {normal,webPublica as orixe} from './motor.mjs'
 import {prazos,icalendar,hoxeMadrid} from './calendario.mjs'
 import {fichaArquivo} from './arquivo.mjs'
 import {filtrarHistorial,nomeMotivo,textosAnexos,edicion} from './revision.mjs'
@@ -50,7 +50,6 @@ export function novasPublicas(catalog,historial,key,lang){
   const path=rutaNovas(key,lang)
   const t=(es,gl)=>lang==='es'?es:gl
   const nome=key==='todo'?t('Todas las novedades','Todas as novidades'):temaCalendario(key,lang)
-  const orixe='https://atallo-cli.vercel.app'
   const entries=[]
   const tipos={added:'Alta',removed:t('Baja','Baixa'),updated:'Revisión'}
   const cambios=filtrarHistorial(historial).entries.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))

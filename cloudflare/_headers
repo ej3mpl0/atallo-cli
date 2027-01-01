@@ -1,0 +1,18 @@
+/*
+  Cache-Control: no-store
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+
+/novas/*
+  Content-Type: application/atom+xml; charset=utf-8
+
+/axenda/*
+  Content-Type: text/calendar; charset=utf-8
+
+/descargas/*
+  Content-Disposition: attachment
+
+/descargas/:version/atallo.mcpb
+  Content-Type: application/octet-stream

@@ -106,7 +106,7 @@ node scripts/demo-mcp.mjs
 
 La primera orden crea `atallo-skill.zip` y la segunda, `atallo.mcpb`. Ambas incluyen una selección explícita de archivos y datos públicos. La extensión [MCPB](https://github.com/modelcontextprotocol/mcpb) se distribuye sin firma. Si tu cliente exige firma, usa `stdio`. La tercera orden guarda `atallo-demo.html` con tres ejemplos en ambos idiomas y las respuestas estructuradas del servidor. La demo funciona sin conexión. Solo necesitas Internet si sigues enlaces externos.
 
-Los tres comandos necesitan un destino nuevo. Puedes indicarlo al final, por ejemplo `node scripts/demo-mcp.mjs muestra.html`. Los [paquetes de la versión 1.2.0](../web/descargas/v1.2.0/) conservan los datos de su publicación. No los sustituyas al actualizar el catálogo.
+Los tres comandos necesitan un destino nuevo. Puedes indicarlo al final, por ejemplo `node scripts/demo-mcp.mjs muestra.html`. Los [paquetes de la versión 1.2.1](../web/descargas/v1.2.1/) conservan los datos de su publicación. No los sustituyas al actualizar el catálogo.
 
 ## Fechas e historial
 
@@ -176,13 +176,17 @@ La web y la aplicación local comprueban si toca actualizar el catálogo al pasa
 - **Validación.** El actualizador rechaza descargas fallidas, discrepancias entre idiomas en códigos, ediciones o fechas, catálogos con menos de 500 entradas y pérdidas superiores al 10 %. Permite un solo proceso de escritura, recupera actualizaciones interrumpidas y recurre a la copia incluida si la local resulta ilegible.
 - **Fuentes.** La sede complementa los datos RDF diarios con modelos, horas y próximas aperturas. Atallo revisa las dos primeras páginas y rota otras tres. Para consultar todas las páginas de trámites abiertos y próximos, ejecuta `node atallo.mjs actualizar --completo --es`. Si hay horas contradictorias, se muestra solo la fecha. Una convocatoria que desaparece durante su posible vigencia queda pendiente de verificación.
 
-### Vercel y GitHub
+### Cloudflare Workers y GitHub
 
-Importa la raíz del proyecto en Vercel con el ajuste **Other**. [vercel.json](../vercel.json) ejecuta `node scripts/calendarios.mjs` sin instalar dependencias y sirve [web/](../web/). El script crea 14 calendarios y 14 canales Atom en `web/axenda/` y `web/novas/` a partir del catálogo e historial públicos. Si publicas en otro servidor estático, ejecuta la misma orden después de actualizar los datos y sirve `.ics` como `text/calendar` y `.atom` como `application/atom+xml`. La API y las sesiones de la terminal solo funcionan en local.
+El Worker `atallo-cli` sirve [atallo.jairoms.dev](https://atallo.jairoms.dev/) con Workers Static Assets. En Cloudflare, el dominio personalizado se gestiona en **Settings → Domains & Routes**. La conexión de **Settings → Builds** usa el repositorio `ej3mpl0/atallo-cli`, la rama `main` y la raíz del repositorio. El permiso de despliegue se limita a este Worker.
+
+[Wrangler](../wrangler.json) ejecuta [scripts/publicar.mjs](../scripts/publicar.mjs). Este genera 14 calendarios y 14 canales Atom a partir del catálogo e historial públicos y prepara `.wrangler/atallo-web/` con los recursos de la web, las descargas versionadas y las [reglas de Cloudflare](../cloudflare/). La API y las sesiones de la terminal solo funcionan en local.
+
+Para comprobar la publicación sin subir archivos, ejecuta `npx --yes wrangler@4.177.0 deploy --dry-run` desde la raíz. Para desplegar manualmente con una cuenta autorizada, quita `--dry-run`.
 
 El [flujo de actualización](../.github/workflows/catalogue.yml) comprueba cada quince minutos si corresponde renovar el catálogo. Las [ejecuciones programadas](https://docs.github.com/es/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) pueden retrasarse. Quien administra el repositorio puede ejecutar [Refresh Xunta catalogue](https://github.com/ej3mpl0/atallo-cli/actions/workflows/catalogue.yml) en `main` para forzar una comprobación.
 
-El [script de publicación](../scripts/actualizar-web.mjs) valida juntos el catálogo bilingüe, los servicios, los documentos y el historial. Solo incorpora a `main` los JSON públicos, lo que activa el despliegue en Vercel. Una comprobación sin novedades puede cambiar la marca de tiempo sin añadir una entrada al historial. Si falla, se conserva la publicación anterior. El proceso no lee `.atallo/` ni modifica los paquetes versionados.
+El [script de actualización](../scripts/actualizar-web.mjs) valida juntos el catálogo bilingüe, los servicios, los documentos y el historial. Solo incorpora a `main` los JSON públicos, lo que activa el despliegue en Cloudflare. Una comprobación sin novedades puede cambiar la marca de tiempo sin añadir una entrada al historial. Si falla, se conserva la publicación anterior. El proceso no lee `.atallo/` ni modifica los paquetes versionados.
 
 ## Pruebas y mantenimiento
 

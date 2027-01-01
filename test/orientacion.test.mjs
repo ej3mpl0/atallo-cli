@@ -467,8 +467,8 @@ test('Os portais de axudas inclúen novas convocatorias sen elixir unha por defe
 })
 
 test('As ligazóns compartibles só levan un código público e o idioma',()=>{
-  assert.equal(enlacePublico('BS423A','gl'),'https://atallo-cli.vercel.app/?chat=BS423A')
-  assert.equal(enlacePublico('BS423A','es'),'https://atallo-cli.vercel.app/?chat=BS423A#es')
+  assert.equal(enlacePublico('BS423A','gl'),'https://atallo.jairoms.dev/?chat=BS423A')
+  assert.equal(enlacePublico('BS423A','es'),'https://atallo.jairoms.dev/?chat=BS423A#es')
   for(const id of ['PADRON','BS423A&token=privado','BS423A#privado','https://example.com',''])assert.equal(enlacePublico(id,'es'),null)
   for(const g of guias){
     const f=bundled.engine.ficha(g.id,'gl')

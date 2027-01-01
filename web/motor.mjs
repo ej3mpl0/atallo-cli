@@ -34,9 +34,10 @@ const base = {
 }
 const codePattern = /^[A-Z]{2}\d{3}[A-Z]$/
 // Non reutilizar o URL da xanela: pode ser unha ligazón privada co terminal.
+export const webPublica='https://atallo.jairoms.dev'
 export function enlacePublico(id,lang){
   if(!codePattern.test(id))return null
-  return 'https://atallo-cli.vercel.app/?chat='+id+(lang==='es'?'#es':'')
+  return webPublica+'/?chat='+id+(lang==='es'?'#es':'')
 }
 // Por si sós, «duplicado» e «título» non identifican o documento.
 const xenericos=new Set('ayuda axuda bono pagar alta baja baixa registro rexistro carne carnet tarjeta tarxeta titulo duplicado renovar renovacion solicitud solicitude cita previa social certificado certificacion licencia licenza permiso'.split(' '))

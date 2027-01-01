@@ -110,7 +110,9 @@ test('Desktop bundle advertises the same eleven tools and version as stdio',()=>
 
 test('Web and both editions of the README link to the same release as the MCP bundle',()=>{
   const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
-  const {version}=JSON.parse(read('.agents/skills/atallo/assets/atallo-mcpb.json'))
+  const {version,homepage}=JSON.parse(read('.agents/skills/atallo/assets/atallo-mcpb.json'))
+  assert.equal(homepage,'https://atallo.jairoms.dev/')
+  assert.ok(read('web/index.html').includes('property="og:image" content="'+homepage+'portada.png"'))
   const web=read('web/app.js')
   assert.equal(web.match(/const version\s*=\s*['"]([^'"]+)['"]/)?.[1],version)
   const folder='web/descargas/v'+version+'/'
@@ -126,7 +128,7 @@ test('Web and both editions of the README link to the same release as the MCP bu
     const readme=read(path)
     assert.ok(readme.includes('/archive/refs/tags/v'+version+'.zip'),path)
     for(const name of ['atallo-skill.zip','atallo.mcpb','atallo-demo.html','SHA256SUMS.txt']){
-      assert.ok(readme.includes('/descargas/v'+version+'/'+name),path+' · '+name)
+      assert.ok(readme.includes(homepage+'descargas/v'+version+'/'+name),path+' · '+name)
     }
   }
 })
@@ -364,7 +366,7 @@ test('Aid questions and journeys follow the CLI across branches, languages and p
   assert.equal(options.questions[0].id,'xestion')
   assert.ok(!options.questions[0].options.some(o=>o.value==='fianza'))
   assert.deepEqual(room.questions,[])
-  assert.equal(room.url,'https://atallo-cli.vercel.app/?vista=axudas#es')
+  assert.equal(room.url,'https://atallo.jairoms.dev/?vista=axudas#es')
   assert.ok(!('answers' in room)&&!('answers' in gl))
   assert.deepEqual(room.items,cli('ayudas','--areas=vivienda','--objetivo=alquiler','--gestion=nueva',
     '--contrato=habitacion','--edad=18-35','--es').items.slice(0,5))
@@ -394,7 +396,7 @@ test('Public Radar shares date and change filters but never embeds the selection
   assert.equal(radar.since,changes.since)
   assert.deepEqual(radar.items.map(i=>i.id),['VI482E','BS423A'])
   assert.deepEqual(page.items,radar.items.slice(1))
-  assert.equal(radar.url,'https://atallo-cli.vercel.app/?vista=radar#es')
+  assert.equal(radar.url,'https://atallo.jairoms.dev/?vista=radar#es')
   for(const item of radar.items){
     const expected=calendar.items.filter(e=>e.id===item.id)
     assert.deepEqual(item.events,expected.map(({date,time,type,unconfirmed=false})=>({date,time,type,unconfirmed})))
@@ -402,8 +404,8 @@ test('Public Radar shares date and change filters but never embeds the selection
   }
   assert.ok(housing.items.every(e=>e.id==='VI482E'))
   assert.ok(feed.items.every(e=>e.id==='VI482E'))
-  assert.equal(housing.topicCalendarUrl,'https://atallo-cli.vercel.app/axenda/vivenda-es.ics')
-  assert.equal(feed.topicFeedUrl,'https://atallo-cli.vercel.app/novas/vivenda-es.atom')
+  assert.equal(housing.topicCalendarUrl,'https://atallo.jairoms.dev/axenda/vivenda-es.ics')
+  assert.equal(feed.topicFeedUrl,'https://atallo.jairoms.dev/novas/vivenda-es.atom')
 })
 
 test('The guide, CLI and calendar expose the same grants and relative dates',()=>{
@@ -503,7 +505,7 @@ test('Guide exposes only the next decision and handles all five response shapes 
   assert.ok(ask.items.every(r=>!('startUrl' in r)&&!('steps' in r)))
   assert.equal(route.kind,'procedure')
   assert.equal(route.id,'PE405A')
-  assert.equal(route.atalloUrl,'https://atallo-cli.vercel.app/?chat=PE405A#es')
+  assert.equal(route.atalloUrl,'https://atallo.jairoms.dev/?chat=PE405A#es')
   assert.equal(route.requirementsUrl,route.url+'#DS005')
   assert.equal(link.kind,'shortcut')
   assert.equal(link.id,'EMENDA')

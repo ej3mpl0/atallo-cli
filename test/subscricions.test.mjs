@@ -81,7 +81,7 @@ test('Cada tema de Atom limita o tamaño e non inclúe datos de seguimento',()=>
   assert.equal(rutasNovas.size,rutasPublicas.size)
   for(const [path,{key,lang}] of rutasNovas){
     const feed=novasPublicas(catalog,history,key,lang)
-    assert.ok(feed.includes('rel="self" href="https://atallo-cli.vercel.app'+path+'"'))
+    assert.ok(feed.includes('rel="self" href="https://atallo.jairoms.dev'+path+'"'))
     assert.doesNotMatch(feed,/\.atallo|recordatorio|\/presenta\/novo\/|radar\.json/i)
     const ids=feed.match(/<id>.*?<\/id>/g)
     assert.ok(ids.length<=151)
