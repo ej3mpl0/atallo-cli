@@ -655,7 +655,7 @@ function abrirTramite(id,q='',desdeLista=false){
   prepararChat(id)
   chat=conversaTramite({id,ficha,reg:rexistros.get(id),extra:servizos[id],el,button,link,t,icon,result,query:q,home:goHome,perfil,avisoPDF,impresos,copiarGuia,
     back:desdeLista?()=>salir(true):null,detail:()=>salir(),buscar:search,sync,
-    check,seguir:radar.boton
+    check,seguir:radar.botonLista
   })
   chat.dibujar()
 }
@@ -1050,7 +1050,7 @@ function renderDetail(f) {
   const nav = el('div','aux')
   if (view.rows.length>1||view.section) nav.append(button(view.section?t('Volver','Volver'):view.q?t('Ver resultados','Ver resultados'):t('Volver al catálogo','Volver ao catálogo'),()=>{view.id=null;if(newData)aplicarPendiente();else render()},'textLink','list'))
   nav.append(button(t('Nueva consulta','Nova consulta'),goHome,'textLink','search'))
-  const seguir=radar.boton(f.id,()=>{
+  const seguir=radar.botonLista(f.id,()=>{
     list.querySelectorAll('input').forEach((box,i)=>{box.checked=flags[i]})
     refresh()
   })
@@ -1188,7 +1188,9 @@ function sources() {
 function about() {
   modal(t('Cómo funciona','Como funciona'),
     p(t('Describe lo que necesitas en castellano o gallego. Atallo busca por palabras, expresiones y códigos y te muestra los trámites que coinciden. Evita introducir datos personales o claves en el buscador.','Conta o que precisas en galego ou en castelán. Atallo busca por palabras, expresións e códigos e amósache os trámites que coinciden coa túa busca. Non escribas datos persoais nin contrasinais no buscador.')),
-    p(t('En Calendario puedes ver cuándo abre y cierra cada convocatoria y guardar las fechas. En Cambios verás qué trámites se han añadido, retirado o revisado desde la primera comprobación.','En Calendario podes ver cando abre e pecha cada convocatoria e gardar as datas. En Cambios verás que trámites se engadiron, retiraron ou revisaron desde a primeira comprobación.')),
+    p(t('En «¿Qué ayudas puedo solicitar?» puedes explorar posibles ayudas. En Recorridos puedes preparar varios trámites para una misma situación. Comprueba los requisitos en la fuente oficial. Las respuestas no se guardan al recargar la página.','En «Que axudas podo solicitar?» podes explorar posibles axudas. En Percorridos podes preparar varios trámites para unha mesma situación. Comproba os requisitos na fonte oficial. As respostas non se gardan ao recargar a páxina.')),
+    p(t('Pulsa «Seguir» para añadir un trámite al Radar. Solo si activas el guardado se conservarán en este navegador las fichas que sigues, tus marcas y recordatorios. Puedes borrarlos en Radar. El estado lo indicas tú. Atallo no entra en tu expediente ni te envía avisos fuera de la web.','Preme «Seguir» para engadir un trámite ao Radar. Só se activas o gardado se conservarán neste navegador as fichas que segues, as túas marcas e recordatorios. Podes borralos en Radar. O estado indícalo ti. Atallo non entra no teu expediente nin che envía avisos fóra da web.')),
+    p(t('En Calendario puedes guardar fechas y alarmas o suscribirte a un tema público. Los recordatorios personales solo se incluyen en tus descargas. En Cambios verás altas, bajas y revisiones detectadas por Atallo.','En Calendario podes gardar datas e alarmas ou subscribirte a un tema público. Os recordatorios persoais só se inclúen nas túas descargas. En Cambios verás altas, baixas e revisións detectadas por Atallo.')),
     p(t('Abre la ficha para consultar los requisitos y descargar tu lista de pasos. Cuando haya un PDF compatible, podrás rellenarlo y guardar una copia. Las respuestas se quedan en esta pestaña. El perfil opcional se borra al recargarla o cerrarla.','Abre a ficha para consultar os requisitos e descargar a lista de pasos. Se hai un PDF compatible, poderás cubrilo e gardar unha copia. As respostas quedan nesta lapela. O perfil opcional bórrase cando a recargas ou a pechas.')),
     p(t('Prueba con «quiero pescar». Para pesca en superficie puedes pasar tus respuestas a la solicitud en PDF. Para pesca fluvial puedes preparar tus datos y abrir el formulario de la Xunta. Al salir del chat se descartan las respuestas.','Proba con «quero pescar». Para pesca en superficie podes pasar as respostas á solicitude en PDF. Para pesca fluvial podes preparar os datos e abrir o formulario da Xunta. Ao saíres da conversa, bórranse as respostas.')),
     p(t('Pregunta «¿Cómo lo presento?» para ver los últimos pasos. En línea, completa el formulario del servicio oficial y adjunta solo lo que te pida. Tras firmar y enviar, guarda el justificante.','Pregunta «Como o presento?» para ver os últimos pasos. En liña, cobre o formulario do servizo oficial e achega só o que che pida. Tras asinar e enviar, garda o xustificante.')),

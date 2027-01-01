@@ -12,6 +12,7 @@ const tramo=r=>[r.start?dataConHora(r.start,horaEvento({reg:r,tipo:'apertura'}))
 
 export function crearRadar({actual,idioma,el,button,t,icon,checks,modal,ligada,cambio}){
   const mem=memoriaRadar(),{mapa}=mem
+  const listas=new WeakMap()
   const resumen=()=>resumenRadar(actual(),mapa,idioma())
   const estado=id=>mapa.has(id)?estadoRadar(actual(),mapa.get(id),idioma()):null
   function restaurar(){
@@ -22,7 +23,11 @@ export function crearRadar({actual,idioma,el,button,t,icon,checks,modal,ligada,c
     }
     for(const s of resumen().rows){
       if(ligada(s.id))continue
-      if(s.missing||s.base.archived||s.older)checks.delete(s.id)
+      // A ficha e a conversa poden ter unha lista aberta nesta mesma lapela.
+      // Non substituír a referencia que empregan as súas caixas de verificación.
+      const flags=checks.get(s.id)
+      if(s.missing||s.base.archived||s.older)flags?.fill(false)
+      else if(flags)flags.splice(0,flags.length,...s.progress.flags)
       else checks.set(s.id,[...s.progress.flags])
     }
   }
@@ -30,8 +35,9 @@ export function crearRadar({actual,idioma,el,button,t,icon,checks,modal,ligada,c
     if((e.key!==claveRadar&&e.key!==null)||!mem.recordar)return
     const previos=[...mapa.keys()]
     if(mem.ler()){
-      for(const id of previos)if(!ligada(id))checks.delete(id)
+      for(const id of previos)if(!mapa.has(id)&&!ligada(id))checks.get(id)?.fill(false)
       restaurar()
+      for(const btn of document.querySelectorAll('[data-seguir]'))listas.get(btn)?.()
     }
     cambio(true)
   })
@@ -111,6 +117,11 @@ export function crearRadar({actual,idioma,el,button,t,icon,checks,modal,ligada,c
   function actualizar(){
     for(const btn of document.querySelectorAll('[data-seguir]'))pintar(btn)
   }
+  function botonLista(id,refrescar){
+    const b=boton(id,refrescar)
+    listas.set(b,refrescar)
+    return b
+  }
   function borrar(fn){
     confirmar(t('¿Borrar todo el radar y sus marcas?','Borrar todo o radar e as súas marcas?'),
       t('Borrar radar','Borrar radar'),()=>{
@@ -122,7 +133,7 @@ export function crearRadar({actual,idioma,el,button,t,icon,checks,modal,ligada,c
       })
   }
   const recordatorios=()=>datasRadar(resumen().rows).filter(e=>e.tipo==='recordatorio')
-  return {mem,mapa,resumen,estado,restaurar,boton,actualizar,engadir,modificar,aceptar,borrar,error,recordatorios}
+  return {mem,mapa,resumen,estado,restaurar,boton,botonLista,actualizar,engadir,modificar,aceptar,borrar,error,recordatorios}
 }
 
 export function vistaRadar({actual,lang,el,button,link,t,icon,estado,abrir,radar,verCalendario,verHistorial,check,sync}){
