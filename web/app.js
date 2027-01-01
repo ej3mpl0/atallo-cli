@@ -7,7 +7,7 @@ import { rellenar as cubrirGL } from './gl-pesca-pdf.mjs'
 import { rellenar as cubrirES } from './pesca-pdf.mjs'
 import { motor, texto, guiaURL, normal, horaMadrid, situacion, procedencia } from './motor.mjs'
 import { destinoConsulta } from './orientacion.mjs'
-import { calendario, hoxeMadrid, botonPrazos } from './calendario.mjs'
+import { calendario, hoxeMadrid, botonPrazos, filtroCalendario, rutaPrazo, lerPrazo, intervalos } from './calendario.mjs'
 import { subscricion,filtroTemas } from './subscricions.mjs'
 import { cambios } from './cambios.mjs'
 import { crearRadar,vistaRadar } from './radar-vista.mjs'
@@ -605,8 +605,7 @@ function marcarSeccion(id,ruta=areas[id]){
   }
   document.body.classList.toggle('indice',!!sections[id])
   const u=new URL(location.href)
-  if(id==='calendar'&&estadoArea.calendar.vista==='semana'&&estadoArea.calendar.tipo)
-    ruta=estadoArea.calendar.tipo==='peche'?'peches':'aperturas'
+  if(id==='calendar')ruta=rutaPrazo(estadoArea.calendar)
   if(id==='journeys'&&estadoArea.journeys.ruta)ruta=estadoArea.journeys.ruta
   if(ruta)u.searchParams.set('vista',ruta)
   else u.searchParams.delete('vista')
@@ -729,9 +728,12 @@ async function search(q, demo=false, soloFicha=false, historico=false) {
   aplicarPendiente()
   const {items:rows,question,pesca,comparando,destino}=consultaWeb(q)
   if(destino&&!historico){
-    if(destino.days)return verPeches(destino.type==='start')
+    if(destino.type){
+      estadoArea.calendar=filtroCalendario(destino)
+      return verSeccion('calendar')
+    }
     if(destino.route)return verPercorrido(destino.route)
-    if(destino.view==='calendario')estadoArea.calendar={tipo:destino.type==='start'?'apertura':destino.type==='end'?'peche':''}
+    if(destino.view==='calendario')estadoArea.calendar={}
     return verSeccion(Object.keys(areas).find(k=>areas[k]===destino.view))
   }
   if(!historico&&!demo&&!soloFicha&&pesca)return abrirChat(q)
@@ -1157,12 +1159,14 @@ function terminal() {
   const section=!view?.id&&!chat&&view?.section
   const {ruta}=estadoArea.journeys
   const cal=estadoArea.calendar
+  const {days,range}=intervalos[cal.vista]||{}
+  const tempo=days?' --dias='+days:range?' --periodo='+(range==='tomorrow'?t('manana','mana'):'este-mes'):''
   const tipo=cal.tipo==='peche'?t('cierre','peche'):cal.tipo==='apertura'?'apertura':''
   const ordes={
     aids:t('ayudas','axudas')+' --interactivo',
     journeys:percorridos.includes(ruta)?t('recorrido ','percorrido ')+ruta+' --interactivo':t('recorridos','percorridos'),
     radar:'radar',history:'cambios',
-    calendar:'calendario'+(cal.vista==='semana'?' --dias=7':'')+(tipo?' --tipo='+tipo:'')+(cal.radar?' --radar':'')
+    calendar:'calendario'+tempo+(tipo?' --tipo='+tipo:'')+(cal.radar?' --radar':'')+(cal.axudas?t(' --ayudas',' --axudas'):'')
   }
   const cmd='node atallo.mjs '+(ordes[section]||'tramitar '+id+' --abrir')+t(' --es',' --gl')
   const pre = el('pre','',cmd)
@@ -1285,7 +1289,10 @@ async function start() {
   const section=Object.keys(areas).find(k=>areas[k]===vista)
   if (section)verSeccion(section)
   else if (percorridos.includes(vista))verPercorrido(vista)
-  else if (vista==='peches'||vista==='aperturas')verPeches(vista==='aperturas')
+  else if (lerPrazo(vista)){
+    estadoArea.calendar=lerPrazo(vista)
+    verSeccion('calendar')
+  }
   else if (vista==='alugueiro')await search(t('Ayudas al alquiler','Axudas ao alugueiro'))
   else if (vista==='agentes'){
     agentes()

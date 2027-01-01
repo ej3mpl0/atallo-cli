@@ -7,6 +7,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto'
 import { rutasPublicas, calendarioPublico, rutasNovas, novasPublicas } from './web/subscricions.mjs'
+import { lerPrazo } from './web/calendario.mjs'
 
 // Lista pechada de recursos públicos do navegador, compartida co empaquetador.
 const tipos = {
@@ -92,7 +93,8 @@ export async function servir({buscar, caso=null, lang='gl', port=0, log=console.
     if (req.headers.host !== host || req.headersDistinct.host?.length !== 1)
       return fail(403, 'Host incorrecto')
     if (req.method === 'GET' || req.method === 'HEAD') {
-      const file = entrada.test(path) ? '/index.html' : path
+      const rango=/^\/(?:index\.html)?\?vista=([a-z-]+)$/.exec(path)
+      const file = entrada.test(path)||rango&&lerPrazo(rango[1]) ? '/index.html' : path
       if(rutasPublicas.has(file)||rutasNovas.has(file)){
         const novas=rutasNovas.has(file)
         const {key,lang:idioma}=novas?rutasNovas.get(file):rutasPublicas.get(file)

@@ -39,6 +39,7 @@ Para recibir actualizacións, escolle un tema no calendario e engade a ligazón 
 | Me piden un documento que falta | `Subsanar una solicitud` | Sigue el requerimiento de tu expediente y su plazo individual. Conserva el justificante. |
 | Me he quedado en paro | `Me he quedado en paro` | Emprego Galicia gestiona la demanda. El SEPE publica la información sobre prestaciones y subsidios. |
 | Quiero revisar los plazos | Botón **Cierres en 7 días** | Incluye hoy y los seis días siguientes en Madrid. Filtra por título o código y descarga la selección en `.ics`. |
+| Quiero ver solo convocatorias de ayudas | `¿Qué ayudas abren mañana?` | El calendario activa el filtro de ayudas y subvenciones. Puedes cambiar el día por los próximos 7 o 30 días o lo que queda de mes. |
 | Quiero saber qué podría solicitar | `¿Qué ayudas puedo solicitar?` | Elige ámbitos, contesta lo que sepas y abre las fuentes de las opciones que te interesen. |
 | Necesito ordenar varias gestiones | `Recorrido de nacimiento` | Selecciona los trámites, marca pasos y descarga una lista. |
 | Quiero recordar cuándo actuar | `Mi radar` | Pulsa **Seguir** junto a una ficha. En **Mi progreso** anota un recordatorio. El estado lo indicas tú. |
@@ -68,6 +69,7 @@ Abre la dirección `127.0.0.1` que muestra la terminal. Añade la ruta a continu
 | Mi radar | `/?vista=radar#es` |
 | Calendario y cambios | `/?vista=calendario#es` o `/?vista=cambios#es` |
 | Cierres en siete días | `/?vista=peches#es` |
+| Aperturas de ayudas en 30 días | `/?vista=aperturas-trinta-axudas#es` |
 | Una subsanación | `/?chat=EMENDA#es` |
 | Título de familia numerosa | `/?chat=BS423A#es` |
 

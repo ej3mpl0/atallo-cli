@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {enlacePublico,motor,normal} from '../web/motor.mjs'
 import {buscarArquivo,referencia} from '../web/arquivo.mjs'
+import {lerPrazo,filtroCalendario,rutaPrazo} from '../web/calendario.mjs'
 import {calendario,comparar,consultaPublica,detalle,lerCatalogo,lerInicial,orientar} from '../consultas.mjs'
 
 const bundled=lerCatalogo(lerInicial)
@@ -546,6 +547,59 @@ test('As preguntas de calendario abren exactamente o intervalo de Madrid e non o
     assert.equal(orientar(bundled,q,'es').view,'axudas',q)
   for(const q of ['Plazos del alquiler','¿Qué ayudas puedo solicitar para el alquiler?', 'Plazo VI482H', 'Mi expediente BS423A'])
     assert.equal(orientar(vivenda,q,'es').view,undefined,q)
+})
+test('Preguntas sobre axudas distinguen o día, a semana e o mes e conservan o filtro ao abrir a ligazón',()=>{
+  const preguntas=[
+    ['Qué ayudas cierran esta semana','peches-axudas','end',7],
+    ['Que axudas pechan en 7 días','peches-axudas','end',7],
+    ['Qué subvenciones abren hoy','aperturas-hoxe-axudas','start',1],
+    ['Que abre mañá','aperturas-mana','start','tomorrow'],
+    ['Qué vence mañana','peches-mana','end','tomorrow'],
+    ['Qué plazos vencen este mes','peches-resto','end','this_month'],
+    ['Que convocatorias abren en trinta días','aperturas-trinta','start',30],
+    ['Qué trámites cierran en los próximos treinta días','peches-trinta','end',30]
+  ]
+  for(const [q,path,type,tempo] of preguntas){
+    const r=orientar(bundled,q,'es')
+    assert.equal(r.kind,'calendar',q)
+    assert.equal(r.type,type)
+    assert.equal(r.days||r.range,tempo,q)
+    assert.equal(new URL(r.url).searchParams.get('vista'),path,q)
+    const filtro=filtroCalendario(r)
+    assert.equal(rutaPrazo(filtro),path)
+    assert.deepEqual(lerPrazo(path),filtro)
+    assert.equal(filtro.axudas,path.endsWith('-axudas'))
+  }
+  for(const path of ['peches-persoal','peches-axudas&id=VI482E','peches-semana-abc','radar'])assert.equal(lerPrazo(path),null)
+  for(const q of ['Qué ayudas puedo solicitar para la vivienda','Plazos para solicitar alquiler','Cuándo cierra VI482E'])
+    assert.notEqual(orientar(vivenda,q,'es').kind,'calendar',q)
+})
+test('Mañá comeza no seguinte día civil e só se inclúen as axudas cando se pide ese filtro',()=>{
+  const agora=new Date('2026-12-30T23:15:00Z')
+  const actual=copia([
+    convocatoria('AA111A','Convocatoria de bolsas',{start:'2026-12-31',startTime:'00:14',end:'2026-12-31'}),
+    convocatoria('BB222B','Premios',{start:'2027-01-01',end:'2027-01-10'}),
+    convocatoria('CC333C','Subvención para vivenda',{start:'2027-01-01',end:'2027-01-11'}),
+    convocatoria('DD444D','Axudas para familias',{start:'2027-01-02',end:'2027-01-11'})
+  ])
+  for(const [id,type] of [['AA111A','Ayudas/Subvenciones'],['BB222B','Carnés']])
+    actual.servizos[id]={year:'2026',pub:'1',es:{type}}
+  const listar=args=>calendario(actual,'','',args,agora).map(e=>e.reg.id)
+  assert.deepEqual(listar({range:'tomorrow'}),['BB222B','CC333C'])
+  assert.deepEqual(listar({range:'tomorrow',aidsOnly:true}),['CC333C'])
+  assert.deepEqual(listar({range:'this_month',aidsOnly:true}),['AA111A'])
+  assert.deepEqual(listar({days:1,type:'start'}),[])
+  assert.deepEqual(listar({days:3,type:'start',aidsOnly:true}),['CC333C','DD444D'])
+})
+test('Consultas cotiás abren o Radar, o cuestionario ou a orientación de desemprego axeitados',()=>{
+  for(const q of ['Quiero saber qué ayudas puedo pedir','A qué ayudas puedo acceder','¿A qué ayudas tengo derecho?',
+    'Non sei que axuda pedir','A que axudas teño dereito?'])assert.equal(orientar(bundled,q,'es').view,'axudas',q)
+  for(const q of ['Quiero seguir un trámite','Quero seguir unha axuda','Mis recordatorios','Os meus recordatorios',
+    'Quiero añadir una ayuda a mi radar'])assert.equal(orientar(bundled,q,'es').view,'radar',q)
+  for(const q of ['No tengo trabajo','Non teño traballo','Se me ha acabado el contrato de trabajo','Rematoume o contrato de traballo'])
+    assert.deepEqual(ids(orientar(bundled,q,'es').items),['CITAEMPREGO','RENOVARDEMANDA','SEPE'],q)
+  assert.equal(orientar(bundled,'Qué trámites hay que hacer cuando nace un bebé','es').route,'nacemento')
+  assert.equal(orientar(bundled,'Quiero seguir mi expediente BS423A','es').id,'EXPEDIENTES')
 })
 test('O buscador filtra os requisitos de idade e contrato só nas edicións comprobadas',()=>{
   for(const [q,lang] of [['Tengo 38 años y alquilo una habitación','es'],['Teño 16 anos e quero alugar un cuarto','gl']]){

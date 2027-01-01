@@ -21,6 +21,8 @@ const query={...string,minLength:1,maxLength:200,
 const month={...string,pattern:/^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$/.source,description:'Calendar month in YYYY-MM.'}
 const days={...integer,minimum:1,maximum:366,description:'Upcoming Madrid calendar days including today. Omit month.'}
 const type={...string,enum:['start','end'],description:'Only openings (start) or closings (end). Omit for both.'}
+const range={...string,enum:['tomorrow','this_month'],description:'Tomorrow or the remainder of this Madrid month. Omit days and month.'}
+const aidsOnly={...boolean,description:'Only grants and subsidies in the public catalogue.'}
 const limit={...integer,minimum:1,maximum:20,default:5}
 const offset={...integer,minimum:0,maximum:100000,default:0}
 const filters={query,limit,offset}
@@ -40,7 +42,7 @@ const route={official:boolean,officialTitle:string,summary:string,steps:list(str
 const option={...link,official:boolean,period:string,deadlineStatus,summary:nullable,reviewedOn:nullable}
 const guide=object({...details,...route,kind:{...string,enum:['clarify','procedure','shortcut','archived','calendar','explore','not_found']},
   view:string,route:{...string,enum:['vivenda','nacemento','desemprego','dependencia']},
-  days,type,events:{...list(object({...link,date:string,time:nullable,type,unconfirmed:boolean},
+  days,range,aidsOnly,type,events:{...list(object({...link,date:string,time:nullable,type,unconfirmed:boolean},
     [...Object.keys(link),'date','time','type'])),maxItems:10},
   question:string,total:integer,status:string,year:string,pub:string,
   items:{...list(object({...option,archived:boolean},Object.keys(option))),minItems:1,maxItems:6}},
@@ -76,9 +78,9 @@ export const tools=[
     {code},['code'],object({...details,...route},Object.keys(details))),
   tool('atallo_prepare','Get a blank checklist for a current entry. PR004A includes an empty letter template. No personal fields or submission.',
     {code},['code'],object({...details,...route,text:string})),
-  tool('atallo_calendar','List published openings and closings in Madrid time. Use days for upcoming dates OR month for a full month. Filter by event type, code or title.',
-    {...filters,month,days,type},[],pageSchema({date:string,time:nullable,type},{},{archived:boolean,unconfirmed:boolean}),
-    {not:{required:['month','days']}}),
+  tool('atallo_calendar','List published openings and closings in Madrid time. Choose days, a relative period or a full month. Filter by grants, event type, code or title.',
+    {...filters,month,days,range,type,aidsOnly},[],pageSchema({date:string,time:nullable,type},{},{archived:boolean,unconfirmed:boolean}),
+    {not:{anyOf:[{required:['month','days']},{required:['range','days']},{required:['range','month']}]}}),
   tool('atallo_changes','List individual additions, removals and revisions detected locally, optionally by code or title. A removal does not confirm closure.',
     {...filters,codes:{...codes,minItems:1,maxItems:100,description:'One to 100 distinct public procedure codes.'},
       since:{...string,pattern:'^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$',description:'First Madrid day, YYYY-MM-DD.'}},
@@ -99,6 +101,8 @@ function validate({properties,required},args){
     if(value===undefined&&!required.includes(key))continue
     if(rule.type==='array'){
       if(!(rule.minItems===1?seleccionValida(value):codigosValidos(value)))return rule.description
+    }else if(rule.type==='boolean'){
+      if(typeof value!=='boolean')return key+' must be true or false.'
     }else if(rule.type==='integer'){
       if(!Number.isInteger(value)||value<rule.minimum||value>rule.maximum)
         return key+' must be an integer from '+rule.minimum+' to '+rule.maximum+'.'
@@ -109,7 +113,7 @@ function validate({properties,required},args){
   }
   if(args.query!==undefined&&!consultaPublica(args.query))
     return 'Use public keywords or a procedure code without personal data.'
-  if(args.month&&args.days)return 'Choose either month or days, not both.'
+  if([args.month,args.days,args.range].filter(Boolean).length>1)return 'Choose month, days or range.'
   if(args.since&&!inicioValido(args.since))return 'Invalid date. Use YYYY-MM-DD.'
 }
 

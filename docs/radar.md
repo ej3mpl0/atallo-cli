@@ -41,6 +41,8 @@ En **Mi progreso**, elige el estado, marca pasos y añade un recordatorio si con
 
 ## Calendario y novedades
 
+Escribe «¿Qué ayudas cierran esta semana?» o «Que axudas abren mañá?». El filtro **Solo ayudas y subvenciones** usa el tipo publicado del trámite. Si falta el tipo, busca una mención de ayuda o subvención en el título. Puedes combinarlo con un tema y con **Solo mi radar**. La semana incluye hoy y los seis días siguientes. **Hasta fin de mes** empieza en el momento de la consulta. **Mes completo** también muestra las fechas ya pasadas.
+
 | Necesidad | Opción |
 | --- | --- |
 | Llevar mis fechas al móvil | En **Calendario**, activa **Solo mi radar**, elige el período y descarga `.ics`. Puedes añadir una alarma de 1, 3 o 7 días. La aplicación que importa el archivo decide cómo muestra los avisos. Repite la descarga si cambia el plazo. |

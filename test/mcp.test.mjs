@@ -167,6 +167,8 @@ test('Protocol failures stay separate from tool errors and do not echo private i
     ['prepare',{code:'PR004A',fields:['secret']}],['prepare',{code:'PR004A',submit:true}],
     ['calendar',{month:'0000-01'}],['calendar',{month:'2026-13'}],['calendar',{month:202601}],
     ['calendar',{days:7,month:'2027-01'}],['calendar',{days:0}],['calendar',{days:367}],['calendar',{days:1.5}],
+    ['calendar',{days:7,range:'tomorrow'}],['calendar',{month:'2027-01',range:'this_month'}],
+    ['calendar',{aidsOnly:'true'}],['calendar',{range:'invalid'}],
     ['calendar',{type:'other'}],['guide',{}],['guide',{query:'12345678X'}],['guide',{query:'foo',submit:true}],
     ['compare',{}],['compare',{codes:[]}],['compare',{codes:'PR212A PR212D'}],['compare',{codes:['PR212A']}],
     ['compare',{codes:['PE405A','pe405a']}],['compare',{codes:['ALQUILER','VI482E']}],
@@ -293,6 +295,18 @@ test('Guide links keep private plans in the app and dates agree with the public 
   assert.equal(guide.days,7)
   assert.equal(guide.total,calendar.total)
   assert.deepEqual(guide.events,calendar.items)
+})
+
+test('The guide, CLI and calendar expose the same grants and relative dates',()=>{
+  for(const [query,range,valor] of [['Qué ayudas abren mañana','tomorrow','manana'],['Qué subvenciones abren este mes','this_month','este-mes']]){
+    const [guide,calendar]=run([call(1,'guide',{query,lang:'es'}),
+      call(2,'calendar',{range,aidsOnly:true,lang:'es',type:'start',limit:10})]).map(data)
+    assert.equal(guide.range,range)
+    assert.equal(guide.aidsOnly,true)
+    assert.equal(guide.total,calendar.total)
+    assert.deepEqual(guide.events,calendar.items)
+    assert.deepEqual(calendar.items,cli('calendario','--tipo=apertura','--periodo='+valor,'--ayudas','--es').items)
+  }
 })
 
 test('Change filters are inclusive and signal a gap before the available history',()=>{

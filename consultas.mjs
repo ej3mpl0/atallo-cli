@@ -7,7 +7,7 @@ import {conDocumentos} from './web/documentos.mjs'
 import {arquivo,fichaArquivo,datasArquivo,referencia} from './web/arquivo.mjs'
 import {destinoConsulta} from './web/orientacion.mjs'
 import {filtroTitulo,tituloBuscable} from './web/lingua.mjs'
-import {prazos,hoxeMadrid,horaEvento,axendaDatas,proximosDias} from './web/calendario.mjs'
+import {prazos,hoxeMadrid,horaEvento,axendaDatas,proximasFiltradas,eAxuda,filtroCalendario,rutaPrazo} from './web/calendario.mjs'
 
 const datos = new Set(['catalogo','servizos','documentos','cambios'])
 
@@ -60,21 +60,21 @@ export function lerCatalogo(read=lerDatos,data=read('catalogo')){
     servizos:conDocumentos(servizos,documentos),publicos:{catalogo:data,servizos,documentos,cambios}}
 }
 
-export function calendario({data,anteriores},mes='',query='',{days,type,filter,reminders=[]}={},agora=new Date()){
+export function calendario({data,anteriores,servizos},mes='',query='',{days,range,type,aidsOnly,filter,reminders=[]}={},agora=new Date()){
   const hoy=hoxeMadrid(agora),hora=horaMadrid(agora)
   const previas=mes&&mes<=hoy.slice(0,7)?datasArquivo(anteriores(),mes,hoy,hora):[]
   const records=[...data.items,...previas]
-  const {datas}=prazos(filter?records.filter(filter):records,hoy,query,hora)
+  const visible=r=>(!filter||filter(r))&&(!aidsOnly||eAxuda(r,servizos))
+  const {datas}=prazos(records.filter(visible),hoy,query,hora)
   if(reminders.length){
     const coincide=filtroTitulo(query)
-    datas.push(...reminders.filter(e=>e.tipo==='recordatorio'&&(!filter||filter(e.reg))&&coincide(tituloBuscable(e.reg))))
+    datas.push(...reminders.filter(e=>e.tipo==='recordatorio'&&visible(e.reg)&&coincide(tituloBuscable(e.reg))))
     datas.sort((a,b)=>a.dia.localeCompare(b.dia)||horaEvento(a).localeCompare(horaEvento(b)))
   }
   const tipo=type==='start'?'apertura':type==='end'?'peche':type==='reminder'?'recordatorio':''
   const agenda=axendaDatas(datas,{mes,tipo},hoy,hora)
   if(mes)return agenda.mes
-  if(!days)return agenda.proximas
-  return proximosDias(agenda.proximas,hoy,days)
+  return proximasFiltradas(agenda.proximas,hoy,{days,range})
 }
 
 export function evento({dia,tipo,reg},ficha,lang){
@@ -125,7 +125,8 @@ export function detalle(actual,f){
 export function orientar(actual,q,lang){
   const destino=destinoConsulta(q,lang)
   if(destino){
-    const url='https://atallo-cli.vercel.app/?vista='+(destino.route||destino.view)+(lang==='es'?'#es':'')
+    const vista=destino.type?rutaPrazo(filtroCalendario(destino)):destino.route||destino.view
+    const url='https://atallo-cli.vercel.app/?vista='+vista+(lang==='es'?'#es':'')
     if(['peches','aperturas','calendario'].includes(destino.view)){
       const lista=calendario(actual,'','',destino)
       return {kind:'calendar',...destino,url,total:lista.length,

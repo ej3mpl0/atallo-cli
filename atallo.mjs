@@ -40,6 +40,7 @@ node atallo.mjs web                         Serve a web e a API en 127.0.0.1
 node atallo.mjs catalogo                    Amosa os códigos da Xunta
 node atallo.mjs calendario [AAAA-MM]        Aperturas e peches. --ics para exportar
 node atallo.mjs calendario --dias=7 --tipo=peche --buscar=vivenda
+node atallo.mjs calendario --periodo=mana --axudas   Mañá ou --periodo=este-mes
 node atallo.mjs calendario --tema=vivenda --ics --alarma=3
 node atallo.mjs calendario --radar          Prazos e recordatorios que gardaches
 node atallo.mjs cambios                     Altas, baixas e revisións detectadas
@@ -75,6 +76,7 @@ node atallo.mjs web                         Sirve la web y API en 127.0.0.1
 node atallo.mjs catalogo                    Lista los códigos de la Xunta
 node atallo.mjs calendario [AAAA-MM]        Aperturas y cierres. --ics para exportar
 node atallo.mjs calendario --dias=7 --tipo=cierre --buscar=vivienda
+node atallo.mjs calendario --periodo=manana --ayudas --es   Mañana o --periodo=este-mes
 node atallo.mjs calendario --tema=vivienda --ics --alarma=3 --es
 node atallo.mjs calendario --radar --es     Plazos y recordatorios guardados
 node atallo.mjs cambios                     Altas, bajas y revisiones detectadas
@@ -159,7 +161,9 @@ async function main(){
       if(r.kind==='calendar'){
         for(const i of r.events)output(i.date+(i.time?' '+i.time:'')+' · '+(i.type==='start'?'Apertura':t('Cierre','Peche'))+' · '+i.id+' · '+i.title+(i.unconfirmed?t(' · Confirmar en la sede',' · Confirmar na sede'):''))
         if(!r.total)output(t('No hay fechas publicadas para este período.','Non hai datas publicadas para este período.'))
-        output('node atallo.mjs calendario'+(r.days?' --dias='+r.days:'')+(r.type?' --tipo='+(r.type==='end'?t('cierre','peche'):'apertura'):'')+(gl?'':' --es'))
+        const tempo=r.days?' --dias='+r.days:r.range?' --periodo='+(r.range==='tomorrow'?t('manana','mana'):'este-mes'):''
+        output('node atallo.mjs calendario'+tempo+(r.type?' --tipo='+(r.type==='end'?t('cierre','peche'):'apertura'):'')+
+          (r.aidsOnly?t(' --ayudas',' --axudas'):'')+(gl?'':' --es'))
       }
     }else if(r.kind==='clarify'){
       output(r.question)
@@ -220,6 +224,10 @@ async function main(){
   if(command==='calendario'){
     if(q&&!/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(q))throw Error(t('Usa AAAA-MM para indicar el mes.','Usa AAAA-MM para indicar o mes.'))
     const dias=option('dias'),tipo=option('tipo'),filtro=option('buscar')
+    const rango=option('periodo'),aidsOnly=args.includes('--axudas')||args.includes('--ayudas')
+    if(args.includes('--periodo')||rango!==undefined&&(q||dias!==undefined||!['manana','mana','mañana','mañá','este-mes'].includes(rango)))
+      throw Error(t('Elige mes, --dias, --periodo=manana o --periodo=este-mes.','Escolle mes, --dias, --periodo=mana ou --periodo=este-mes.'))
+    const range=rango==='este-mes'?'this_month':rango?'tomorrow':undefined
     const persoal=args.includes('--radar'),ics=args.includes('--ics'),alarma=option('alarma')
     const tema=new Map([['vivienda','vivenda'],['empleo','emprego']]).get(option('tema'))??option('tema')??'todo'
     if(args.includes('--tema')||!areasPublicas.includes(tema))
@@ -246,7 +254,7 @@ async function main(){
     }
     const type=tipo&&(tipo==='apertura'?'start':tipo==='recordatorio'?'reminder':'end')
     const filter=r=>(!persoal||mapa.has(r.id))&&doTema(r,tema)
-    const eventos=calendario(actual,q,filtro,{days:Number(dias),type,filter,reminders},agora)
+    const eventos=calendario(actual,q,filtro,{days:Number(dias),range,type,aidsOnly,filter,reminders},agora)
     if(ics)return process.stdout.write(icalendar(eventos,lang,agora,{alarm:Number(alarma),name:persoal?'Atallo Radar':undefined}))
     const items=eventos.slice(0,limit).map(e=>evento(e,ficha,lang))
     if(json)return print({date:data.date,...contexto(actual,lang),total:eventos.length,items})

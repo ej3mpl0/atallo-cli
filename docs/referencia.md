@@ -56,6 +56,8 @@ El servidor [MCP](https://modelcontextprotocol.io/) usa la entrada y salida est�
 
 `lang` acepta `gl`, el valor predeterminado, y `es`. Las consultas de búsqueda, calendario, cambios y archivo aceptan `limit` de 1 a 20, con 5 por defecto, y `offset` desde 0. Comprueba `total` antes de dar una lista por completa. Para el calendario escoge `month` (`AAAA-MM`) o `days` (1 a 366, incluido hoy). Puedes filtrar por apertura (`start`) o cierre (`end`).
 
+También puedes usar `range` en lugar de `days` o `month`. `tomorrow` consulta el día siguiente en Madrid y `this_month` abarca desde ahora hasta el final del mes actual. `aidsOnly: true` limita el calendario a ayudas y subvenciones. Por ejemplo, `{"range":"tomorrow","aidsOnly":true,"type":"start","lang":"es"}`.
+
 ### Cómo interpretar una consulta
 
 `atallo_guide` y `node atallo.mjs orientar … --json` devuelven el mismo campo `kind`.
@@ -106,6 +108,8 @@ node atallo.mjs calendario 2027-01 --tipo=apertura --buscar=alquiler --es --json
 node atallo.mjs calendario 2026-12 --es --json
 node atallo.mjs calendario --es --ics > fechas.ics
 node atallo.mjs calendario --tema=vivienda --dias=30 --ics --alarma=3 --es > vivienda.ics
+node atallo.mjs calendario --periodo=manana --tipo=apertura --ayudas --es
+node atallo.mjs calendario --periodo=este-mes --tipo=peche --axudas
 node atallo.mjs calendario --radar --tipo=recordatorio --es --json
 node atallo.mjs cambios --es --json
 node atallo.mjs cambios --codigos=VI406M,BS427A --desde=2026-12-27 --es --json

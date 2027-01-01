@@ -84,6 +84,9 @@ test('La vista local usa la revisión vigente y comparte las actualizaciones man
   }
   assert.equal((await fetch(origin+'/.atallo/catalogo.json')).status,404)
   assert.equal((await fetch(origin+'/?vista=privado')).status,404)
+  for(const vista of ['aperturas-mana','peches-hoxe-axudas','peches-trinta','peches-axudas','aperturas-resto'])
+    assert.equal((await fetch(origin+'/?vista='+vista)).status,200)
+  assert.equal((await fetch(origin+'/?vista=peches-axudas&dato=1')).status,404)
   for(const ruta of ['sincronizacion','actualizar']){
     assert.equal((await post(ruta,{q:'no aceptado'})).status,400)
     assert.equal((await post(ruta,{},'',{origin:'https://example.org'})).status,403)

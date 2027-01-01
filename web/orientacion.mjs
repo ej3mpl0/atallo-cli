@@ -5,11 +5,14 @@ import {normal,aluguer,axuda} from './lingua.mjs'
 // expediente persoal deben seguir o mesmo camiño que as demais consultas.
 export function destinoConsulta(q,lang='gl'){
   const t=(es,gl)=>lang==='es'?es:gl
-  const texto=normal(q).replace(/^(?:(?:quiero|quero|necesito|preciso|podo|puedo) )?(?:(?:ver|abrir|buscar|consultar|mostrame|ensename|muestrame|amosame) )?(?:el |o |los |os |las |as )?/,'')
+  const texto=normal(q).replace(/^(?:(?:quiero|quero|necesito|preciso|podo|puedo|gustariame|me gustaria) )?(?:(?:ver|saber|abrir|buscar|consultar|mostrame|ensename|muestrame|amosame) )?(?:el |o |los |os |las |as )?/,'')
   if(!texto||/\b[a-z]{2}\d{3}[a-z]\b/.test(texto))return
   const destino=(view,title,params={})=>({view,title,...params})
-  if(/^(?:mi radar|o meu radar|meu radar|atallo radar|radar|mi seguimiento|meu seguimento|mis tramites guardados|meus tramites gardados|(?:hacer |facer )?seguim(?:ie|e)nto(?: de tramites)?)$/.test(texto))
+  if(/^(?:mi radar|meu radar|atallo radar|radar|mi seguimiento|meu seguimento|mis tramites guardados|meus tramites gardados|(?:mis|meus) recordatorios|(?:hacer |facer )?seguim(?:ie|e)nto(?: de tramites)?)$/.test(texto)||
+     /^(?:como )?(?:(?:puedo|podo) )?(?:seguir|anadir|engadir|gardar|guardar) (?:un |una |unha )?(?:tramites?|axudas?|ayudas?|convocatorias?)(?: (?:a mi|al|ao|ao meu|en mi|no meu) radar)?$/.test(texto))
     return destino('radar',t('Mi radar','O meu radar'))
+  if(/^(?:(?:a )?(?:que|cuales|cales) (?:ayudas|axudas|subvenciones|subvencions) (?:(?:puedo|podo) acceder|(?:tengo|teno) (?:derecho|dereito))|(?:no se|non sei) que (?:ayudas?|axudas?) (?:solicitar|pedir))(?: en galicia)?$/.test(texto))
+    return destino('axudas',t('¿Qué ayudas puedo solicitar?','Que axudas podo solicitar?'))
   if(/^(?:hay|hai) (?:alguna |algunha )?(?:ayudas?|axudas?) (?:para (?:mi|min)|que (?:pueda|poida) (?:solicitar|pedir))$/.test(texto))
     return destino('axudas',t('¿Qué ayudas puedo solicitar?','Que axudas podo solicitar?'))
   if(/^(?:(?:a )?(?:que|cuales|cales) (?:ayudas|axudas|subvenciones|subvencions) (?:(?:puedo|podo) (?:solicitar|pedir|optar|recibir)|(?:me )?corresponden|(?:hay|hai)(?: para (?:mi|min))?)|(?:buscador|asistente) de (?:ayudas|axudas)|(?:ayudas|axudas) para (?:mi|min))(?: en galicia)?$/.test(texto))
@@ -23,16 +26,25 @@ export function destinoConsulta(q,lang='gl'){
       percorrido[1].startsWith('des')?['desemprego',t('Desempleo','Desemprego')]:['dependencia','Dependencia']
     return destino('percorridos',t('Recorrido guiado','Percorrido guiado')+' · '+name,{route})
   }
-  if(/^(?:historial de cambios|cambios|novidades|novedades)(?: (?:del|do) catalogo)?$/.test(texto))
+  if(/^(?:(?:que )?(?:tramites|xestions|gestiones) (?:hay que hacer|hai que facer|tengo que hacer|teno que facer)|que (?:hacer|facer)) (?:cuando nace|cando nace|tras el nacimiento de|despois do nacemento de) (?:un |una |unha |mi |o meu |a mina )?(?:bebe|hij[oa]|fill[oa])$/.test(texto))
+    return destino('percorridos',t('Recorrido guiado · Nacimiento','Percorrido guiado · Nacemento'),{route:'nacemento'})
+  if(/^(?:historial de cambios|cambios|(?:ultimas )?(?:novidades|novedades)|que (?:ha cambiado|cambiou))(?: (?:del|do|en el|no) catalogo)?$/.test(texto))
     return destino('cambios',t('Cambios en la guía','Cambios na guía'))
   if(/^(?:calendario|agenda|axenda)(?: de (?:tramites|plazos|prazos))?$/.test(texto))
     return destino('calendario',t('Calendario de plazos','Calendario de prazos'))
-  const prazo=/^(?:(?:que |cales |cuales )?(?:(?:plazos|prazos|convocatorias|tramites) )?(?:(?:proximos|proximas) )?)(cierres?|peches?|cierran|pechan|vencen|rematan|terminan|caducan|abren|aperturas?)(?: de (?:plazos|prazos|convocatorias|tramites))?(?: (esta semana|(?:en |nos |en los |en os |dentro de |durante los |durante os )?(?:(?:proximos|vindeiros) )?(?:7|siete|sete) dias))?$/.exec(texto)
+  const prazo=/^(?:que |cales |cuales )?(?:(?:plazos|prazos|convocatorias|tramites|ayudas|axudas|subvenciones|subvencions) )?(?:proximos |proximas |se )?(cierres?|peches?|cierran?|pechan?|vencen?|rematan?|terminan?|caducan?|abren?|aperturas?)(?: de (?:plazos|prazos|convocatorias|tramites|ayudas|axudas|subvenciones|subvencions))?(?: (hoy|hoxe|manana|mana|esta semana|este mes|(?:en |nos |en los |en os |dentro de |durante los |durante os )?(?:proximos |vindeiros )?(?:7|siete|sete|30|treinta|trinta) dias))?$/.exec(texto)
   if(!prazo)return
-  const type=/^(?:apertura|abren)/.test(prazo[1])?'start':'end'
-  const title=type==='start'?'Aperturas':t('Cierres','Peches')
-  if(prazo[2])return destino(type==='end'?'peches':'aperturas',title+' en 7 días',{type,days:7})
-  return destino('calendario',title,{type})
+  const type=/^(?:apertura|abre)/.test(prazo[1])?'start':'end'
+  const aidsOnly=/\b(?:ayudas|axudas|subvenciones|subvencions)\b/.test(texto)
+  const title=(type==='start'?'Aperturas':t('Cierres','Peches'))+(aidsOnly?t(' de ayudas',' de axudas'):'')
+  const filtros=aidsOnly?{type,aidsOnly}:{type}
+  const cando=prazo[2]
+  if(!cando)return destino('calendario',title,filtros)
+  if(cando==='hoy'||cando==='hoxe')return destino('calendario',title+t(' hoy',' hoxe'),{...filtros,days:1})
+  if(cando==='manana'||cando==='mana')return destino('calendario',title+t(' mañana',' mañá'),{...filtros,range:'tomorrow'})
+  if(cando==='este mes')return destino('calendario',title+t(' hasta fin de mes',' ata fin de mes'),{...filtros,range:'this_month'})
+  if(/\b(?:30|treinta|trinta)\b/.test(cando))return destino('calendario',title+' en 30 días',{...filtros,days:30})
+  return destino(type==='end'?'peches':'aperturas',title+' en 7 días',{...filtros,days:7})
 }
 
 // Conservar a intención ao engadir un código coñecido. A mera mención
@@ -196,7 +208,8 @@ export function consultaGuiada(texto,lang,ficha,registros,accion=accionExpedient
         'Queres recuperar a clave ou revisar a alta e a renovación de Chave365?'),['RECUPERARCHAVE','PR001A'])
   }
   if(/\b(?:tarjeta|tarxeta) sanitaria europea\b/.test(texto))return {items:[]}
-  const senEmprego=/\b(?:(?:perdi|perdin|he perdido) (?:el |mi |o |o meu )?|sin |sen )(?:trabajo|traballo|empleo|emprego)\b/.test(texto)
+  const senEmprego=/\b(?:(?:perdi|perdin|he perdido) (?:el |mi |o |o meu )?|sin |sen |no tengo |non teno )(?:trabajo|traballo|empleo|emprego)\b/.test(texto)||
+    /\b(?:se me (?:ha )?(?:acabado|acabo|terminado|termino)|rematoume|acaboume) (?:el|o|mi|o meu) contrato (?:de trabajo|de traballo|laboral)\b/.test(texto)
   if((senEmprego||/\b(?:paro|desemprego|desempleo|desempregad[ao]|desemplead[ao]|me (?:acaban de despedir|despidieron|despediron|han despedido)|demanda de (?:empleo|emprego)|darde)\b/.test(texto))&&
     !aluguer.test(texto)&&!/\b(?:pesque\w*|actividad(?:e)?|sector|agrari\w*|autonom\w*|empresas?|contrata\w*)\b/.test(texto)){
     const renovacion=/\b(?:sellar|selar|fichar|renov\w*|renuev\w*|darde)\b/.test(texto)
