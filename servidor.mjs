@@ -6,6 +6,7 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto'
+import { rutasPublicas, calendarioPublico } from './web/subscricions.mjs'
 
 // Lista pechada de recursos públicos do navegador, compartida co empaquetador.
 const tipos = {
@@ -16,9 +17,9 @@ const tipos = {
     'simulacion.mjs', 'modelo.mjs', 'modelo-core.mjs', 'modelo-worker.mjs', 'pdf-lib.mjs',
     'documentos.mjs','calendario.mjs','cambios.mjs','arquivo.mjs','publicacion.mjs','impresos.mjs','impreso-editor.mjs',
     'impreso-worker.mjs','impreso-core.mjs','impreso-campos.mjs','impreso-paxina.mjs',
-    'pdf.min.mjs','pdf.worker.min.mjs','revision.mjs'
+    'pdf.min.mjs','pdf.worker.min.mjs','revision.mjs','radar.mjs','radar-vista.mjs','subscricions.mjs'
   ],
-  'text/css; charset=utf-8': ['estilo.css', 'conversa.css', 'perfil.css','calendario.css','cambios.css','catalogo.css','impreso.css'],
+  'text/css; charset=utf-8': ['estilo.css', 'conversa.css', 'perfil.css','calendario.css','cambios.css','catalogo.css','impreso.css','radar.css'],
   'application/json; charset=utf-8': ['catalogo.json', 'guias.json', 'servizos.json','cambios.json','documentos.json','arquivo.json'],
   'application/octet-stream': [
     'pesca-base.bin', 'rio-base.bin', 'gl-pesca-base.bin', 'gl-rio-base.bin', 'pe405a-demo.bin'
@@ -91,6 +92,14 @@ export async function servir({buscar, caso=null, lang='gl', port=0, log=console.
       return fail(403, 'Host incorrecto')
     if (req.method === 'GET' || req.method === 'HEAD') {
       const file = entrada.test(path) ? '/index.html' : path
+      if(rutasPublicas.has(file)){
+        const {key,lang:idioma}=rutasPublicas.get(file)
+        const ler=async nome=>JSON.parse(await readFile(new URL('./web/'+nome+'.json',import.meta.url),'utf8'))
+        const {catalogo,cambios}=publicos?publicos():{catalogo:await ler('catalogo'),cambios:await ler('cambios')}
+        const data=Buffer.from(calendarioPublico(catalogo,cambios,key,idioma))
+        res.writeHead(200,{'Content-Type':'text/calendar; charset=utf-8','Content-Length':data.length})
+        return res.end(req.method==='HEAD'?undefined:data)
+      }
       if (!files.has(file)) return fail(404, t('Recurso desconocido','Recurso descoñecido'))
       const dato=/^\/(catalogo|servizos|documentos|cambios)\.json$/.exec(file)?.[1]
       let data = dato&&publicos ? Buffer.from(JSON.stringify(publicos()[dato])) :

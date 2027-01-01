@@ -2,9 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "",
+  "buildCommand": "node scripts/calendarios.mjs",
   "outputDirectory": "web",
   "headers": [
+    {
+      "source": "/axenda/:file",
+      "headers": [
+        { "key": "Content-Type", "value": "text/calendar; charset=utf-8" }
+      ]
+    },
     {
       "source": "/descargas/:version/:file",
       "headers": [

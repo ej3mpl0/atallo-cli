@@ -9,7 +9,7 @@ import * as rioPDF from './rio-pdf.mjs'
 
 const guia='https://ficheiros-web.xunta.gal/sede/procedementos/PE405A/SIPMAR-guia-rapida-cas.pdf'
 
-export function conversacion({el,button,link,t,icon,result,ficha,home,detail,query,perfil,avisoPDF,canal,impresos,volverLista,copiarGuia}) {
+export function conversacion({el,button,link,t,icon,result,ficha,home,detail,query,perfil,avisoPDF,canal,impresos,volverLista,copiarGuia,seguir}) {
   const d=entender(query)
   const personal={}, borrador={}, completado=new Set()
   let editar='',url='',pendiente=false,turno=0,terminado=false,demo=false,errorPDF=false
@@ -375,7 +375,8 @@ export function conversacion({el,button,link,t,icon,result,ficha,home,detail,que
     const previas=lista.slice(0,actual?lista.indexOf(actual):lista.length).filter(contestada)
     const fuera=!editar&&((rio()&&d.perfil==='otro')||(!rio()&&d.agua&&d.tipo&&d.tipo!=='superficie'))
     const menor=!editar&&d.agua==='mar'&&d.edad<16&&d.tipo
-    const titulo=el('div','chatTop',el('span','chatTopic',icon('fish',21),t('Licencia de pesca','Licenza de pesca')),volver())
+    const titulo=el('div','chatTop',el('span','chatTopic',icon('fish',21),t('Licencia de pesca','Licenza de pesca')),
+      !demo&&d.agua?seguir?.(id()):null,volver())
     const chat=el('article','chatThread',titulo)
     if(volverLista)chat.append(button(t('Volver a resultados','Volver aos resultados'),volverLista,'textLink','list'))
     if(!terminado&&actual&&!menor&&!fuera){

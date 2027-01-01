@@ -131,7 +131,7 @@ export function copiarCampos({el,button,t},campos){
   return seccion
 }
 
-export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result,query,home,detail,back,perfil,check,sync,avisoPDF,buscar,impresos,copiarGuia}){
+export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result,query,home,detail,back,perfil,check,sync,avisoPDF,buscar,impresos,copiarGuia,seguir}){
   let fase='portada',texto='',url='',seq=0,limparEditor,langPDF='',aviso='',busy=false
   const entrada={}, activas=new Set()
   let usouPerfil=false
@@ -387,7 +387,7 @@ export function conversaTramite({id,ficha,reg,extra,el,button,link,t,icon,result
     if(fase==='modelo')soltar()
     const chat=el('article','chatThread tramite')
     const top=el('div','chatTop',el('span','chatTopic',icon('file',19),f.official?f.id:t('Orientación','Orientación')),
-      button(t('Borrar y salir','Borrar e saír'),home,'textLink','close'))
+      seguir?.(id),button(t('Salir del chat','Saír da conversa'),home,'textLink','close'))
     const primeiraMensaxe=query&&!([id,f.title].map(normal).includes(normal(query)))&&query.length<140?query:''
     const anteriorBtn=back?button(t('Volver a resultados','Volver aos resultados'),back,'textLink','list'):null
     chat.append(top)

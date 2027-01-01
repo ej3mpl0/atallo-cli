@@ -8,7 +8,11 @@ import { rellenar as cubrirES } from './pesca-pdf.mjs'
 import { motor, texto, guiaURL, normal, horaMadrid, situacion } from './motor.mjs'
 import { destinoConsulta } from './orientacion.mjs'
 import { calendario, hoxeMadrid, botonPrazos } from './calendario.mjs'
+import { subscricion } from './subscricions.mjs'
 import { cambios } from './cambios.mjs'
+import { crearRadar,vistaRadar } from './radar-vista.mjs'
+import { fichaRadar } from './radar.mjs'
+import { captura,compararCopias,motivos } from './revision.mjs'
 import { arquivo, buscarArquivo, fichaArquivo, referencia } from './arquivo.mjs'
 import { conDocumentos, idModelo } from './documentos.mjs'
 import { crearImpresos } from './impresos.mjs'
@@ -35,6 +39,8 @@ const paths = {
   back:'M20 12H4m7-7-7 7 7 7',
   chat:'M20 4H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3v3l5-3h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2ZM7 10h10M7 14h6',
   up:'M12 20V4m-7 7 7-7 7 7',
+  plus:'M5 12h14M12 5v14',
+  radar:'M21 12a9 9 0 1 1-9-9m4.5 9a4.5 4.5 0 1 1-4.5-4.5M12 12l8-8M12 12h.01',
   next:'M4 12h16m-7-7 7 7-7 7',
   search:'M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0Zm-2.2 5.3L21 21',
   catalog:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -113,10 +119,20 @@ small.addEventListener('change',placeholder)
 let engine, data, servizos, rexistros, session, view = null, pending = Promise.resolve()
 let historial, anteriores=[], syncState, updating=false, syncTimer, franxa, newData, copia
 let seguinteConsulta=0
-const sections={calendar:calendario,history:cambios}
-const areas={calendar:'calendario',history:'cambios'}
-const estadoArea={calendar:{},history:{}}
+const sections={calendar:calendario,history:cambios,radar:vistaRadar}
+const areas={calendar:'calendario',history:'cambios',radar:'radar'}
+const estadoArea={calendar:{},history:{},radar:{}}
 const checks = new Map()
+const contextoActual=()=>({data,engine,registros:rexistros,servizos,anteriores:()=>anteriores,publicos:{cambios:historial}})
+const check=(id,n)=>{
+  if(checks.get(id)?.length!==n)checks.set(id,Array(n).fill(false))
+  return checks.get(id)
+}
+const radar=crearRadar({actual:contextoActual,idioma:()=>lang,el,button,t,icon,checks,modal,ligada:id=>session?.id===id,
+  cambio:externo=>{
+    pintarRadar()
+    if(externo&&view?.section&&!view.id)render(false)
+  }})
 const perfil=crearPerfil({el,button,icon,t,modal})
 const impresos=crearImpresos({el,button,link,t,icon,local:()=>loopback&&syncState?.status!=='idle',
   registro:id=>rexistros.get(id)})
@@ -145,6 +161,7 @@ function prazosActuais(catalog){
 }
 function instalar(datos){
   const {catalog,guides,extras,docs,log,indice}=datos
+  const anterioresPasos=new Map([...checks.keys()].filter(id=>id!==session?.id).map(id=>[id,fichaRadar(contextoActual(),id)]))
   const siguiente=motor(catalog,guides,(id,idioma)=>referencia(anteriores,id,idioma))
   copia=datos
   data=catalog
@@ -153,6 +170,11 @@ function instalar(datos){
   historial=log
   anteriores=arquivo(catalog,log,indice)
   rexistros=new Map(catalog.items.map(r=>[r.id,r]))
+  for(const [id,prev] of anterioresPasos){
+    const now=fichaRadar(contextoActual(),id)
+    if(!prev||!now||now.list!==prev.list||now.base.year!==prev.base.year||now.base.pub!==prev.base.pub)checks.delete(id)
+  }
+  radar.restaurar()
   franxa=prazosActuais(catalog)
 }
 const tramiteActual=()=>(typeof chat?.id==='function'?chat.id():chat?.id)||view?.id
@@ -170,6 +192,10 @@ function revisarTramite(){
   if(['start','end','startTime','endTime','direct'].some(k=>actual[k]!==anterior[k])
     ||previo?.formUrl!==novo?.formUrl||previo?.serviceUrl!==novo?.serviceUrl)
     return t('Han cambiado el plazo o la vía de presentación. Guarda tu trabajo y consulta la ficha actual.','Cambiou o prazo ou a vía de presentación. Garda o traballo e consulta a ficha actual.')
+  const par=compararCopias(captura(anterior,servizos[id]),captura(actual,{...newData.extras[id],documentos:newData.docs[id]}))
+  if(motivos(par).some(k=>['model','annexes','channel'].includes(k)))
+    return t('Se ha actualizado el formulario, el canal o el índice de anexos. Guarda tu trabajo y revisa la ficha oficial.',
+      'Actualizouse o formulario, a canle ou o índice de anexos. Garda o traballo e revisa a ficha oficial.')
   return ''
 }
 function protexerEnlace(a){
@@ -228,7 +254,7 @@ function aplicarPendiente(){
   instalar(newData)
   newData=null
   if(view){
-    const consulta=engine.consultar(view.q,lang)
+    const consulta=view.section?{items:[]}:engine.consultar(view.q,lang)
     view.rows=consulta.items
     view.question=consulta.question
     view.page=0
@@ -289,6 +315,7 @@ function drawSession() {
   sessionBox.append(el('div','local',button(note+id,()=>search(id),'textLink','cli'), close))
 }
 function sync(id, flags) {
+  if(radar.mapa.has(id)&&session?.id!==id)radar.modificar(id,{flags})
   if (session?.id !== id) return
   const body = {id,checks:[...flags]}
   pending = pending.then(() => session?.id === id && post('progreso',body)).catch(() => {
@@ -297,10 +324,27 @@ function sync(id, flags) {
     alert(t('Se perdió la conexión con la terminal. Puedes seguir aquí.','Perdeuse a conexión co terminal. Podes seguir aquí.'))
   })
 }
+function pintarRadar(){
+  const {count,rows}=radar.resumen()
+  const label=t('Mi radar','O meu radar')
+  const b=$('radar')
+  const total=count||rows.length
+  b.replaceChildren(icon('radar',20),el('span','','Radar'))
+  if(total)b.append(el('b',count?'radarBadge hasAlert':'radarBadge',String(total)))
+  b.setAttribute('aria-label',label+(total?' · '+total+(count?t(' con novedades',' con novidades'):''):''))
+  b.title=label
+  const volver=$('radarReturn')
+  volver.replaceChildren()
+  if(count)volver.append(button(t('Hay novedades en tu radar','Hai novidades no teu radar')+' · '+count,
+    ()=>verSeccion('radar'),'chip radarAlert','radar'))
+  $('radarStatus').textContent=label+' · '+rows.length+t(' en seguimiento',' en seguimento')
+  radar.actualizar()
+}
 function drawLabels() {
   document.documentElement.lang = lang
   for (const id of ['es','gl']) $(id).setAttribute('aria-pressed',String(lang === id))
   $('tools').setAttribute('aria-label',t('Herramientas e idioma','Ferramentas e idioma'))
+  pintarRadar()
   for (const [id,label] of [['catalog','Catálogo'],['calendar','Calendario'],['history','Cambios'],['cli','Terminal']]) {
     $(id).replaceChildren(icon(id,20),el('span','',label))
     $(id).setAttribute('aria-label',label)
@@ -571,6 +615,9 @@ function verSeccion(section){
 function renderSeccion(){
   const {section}=view
   const main=sections[section]({catalog:data,historial,anteriores,lang,el,button,link,t,icon,estado:estadoArea[section],
+    actual:contextoActual(),radar,check,sync,seguir:radar.boton,subscricion,verRadar:()=>verSeccion('radar'),
+    verCalendario:()=>{estadoArea.calendar={radar:true};verSeccion('calendar')},
+    verHistorial:id=>{estadoArea.history={q:id};verSeccion('history')},
     aoCambiar:()=>marcarSeccion(section),
     abrir:id=>abrirTramite(id,'',true)})
   result.append(el('div','aux',button(t('Nueva consulta','Nova consulta'),goHome,'textLink','search'),indicador()),main)
@@ -594,7 +641,7 @@ function abrirTramite(id,q='',desdeLista=false){
   prepararChat(id)
   chat=conversaTramite({id,ficha,reg:rexistros.get(id),extra:servizos[id],el,button,link,t,icon,result,query:q,home:goHome,perfil,avisoPDF,impresos,copiarGuia,
     back:desdeLista?()=>salir(true):null,detail:()=>salir(),buscar:search,sync,
-    check:(code,n)=>{if(!checks.has(code))checks.set(code,Array(n).fill(false));return checks.get(code)}
+    check,seguir:radar.boton
   })
   chat.dibujar()
 }
@@ -629,7 +676,7 @@ function abrirChat(query=''){
   prepararChat('pesca')
   chat=conversacion({el,button,link,t,icon,result,query,home:goHome,perfil,avisoPDF,canal,impresos,copiarGuia,
     volverLista:previo?()=>{cerrarChat();view=previo;view.id=null;view.rows=view.rows.map(refrescarFila).filter(Boolean);$input.value=view.q;if(newData)aplicarPendiente();else render()}:null,
-    ficha:id=>engine.ficha(id,lang),detail:id=>search(id,false,true)})
+    ficha:id=>engine.ficha(id,lang),detail:id=>search(id,false,true),seguir:radar.boton})
   chat.dibujar()
 }
 window.addEventListener('pagehide',()=>{
@@ -873,7 +920,7 @@ function renderList() {
         b.append(info)
         diferenzas.push(info)
       }
-      choices.append(b)
+      choices.append(el('div','rowFollow',b,radar.boton(f.id)))
     }
     result.append(title(question))
     if(datas)result.append(el('p','small',t('Hora de Madrid. Abre cada opción para comprobar los requisitos en la ficha oficial.',
@@ -946,14 +993,14 @@ function renderList() {
       const a=link(el('strong','',r.title),r.url,'row arquivoFila')
       a.append(el('span','small',[r.id,r.status,r.period||r.year].join(' · ')),
         el('span','canleBreve',t('Ver ficha histórica en la sede','Ver ficha histórica na sede'),icon('next',16)))
-      list.append(a)
+      list.append(el('div','rowFollow',a,radar.boton(f.id)))
       continue
     }
     const b = button(el('strong','',f.title),()=>openDetail(f.id),'row')
     b.append(el('span','small',(f.official?f.id:new URL(f.url).hostname)+' · '+nomeFiltro(f.category)))
     const dispo=canais.get(f.id)
     if(dispo.length)b.append(el('span','canleBreve',icon(dispo.includes('Próxima apertura')?'calendar':'file',15),dispo.join(' · ')))
-    list.append(b)
+    list.append(el('div','rowFollow',b,radar.boton(f.id)))
   }
   result.append(list)
   const pages = Math.ceil(filtered.length / perPage)
@@ -982,7 +1029,7 @@ function renderDetail(f) {
   const nav = el('div','aux')
   if (view.rows.length>1||view.section) nav.append(button(view.section?t('Volver','Volver'):view.q?t('Ver resultados','Ver resultados'):t('Volver al catálogo','Volver ao catálogo'),()=>{view.id=null;if(newData)aplicarPendiente();else render()},'textLink','list'))
   nav.append(button(t('Nueva consulta','Nova consulta'),goHome,'textLink','search'))
-  const content = el('article','detail',el('div','tag',f.official?el('span','',f.id):null,f.official?nomeFiltro(f.category):new URL(f.url).hostname),title(f.title),el('p','summary',f.summary))
+  const content = el('article','detail',el('div','tag',f.official?el('span','',f.id):null,f.official?nomeFiltro(f.category):new URL(f.url).hostname,radar.boton(f.id)),title(f.title),el('p','summary',f.summary))
   result.append(nav,content)
   if (f.period) content.append(el('p','period',f.period))
   const gardar=botonPrazos(rexistros.get(f.id),f.lang,button,t)
@@ -1006,8 +1053,7 @@ function renderDetail(f) {
     action.className='textLink'
     content.append(el('div','btnline',action))
   }
-  const flags = checks.get(f.id)||f.steps.map(()=>false)
-  checks.set(f.id,flags)
+  const flags=check(f.id,f.steps.length)
   const progress = el('span','small')
   progress.setAttribute('aria-live','polite')
   const refresh = () => { progress.textContent = flags.filter(Boolean).length+' / '+flags.length+' '+t('pasos','pasos') }

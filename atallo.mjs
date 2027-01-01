@@ -37,6 +37,11 @@ node atallo.mjs calendario [AAAA-MM]        Aperturas e peches. --ics para expor
 node atallo.mjs calendario --dias=7 --tipo=peche --buscar=vivenda
 node atallo.mjs cambios                     Altas, baixas e revisións detectadas
 node atallo.mjs cambios --codigos=VI406M,BS427A --desde=2026-12-27
+node atallo.mjs radar seguir VI406M ED330B  Garda o seguimento en .atallo/radar.json
+node atallo.mjs radar                       Cambios e avisos. --ics para exportar
+node atallo.mjs radar progreso VI406M --paso=1 --estado=preparando --aviso=7
+node atallo.mjs radar revisar VI406M        Marca os cambios como revisados
+node atallo.mjs radar deixar ED330B         Quita un código e as súas marcas
 node atallo.mjs arquivo [texto ou código]   Consulta convocatorias anteriores
 node atallo.mjs actualizar [--completo]     Actualiza a guía e revisa as aperturas
 
@@ -61,6 +66,11 @@ node atallo.mjs calendario [AAAA-MM]        Aperturas y cierres. --ics para expo
 node atallo.mjs calendario --dias=7 --tipo=cierre --buscar=vivienda
 node atallo.mjs cambios                     Altas, bajas y revisiones detectadas
 node atallo.mjs cambios --codigos=VI406M,BS427A --desde=2026-12-27
+node atallo.mjs radar seguir VI406M ED330B  Guarda el seguimiento en .atallo/radar.json
+node atallo.mjs radar                       Cambios y avisos. --ics para exportar
+node atallo.mjs radar progreso VI406M --paso=1 --estado=preparando --aviso=7
+node atallo.mjs radar revisar VI406M        Marca los cambios como revisados
+node atallo.mjs radar dejar ED330B          Quita un código y sus marcas
 node atallo.mjs archivo [texto o código]    Consulta convocatorias anteriores
 node atallo.mjs actualizar [--completo]     Actualiza la guía y revisa las aperturas
 
@@ -91,7 +101,8 @@ async function main(){
     return
   }
   if(!Number.isInteger(limit)||limit<1||limit>5000)throw Error(t('Límite fuera de rango (1–5000)','Límite fóra do intervalo (1–5000)'))
-  if(!['web','calendario','cambios','catalogo','buscar','orientar','comparar','ficha','preparar','tramitar','abrir','archivo','arquivo'].includes(command))
+  const radar=['radar','seguir','dejar','deixar','progreso'].includes(command)
+  if(!radar&&!['web','calendario','cambios','catalogo','buscar','orientar','comparar','ficha','preparar','tramitar','abrir','archivo','arquivo'].includes(command))
     throw Error(t('Comando desconocido. Usa --help.','Orde descoñecida. Usa --help.'))
   let actual
   try {actual=lerCatalogo()}catch{
@@ -100,6 +111,11 @@ async function main(){
     try {actual=lerCatalogo(lerInicial)}catch{}
     if(actual)console.error(t('No se pudo leer la copia local. Se usa el catálogo incluido con Atallo.',
       'Non se puido ler a copia local. Úsase o catálogo incluído con Atallo.'))
+  }
+  if(radar){
+    if(!actual)throw Error(t('No se pudo leer la guía local.','Non se puido ler a guía local.'))
+    const {radarCLI}=await import('./radar-cli.mjs')
+    return radarCLI(actual,{positional,lang,option,args,json,t,print,output})
   }
   if(command==='orientar'||command==='comparar'||command==='buscar'&&destinoConsulta(q,lang)){
     if(command==='orientar'&&!consultaPublica(q))throw Error(t('Usa un código o una pregunta sin datos personales.','Usa un código ou unha pregunta sen datos persoais.'))

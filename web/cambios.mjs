@@ -70,7 +70,7 @@ function ler(historial) {
   return {filas,erro}
 }
 
-export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,estado}) {
+export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,estado,seguir}) {
   const idioma = lang === 'es' ? 'es' : 'gl'
   const titulo = el('div','sectiontitle',el('h2','','Historial de cambios'))
   const raiz = el('section','cambios',titulo)
@@ -176,6 +176,7 @@ export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,esta
       }
     }
     const accions = el('div','cambiosAccions')
+    if(seguir)accions.append(seguir(r.id))
     const actual = actuais.get(r.id)
     if (actual) {
       const nome = 'Abrir ficha actual'

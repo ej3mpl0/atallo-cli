@@ -78,3 +78,31 @@
   .calendario button[aria-pressed=true]{border:2px solid Highlight}
   .calendario .calBusca label:focus-within{outline:2px solid Highlight}
 }
+.calControls,.calPersonal,.calPublica summary,.calSubscribe,.calEntry,.calAlarm{display:flex;align-items:center;gap:12px}
+.calControls{align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin:-10px 0 17px}
+.calPersonal,.calPublica summary{cursor:pointer;min-height:42px;font-size:.94rem;font-weight:600;gap:8px;color:var(--blue)}
+.calPersonal input{accent-color:var(--blue);width:18px;height:18px;margin:0}
+.calPublica{border-radius:11px;max-width:100%}
+.calPublica[open]{background:var(--faint);padding:4px 16px 15px;flex:1 1 32rem;min-width:0}
+.calPublica summary::-webkit-details-marker{display:none}
+.calPublica summary:after{content:"+";font-size:1.3rem}
+.calPublica[open] summary:after{content:"−"}
+.calSubscribe{flex-wrap:wrap;margin:11px 0 0}
+.calSubscribe :is(input,select),.calAlarm select{border:1px solid #c5d3ec;border-radius:9px;min-height:42px;background:#fff;padding:6px 9px;min-width:0;color:var(--ink);font-size:.94rem}
+.calSubscribe :is(input,select){flex:1 1 16rem}
+.calSubscribe button{min-height:40px}
+.calSubscribe+.small{margin-top:12px}
+.calAlarm{font-size:.87rem;color:var(--gray);justify-content:space-between;flex-wrap:wrap;gap:5px}
+.calAlarm select{min-height:36px;font-size:.87rem}
+.calEntry{border-bottom:1px solid var(--line);align-items:flex-start}
+.calEntry .calFicha{border:0;min-width:0}
+.calEntry .follow{margin-top:14px}
+.calendario .calTipos{flex-wrap:wrap}
+.calendario .recordatorio{--marca:#116349;--radio:1px}
+.calendario .calMarca .recordatorio{color:#116349;background:#e5f6ef;font-weight:660;border-radius:6px;padding:2px 6px}
+@media(max-width:600px){
+  .calControls{gap:0;margin:0 0 12px}
+  .calPublica summary{font-size:.875rem;text-align:left}
+  .calSubscribe :is(input,select){font-size:1rem}
+  .calEntry{gap:7px}
+}
