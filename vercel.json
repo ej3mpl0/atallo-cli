@@ -6,6 +6,12 @@
   "outputDirectory": "web",
   "headers": [
     {
+      "source": "/novas/:file",
+      "headers": [
+        { "key": "Content-Type", "value": "application/atom+xml; charset=utf-8" }
+      ]
+    },
+    {
       "source": "/axenda/:file",
       "headers": [
         { "key": "Content-Type", "value": "text/calendar; charset=utf-8" }

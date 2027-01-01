@@ -70,7 +70,7 @@ function ler(historial) {
   return {filas,erro}
 }
 
-export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,estado,seguir,radar}) {
+export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,estado,seguir,radar,subscricion}) {
   const idioma = lang === 'es' ? 'es' : 'gl'
   const titulo = el('div','sectiontitle',el('h2','','Historial de cambios'))
   const raiz = el('section','cambios',titulo)
@@ -88,6 +88,7 @@ export function cambios({catalog,historial,lang,el,button,icon,link,t,abrir,esta
       'Non se puido ler o historial. Consulta o catálogo actual.'),true)
   }
   titulo.append(el('span','small',t('Desde el ','Desde o ')+data(historial.since)))
+  if(subscricion)raiz.append(subscricion({el,t,button,lang:idioma,icon,estado,novas:true}))
   const {filas,erro} = ler(historial)
   if (erro) aviso(t('Hay datos que no se han podido leer. El historial puede estar incompleto.',
     'Hai datos que non se puideron ler. O historial pode estar incompleto.'),true)

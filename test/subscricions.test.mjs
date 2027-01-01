@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {servir} from '../servidor.mjs'
 import {lerInicial} from '../consultas.mjs'
-import {calendarioPublico,eventosPublicos,rutaCalendario,rutasPublicas} from '../web/subscricions.mjs'
+import {calendarioPublico,eventosPublicos,rutaCalendario,rutasPublicas,rutaNovas,novasPublicas,rutasNovas} from '../web/subscricions.mjs'
 
 const r={id:'VI110A',year:'2027',pub:'1',start:'2027-01-11',startTime:'09:00',end:'2027-04-04',endTime:'14:00',
   es:{title:'Ayudas de vivienda'},gl:{title:'Axudas de vivenda'}}
@@ -44,8 +44,49 @@ test('GET e HEAD só serven subscricións públicas por tema e idioma coa últim
   res=await fetch(origin+path,{method:'HEAD'})
   assert.equal(res.status,200)
   assert.equal(await res.text(),'')
-  for(const path of ['/axenda/vivenda-es.ics?id=VI110A','/axenda/radar-es.ics','/axenda/todo-xx.ics','/.atallo/radar.json'])
+  actual={catalogo,cambios:{version:1,since:'2026-01-01',entries:[]}}
+  for(const method of ['GET','HEAD']){
+    const atom=await fetch(origin+'/novas/todo-es.atom',{method})
+    assert.equal(atom.status,200)
+    assert.equal(atom.headers.get('content-type'),'application/atom+xml; charset=utf-8')
+    assert.equal(await atom.text(),method==='HEAD'?'':novasPublicas(catalogo,actual.cambios,'todo','es'))
+  }
+  for(const path of ['/axenda/vivenda-es.ics?id=VI110A','/axenda/radar-es.ics','/axenda/todo-xx.ics',
+    '/novas/todo-es.atom?codigos=VI110A','/novas/radar-gl.atom','/.atallo/radar.json'])
     assert.equal((await fetch(origin+path)).status,404)
+})
+
+test('Atom dá datas de detección e ligazóns á edición sen interpretar texto da fonte como XML',()=>{
+  const after={...r,es:{title:'Vivenda <test> & "proba"\u0001'},end:'2027-04-06'}
+  const added=[{...r,id:'ED123B',es:{title:'Educación'},gl:{title:'Educación'}}]
+  const annexes={es:[{id:'1008',before:{title:'A & B',stage:'Inicio',format:'pdf'},after:null}]}
+  const history={entries:[{at:'2027-01-01T10:00:00Z',added,removed:[baja],updated:[{before:r,after,annexes}]}]}
+  const atom=novasPublicas(catalogo,history,'vivenda','es')
+  assert.match(atom,/Vivenda &lt;test&gt; &amp; &quot;proba&quot;/)
+  assert.match(atom,/VI110A&amp;ano=2027&amp;numPubAno=1/)
+  assert.match(atom,/Retirado · 1008 · A &amp; B/)
+  assert.match(atom,/Antes · .*04\/04\/2027/)
+  assert.match(atom,/06\/04\/2027/)
+  assert.match(atom,/Retirado de la guía/)
+  assert.doesNotMatch(atom,/ED123B|<test>|\u0001/)
+  assert.equal((atom.match(/<entry>/g)||[]).length,2)
+  assert.equal(atom,novasPublicas({...catalogo,checkedAt:'2027-01-01T12:00:00Z'},history,'vivenda','es'))
+  assert.match(novasPublicas(catalogo,history,'educacion','gl'),/Alta · ED123B/)
+  assert.throws(()=>rutaNovas('radar','es'))
+  assert.throws(()=>rutaNovas('todo','en'))
+})
+
+test('Cada tema de Atom limita o tamaño e non inclúe datos de seguimento',()=>{
+  const catalog=lerInicial('catalogo'),history=lerInicial('cambios')
+  assert.equal(rutasNovas.size,rutasPublicas.size)
+  for(const [path,{key,lang}] of rutasNovas){
+    const feed=novasPublicas(catalog,history,key,lang)
+    assert.ok(feed.includes('rel="self" href="https://atallo-cli.vercel.app'+path+'"'))
+    assert.doesNotMatch(feed,/\.atallo|recordatorio|\/presenta\/novo\/|radar\.json/i)
+    const ids=feed.match(/<id>.*?<\/id>/g)
+    assert.ok(ids.length<=151)
+    assert.equal(new Set(ids).size,ids.length)
+  }
 })
 test('As subscricións de cada tema son deterministas e non conteñen alarmas nin recordatorios persoais',()=>{
   const catalog=lerInicial('catalogo'),history=lerInicial('cambios')

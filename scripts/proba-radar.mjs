@@ -91,6 +91,15 @@ try{
   assert.ok(feed.ok())
   assert.doesNotMatch(await feed.text(),/PRIVATE|VALARM|recordatorio|20270110/i)
   await ancho()
+  await click('#history')
+  await click('.calPublica summary')
+  await l('.calPublica select').selectOption('vivenda')
+  const novas=await page.request.get(await l('.calSubscribe input').inputValue())
+  assert.ok(novas.ok())
+  const atom=await novas.text()
+  assert.doesNotMatch(atom,/2027-01-10|recordatorio|VI482E/)
+  assert.ok(await page.evaluate(text=>!new DOMParser().parseFromString(text,'application/xml').querySelector('parsererror'),atom))
+  await ancho()
 
   datos.catalogo.checkedAt='2027-01-02T10:00:00Z'
   datos.catalogo.date='2027-01-02'

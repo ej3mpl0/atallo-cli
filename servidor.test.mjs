@@ -216,12 +216,14 @@ test('Vercel publica só os recursos estáticos, sen activar a API local',async 
   for(const key of ['functions','images','crons','builds','rewrites','routes'])assert.ok(!(key in config),key)
   const dir=new URL('./'+config.outputDirectory+'/',import.meta.url)
   const files=(await readdir(dir)).filter(n=>!n.startsWith('.')&&!n.endsWith('.tmp'))
-  const {rutasPublicas}=await import('./web/subscricions.mjs')
-  if(files.includes('axenda')){
-    const rutas=await readdir(new URL('axenda/',dir))
-    assert.deepEqual(rutas.map(n=>'/axenda/'+n).sort(),[...rutasPublicas.keys()].sort())
+  assert.equal(config.headers.find(r=>r.source==='/novas/:file').headers[0].value,'application/atom+xml; charset=utf-8')
+  const {rutasPublicas,rutasNovas}=await import('./web/subscricions.mjs')
+  for(const [prefix,map] of [['axenda',rutasPublicas],['novas',rutasNovas]]){
+    if(!files.includes(prefix))continue
+    const rutas=await readdir(new URL(prefix+'/',dir))
+    assert.deepEqual(rutas.map(n=>'/'+prefix+'/'+n).sort(),[...map.keys()].sort())
   }
-  assert.deepEqual(files.filter(n=>n!=='axenda').sort(),[...recursos,'descargas'].sort())
+  assert.deepEqual(files.filter(n=>!['axenda','novas'].includes(n)).sort(),[...recursos,'descargas'].sort())
   const html=await readFile(new URL('index.html',dir),'utf8')
   assert.doesNotMatch(html,/atallo-(?:local|sesion)|\/_vercel\//)
   const {origin}=await setup(t,{caso:null})
