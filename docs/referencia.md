@@ -196,7 +196,7 @@ Si trabajas con Git, actualiza el proyecto con `git pull --ff-only`. Las órdene
 
 - `python3 actualizar.py` renueva la guía. Para usar fuentes locales, ejecuta `python3 actualizar.py es.xml gl.xml` en ese orden.
 - `python3 -m scripts.arquivo` reconstruye el índice inicial de convocatorias cerradas.
-- `python3 scripts/documentos.py --completo` reconstruye el índice documental bilingüe. Usa `--carpeta` con páginas `CODIGO-idioma.html.gz` y `--modelos` con originales en blanco `CODIGO-idioma.pdf` para calcular huellas. Mantén fuera de estas carpetas los documentos rellenados.
+- `python3 scripts/documentos.py --completo` reconstruye el índice documental bilingüe. Solo se fecha la consulta directa de las dos fichas oficiales. Si se revisa menos del 95 % del catálogo, el modo completo conserva la copia anterior. Para reconstruir el índice desde archivos usa `--carpeta` con páginas `CODIGO-idioma.html.gz` y `--modelos` con originales en blanco `CODIGO-idioma.pdf`. Mantén fuera de estas carpetas los documentos rellenados. La reconstrucción documental aislada no añade entradas al historial. Para la actualización habitual usa `actualizar.py`.
 
 ## Fuentes y licencias
 

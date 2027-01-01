@@ -10,7 +10,7 @@ import hashlib
 import json
 import re
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -203,6 +203,11 @@ def actualizar_indice(items, servizos, previo, *, completo=False, carpeta=None, 
             return (1, item['end'])
         return (2, old.get('checked',''))
     if not completo:
+        # Desempatar por quendas. Unhas primeiras fichas que fallen
+        # repetidamente non deben esgotar sempre o tempo das seguintes.
+        if hoxe and items:
+            offset = date.fromisoformat(hoxe).toordinal() % len(items)
+            items = items[offset:] + items[:offset]
         items = sorted(items, key=priority)
     for item in items:
         code = item['id']
@@ -275,21 +280,38 @@ def actualizar_indice(items, servizos, previo, *, completo=False, carpeta=None, 
     return out
 
 
-if __name__ == '__main__':
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--completo', action='store_true', help='Revisar de novo todas as fichas nos dous idiomas')
     parser.add_argument('--carpeta', type=Path, help='Copia local de fichas CODIGO-idioma.html.gz')
     parser.add_argument('--modelos', type=Path, help='Orixinais en branco CODIGO-idioma.pdf para verificar sen conexión')
     parser.add_argument('--output', type=Path, default=WEB / 'documentos.json')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     target = args.output
     catalog = json.loads((WEB / 'catalogo.json').read_text(encoding='utf-8'))
     services = json.loads((WEB / 'servizos.json').read_text(encoding='utf-8'))
     previous = json.loads(target.read_text(encoding='utf-8')) if target.exists() else {}
-    data = actualizar_indice(catalog['items'], services, previous, completo=args.completo, carpeta=args.carpeta, modelos=args.modelos)
-    if not data or (args.completo and len(data) < len(catalog['items']) * 0.95):
+    # Unha páxina local pode ser antiga. Só a comprobación directa nos
+    # dous idiomas merece a data de hoxe, igual que en actualizar.py.
+    hoxe = None
+    if args.carpeta is None:
+        from actualizar import madrid_day
+        hoxe = madrid_day(datetime.now(timezone.utc))
+    data = actualizar_indice(catalog['items'], services, previous, completo=args.completo,
+                             carpeta=args.carpeta, modelos=args.modelos, hoxe=hoxe)
+    # Se falla a descarga consérvase o obxecto anterior. Non contalo
+    # como ficha revisada para o limiar do 95 % nin para a mensaxe final.
+    reviewed = sum(row is not previous.get(code) for code, row in data.items())
+    if not data or (args.completo and reviewed < len(catalog['items']) * 0.95):
         raise SystemExit('Índice incompleto. Mantense a copia anterior.')
     tmp = target.with_suffix('.json.tmp')
     tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     tmp.replace(target)
-    print(len(data), 'fichas verificadas')
+    print(reviewed, 'fichas revisadas ·', len(data), 'fichas no índice')
+
+
+if __name__ == '__main__':
+    if not __package__:
+        import sys
+        sys.path.insert(0, str(WEB.parent))
+    main()

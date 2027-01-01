@@ -1,6 +1,7 @@
 """Fichas sintéticas. As probas non contactan coa Xunta."""
 import gzip
 import hashlib
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, mock
@@ -33,6 +34,41 @@ def html(lang='es'):
 
 
 class Documentos(TestCase):
+    def test_manual_refresh_does_not_count_cached_entries_or_date_old_files(self):
+        with TemporaryDirectory() as temp, mock.patch('builtins.print'), mock.patch.object(docs.time,'sleep'):
+            root = Path(temp)
+            target = root/'documentos.json'
+            target.write_text(json.dumps({'AA123A':{'year':'2026','pub':'2','gl':{},'es':{}}}))
+            (root/'servizos.json').write_text('{"AA123A": {}}')
+            (root/'catalogo.json').write_text(json.dumps({'items':[ITEM]}))
+            before = target.read_bytes()
+            with mock.patch.object(docs,'WEB',root), mock.patch.object(docs,'descargar') as get:
+                get.side_effect = [html('gl'),OSError('sen rede')]
+                with self.assertRaisesRegex(SystemExit,'Índice incompleto'):
+                    docs.main(['--completo'])
+                self.assertEqual(target.read_bytes(),before)
+                get.side_effect = [html('gl'),html()]
+                with mock.patch('actualizar.madrid_day',return_value='2027-01-03'):
+                    docs.main(['--completo'])
+                self.assertEqual(json.loads(target.read_text())['AA123A']['checked'],'2027-01-03')
+                for lang in ('es','gl'):
+                    (root/f'AA123A-{lang}.html.gz').write_bytes(gzip.compress(html(lang)))
+                docs.main(['--completo','--carpeta',temp])
+                self.assertNotIn('checked',json.loads(target.read_text())['AA123A'])
+
+    def test_priority_rotates_undated_entries_but_starts_with_new_editions(self):
+        rows = [dict(ITEM,id='AA12'+str(i)+'A') for i in range(3)]
+        servizos = {r['id']:{} for r in rows}
+        prev = {r['id']:dict(r,gl={},es={}) for r in rows}
+        def order(day):
+            with mock.patch.object(docs.time,'sleep'),mock.patch.object(docs,'descargar',side_effect=OSError()) as get:
+                docs.actualizar_indice(rows,servizos,prev,hoxe=day)
+                return [call.args[0]['id'] for call in get.call_args_list]
+        self.assertNotEqual(order('2027-01-01')[0],order('2027-01-02')[0])
+        del prev['AA121A']
+        self.assertEqual(order('2027-01-01')[0],'AA121A')
+        self.assertEqual(order('2027-01-02')[0],'AA121A')
+
     def test_rotate_undated_documents_and_stamp_only_complete_downloads(self):
         old = {'AA123A':dict(ITEM,gl={},es={})}
         with mock.patch.object(docs.time,'sleep'),mock.patch.object(docs,'descargar') as get:
