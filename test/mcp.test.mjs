@@ -173,6 +173,9 @@ test('Protocol failures stay separate from tool errors and do not echo private i
     ['compare',{codes:['PE405A',12345678]}],['compare',{codes:['PE405A','secret@example.org']}],
     ['compare',{codes:['PR212A','PR212B','PR212C','PR212D','PR212E']}],['compare',{codes:['PR212A','ZZ999Z']}],
     ['changes',{lang:'en'}],['changes',{offset:-1}],['archive',{limit:'1'}],
+    ['changes',{codes:[]}],['changes',{codes:['VI482E','vi482e']}],['changes',{codes:['secret']}],
+    ['changes',{since:'2026-02-29'}],['changes',{since:'01-01-2027'}],['changes',{codes:'BS423A'}],
+    ['calendar',{radar:true}],['calendar',{type:'reminder'}],['guide',{query:'Radar',profile:'secret'}],
     ['search',{limit:0}],['search',{limit:21}],['search',{limit:1.5}],['search',{query:null}],
     ['search',{query:'a'.repeat(201)}],['archive',{url:'https://example.org/secret'}],
     ...['','   ','???','12345678X','secret@example.org','https://example.org','C:\\secret','/tmp/secret',
@@ -268,6 +271,43 @@ test('Advertised schemas, annotations, bilingual results and CLI parity for all 
   assert.deepEqual(calendar.items,cli('calendario','2026-12','--es','--limite=5').items)
   assert.ok(changes.items.length<=1)
   assert.deepEqual(archive.items,cli('archivo','formación','--es','--limite=3').items)
+})
+
+test('Guide links keep private plans in the app and dates agree with the public calendar',()=>{
+  const [aids,route,radar,guide,calendar]=run([
+    call(1,'guide',{query:'¿Qué ayudas puedo solicitar?',lang:'es'}),
+    call(2,'guide',{query:'Percorrido de nacemento'}),
+    call(3,'guide',{query:'Mi radar',lang:'es'}),
+    call(4,'guide',{query:'Que prazos pechan nos vindeiros 7 días?'}),
+    call(5,'calendar',{type:'end',days:7,limit:10})
+  ]).map(data)
+  for(const [r,view] of [[aids,'axudas'],[route,'percorridos'],[radar,'radar']]){
+    assert.equal(r.kind,'explore')
+    assert.equal(r.view,view)
+    assert.equal(new URL(r.url).searchParams.get('vista'),r.route||view)
+    assert.ok(!('items' in r)&&!('startUrl' in r)&&!('answers' in r))
+  }
+  assert.equal(route.route,'nacemento')
+  assert.equal(guide.kind,'calendar')
+  assert.equal(guide.type,'end')
+  assert.equal(guide.days,7)
+  assert.equal(guide.total,calendar.total)
+  assert.deepEqual(guide.events,calendar.items)
+})
+
+test('Change filters are inclusive and signal a gap before the available history',()=>{
+  const {since,entries}=cli('cambios','--limite=10')
+  const code=entries.flatMap(e=>[...e.added,...e.removed,...e.updated.map(p=>p.after)])[0].id
+  const [partial,current,future]=run([
+    call(1,'changes',{since:'2000-01-01',codes:[code.toLowerCase()]}),
+    call(2,'changes',{since,codes:[code]}),
+    call(3,'changes',{since:'9999-12-31',codes:[code]})
+  ]).map(data)
+  assert.equal(partial.partial,true)
+  assert.ok(current.total>0&&current.items.every(r=>r.id===code))
+  assert.deepEqual(partial.items,current.items)
+  assert.equal(current.partial,false)
+  assert.equal(future.total,0)
 })
 
 test('Rental calendar, archive and change filters agree across languages and with the CLI',()=>{

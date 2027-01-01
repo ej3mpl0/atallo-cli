@@ -145,7 +145,10 @@
         "Comproba se che corresponde a exención da taxa por seres menor de idade, por teres máis de 65 anos ou por teres unha discapacidade igual ou superior ao 33 %.",
         "Se tes que pagar a taxa, achega o xustificante do pagamento. Se outra administración che recoñeceu a discapacidade, achega o certificado que emitiu."
       ]
-    }
+    },
+    "year": "2021",
+    "pub": "1",
+    "reviewedOn": "2027-01-01"
   },
   {
     "id": "BS319A",
@@ -270,7 +273,7 @@
       "summary": "Puedes obtener o renovar la licencia para pescar en el mar. Si pescas en superficie y tienes menos de 16 años, estás exento y debes poder acreditar tu edad.",
       "steps": [
         "Elige la modalidad de superficie o submarina y revisa sus requisitos.",
-        "Prepara el DNI o pasaporte o autoriza la consulta. Para pesca submarina, revisa la documentación adicional, incluido el certificado médico y el seguro.",
+        "Prepara el DNI o pasaporte o autoriza la consulta. Para pesca submarina revisa también el certificado médico, la póliza de seguro y la licencia de armas o tarjeta federativa que la sustituya.",
         "En la ficha oficial, pulsa «Tramitar en línea» para acceder al servicio de la Consellería do Mar.",
         "Si tramitas la licencia de superficie por internet, paga la tasa desde el propio formulario con el botón «€». Conserva el justificante."
       ]
@@ -280,11 +283,14 @@
       "summary": "Podes obter ou renovar a licenza para pescar no mar. Se tes menos de 16 anos, podes pescar en superficie sen licenza. Debes poder acreditar a túa idade se cho piden.",
       "steps": [
         "Escolle entre a pesca en superficie e a pesca submarina e revisa os requisitos da modalidade elixida.",
-        "Prepara o DNI ou o pasaporte, ou ben autoriza a consulta dos teus datos de identidade. Para a pesca submarina, revisa a documentación adicional, incluídos o certificado médico e o seguro.",
+        "Prepara o DNI ou o pasaporte, ou ben autoriza a consulta. Para a pesca submarina revisa tamén o certificado médico, a póliza de seguro e a licenza de armas ou tarxeta federativa que a substitúa.",
         "Na ficha oficial, preme «Tramitar en liña» para acceder ao servizo da Consellería do Mar.",
         "Se tramitas a licenza de superficie por Internet, paga a taxa desde o propio formulario co botón «€». Garda o xustificante."
       ]
-    }
+    },
+    "year": "2009",
+    "pub": "1",
+    "reviewedOn": "2027-01-01"
   },
   {
     "id": "PR001A",
@@ -333,7 +339,10 @@
         "Ao darte de alta, recibirás un contrasinal provisional por SMS. Cámbiao no servizo oficial e non o compartas.",
         "Se xa tes conta, consulta a renovación en «A miña sede», en XuntaEu ou nun punto de rexistro. A validez máxima é de catro anos."
       ]
-    }
+    },
+    "year": "2015",
+    "pub": "1",
+    "reviewedOn": "2027-01-01"
   },
   {
     "id": "VI428C",
@@ -478,7 +487,10 @@
         "Expón os feitos e indica o que solicitas. Reúne, se procede, os documentos que xustifican a petición.",
         "Copia o texto no formulario da sede, achega os documentos e revisa o contido antes de asinar."
       ]
-    }
+    },
+    "year": "2025",
+    "pub": "1",
+    "reviewedOn": "2027-01-01"
   },
   {
     "id": "PADRON",

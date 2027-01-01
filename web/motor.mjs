@@ -129,7 +129,10 @@ export function motor(data, guides, anterior){
       const accion=accionExpediente(full,{conCodigo:true})
       if(accion)return consultaGuiada(full,lang,ficha,data.items,accion)
     }
-    if(codes.length===1||lookup.has(full.toUpperCase()))return {items:[ficha(codes[0]||full,lang)].filter(Boolean)}
+    if(codes.length===1||lookup.has(full.toUpperCase())){
+      const id=(codes[0]||full).toUpperCase()
+      return {items:[ficha(id,lang)||anterior?.(id,lang)].filter(Boolean)}
+    }
     if(codes.length>1){
       const items=codes.map(code=>ficha(code,lang)).filter(Boolean)
       return items.length===codes.length?{items,question:lang==='gl'?'Que código queres consultar?':'¿Qué código quieres consultar?'}:{items:[]}
@@ -150,7 +153,13 @@ export function motor(data, guides, anterior){
       (gl?'Que trámite precisas?':'¿Qué trámite necesitas?')
     return {items,question}
   }
-  return {buscar:(q,lang)=>consultar(q,lang).items,consultar,ficha}
+  return {buscar:(q,lang)=>opcionesPublicas(consultar(q,lang)),consultar,ficha}
+}
+
+// Mentres falte elixir, a API e a CLI só deben ofrecer a ficha de consulta.
+// Conservar os datos internos para resolver a canle tras a elección na web.
+export function opcionesPublicas({items,question}){
+  return question?items.map(f=>f.startUrl?{...f,startUrl:null}:f):items
 }
 export function texto(f,checks=[],fields=[]){
   const gl=f.lang==='gl'

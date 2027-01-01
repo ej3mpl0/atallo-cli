@@ -2,7 +2,7 @@
 import {createInterface} from 'node:readline/promises'
 import {spawn,spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-import {guiaURL} from './web/motor.mjs'
+import {guiaURL,opcionesPublicas} from './web/motor.mjs'
 import {buscarArquivo,fichaArquivo} from './web/arquivo.mjs'
 import {icalendar,nomeTipo} from './web/calendario.mjs'
 import {areasPublicas,doTema} from './web/subscricions.mjs'
@@ -274,7 +274,8 @@ async function main(){
       for(const par of updated){
         const {before,after,reasons}=par
         output('~ '+after.id+'  '+after[lang].title+' · '+reasons.map(k=>nomeMotivo(k,lang)).join(', '))
-        const datas=[before,after].map(r=>[r.year+'/'+r.pub,r.start,r.startTime,r.end,r.endTime].filter(Boolean).join(' · '))
+        const datas=[before,after].map(r=>[r.year+'/'+r.pub,r.start,!r.timeUnconfirmed&&r.startTime,
+          r.end,!r.timeUnconfirmed&&r.endTime,r.timeUnconfirmed&&t('Horario sin confirmar','Horario sen confirmar')].filter(Boolean).join(' · '))
         if(datas[0]!==datas[1])output('  '+datas.join(' → '))
         for(const texto of textosAnexos(par,lang))output('  '+texto)
       }
@@ -305,7 +306,7 @@ async function main(){
   if(command==='catalogo'||command==='buscar'){
     if(!q&&command==='buscar')throw Error(t('Indica una pregunta o código.','Escribe unha pregunta ou un código.'))
     const {items:list,question}=actual.engine.consultar(q,lang), result=list.slice(0,limit)
-    if(json)print({date:data.date,total:list.length,items:result,question})
+    if(json)print({date:data.date,total:list.length,items:opcionesPublicas({items:result,question}),question})
     else if(!list.length){
       const previas=buscarArquivo(anteriores(),q)
       if(previas.length){
@@ -332,7 +333,7 @@ async function main(){
     if(!question)r=hits[0]
     else{
       const options=hits.slice(0,6)
-      if(json){print({question,items:options});return}
+      if(json){print({question,items:opcionesPublicas({items:options,question})});return}
       output(question)
       options.forEach((f,i)=>output('  '+(i+1)+'. '+f.title+' · '+f.id+(f.archived?' · '+f.period:'')))
       if(!process.stdin.isTTY){output('node atallo.mjs tramitar <código>');return}

@@ -80,6 +80,16 @@ test('Sesión de preparación de extremo a extremo desde un servidor real',async
 })
 
 const cli=(...args)=>execFileSync(process.execPath,[fileURLToPath(new URL('./atallo.mjs',import.meta.url)),...args],{encoding:'utf8',timeout:10000,env:{...process.env,ATALLO_OFFLINE:'1'}})
+test('Ninguna alternativa pendiente de elección expone una URL para presentar',()=>{
+  const consulta='BS423A PR004A'
+  assert.ok(buscar(consulta).every(f=>!f.startUrl))
+  for(const command of ['buscar','tramitar']){
+    const r=JSON.parse(cli(command,consulta,'--json'))
+    assert.ok(r.question)
+    assert.equal(r.items.length,2)
+    assert.ok(r.items.every(f=>!f.startUrl))
+  }
+})
 test('tramitar --json explica como rematar sen iniciar o servidor',()=>{
   const pesca=JSON.parse(cli('tramitar','PE405A','--json'))
   assert.equal(pesca.lang,'gl')

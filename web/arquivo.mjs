@@ -12,8 +12,9 @@ export function arquivo(catalog,historial,indice){
       !['es','gl'].every(k=>typeof r[k]?.title==='string'&&r[k].title)||
       ![r.start,r.end].every(d=>d===''||typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)))return
     vistos.add(r.id)
-    const {id,year,pub,start,end,startTime,endTime,gl,es}=r
-    rows.push({id,year,pub,start,end,startTime,endTime,gl,es,archived:true,retirada})
+    const {id,year,pub,start,end,startTime,endTime,gl,es,timeUnconfirmed}=r
+    rows.push({id,year,pub,start,end,gl,es,archived:true,retirada,
+      ...(timeUnconfirmed?{timeUnconfirmed:true}:{startTime,endTime})})
   }
   if(Array.isArray(historial?.entries))for(const e of historial.entries){
     if(Array.isArray(e?.removed))for(const r of e.removed)engadir(r,true)
@@ -34,7 +35,8 @@ export function fichaArquivo(r,lang){
   const gl=lang==='gl'
   const {id,year,pub}=r
   const url='https://sede.xunta.gal/'+lang+'/detalle-procedemento?codtram='+id+'&ano='+year+'&numPubAno='+pub
-  const period=[r.start&&dataConHora(r.start,r.startTime),r.end&&dataConHora(r.end,r.endTime)].filter(Boolean).join(' – ')
+  const period=[r.start&&dataConHora(r.start,!r.timeUnconfirmed&&r.startTime),
+    r.end&&dataConHora(r.end,!r.timeUnconfirmed&&r.endTime)].filter(Boolean).join(' – ')
   const status=r.retirada?(gl?'Baixa na guía local':'Baja en la guía local'):
     situacion(r).pasado?(gl?'Prazo pechado':'Plazo cerrado'):'Referencia anterior'
   return {id,year,pub,title:r[lang].title,period,status,url,archived:true}

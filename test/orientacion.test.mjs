@@ -24,6 +24,28 @@ const b=convocatoria('VI483B','Renovación de la ayuda al alquiler de vivienda',
 const vivenda=copia([e,h,b,f])
 const ids=items=>items.map(i=>i.id)
 
+test('Cada código conserva a intención de consultar un expediente ou unha notificación',()=>{
+  for(const r of bundled.data.items)for(const [q,lang,id] of [
+    ['Quiero consultar mi expediente','es','EXPEDIENTES'],
+    ['Consultar unha notificación da Xunta','gl','NOTIFICA']
+  ]){
+    const f=orientar(bundled,q+' '+r.id,lang)
+    assert.equal(f.kind,'shortcut',r.id)
+    assert.equal(f.id,id,r.id)
+    assert.equal(f.startUrl,null,r.id)
+  }
+})
+
+test('Unha hora non confirmada non pasa ás fichas nin á comparación',()=>{
+  const actual=copia([h,{...e,timeUnconfirmed:true}])
+  for(const item of [orientar(actual,e.id,'gl'),comparar(actual,[e.id,h.id],'es').items[0]]){
+    assert.equal(item.unconfirmed,true)
+    assert.equal(item.startTime,null)
+    assert.equal(item.endTime,null)
+    assert.doesNotMatch(item.period,/\d\d:\d\d/)
+  }
+})
+
 test('Unha familia non acaba no rexistro de librarías aínda que se retire a convocatoria',()=>{
   const libros=convocatoria('ED330B','Fondo de libros',{start:'2026-05-19',end:'2026-06-19'})
   const alta=convocatoria('ED330H','Registro de librerías')

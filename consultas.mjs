@@ -1,6 +1,6 @@
 // Local snapshot and read-only queries shared by the CLI and the stdio server.
 import {existsSync,readFileSync} from 'node:fs'
-import {motor,texto,situacion,guiaURL,horaValida,normal,horaMadrid} from './web/motor.mjs'
+import {motor,texto,situacion,guiaURL,normal,horaMadrid} from './web/motor.mjs'
 import {precisaActualizar} from './actualidade.mjs'
 import {resolver,pasos,comoRematar,sensible} from './web/itinerario.mjs'
 import {conDocumentos} from './web/documentos.mjs'
@@ -113,7 +113,8 @@ export function detalle(actual,f){
   return {...ficha,archived:false,annexes,year:reg?.year,pub:reg?.pub,
     agency:canle.organo||null,paperListed:canle.oficina,
     start:reg?.start||null,end:reg?.end||null,
-    startTime:horaValida(reg?.startTime)?reg.startTime:null,endTime:horaValida(reg?.endTime)?reg.endTime:null,
+    startTime:reg?.start&&horaEvento({reg,tipo:'apertura'})||null,
+    endTime:reg?.end&&horaEvento({reg,tipo:'peche'})||null,
     unconfirmed:canle.pendiente,
     requirementsUrl:f.official?f.url+'#DS005':null,
     audienceUrl:f.official?f.url+'#DS002':null,deadlineUrl:f.official?f.url+'#DS003':null}

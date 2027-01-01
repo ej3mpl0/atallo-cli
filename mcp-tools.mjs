@@ -37,11 +37,13 @@ const route={official:boolean,officialTitle:string,summary:string,steps:list(str
   agency:nullable,paperListed:boolean,...schedule,
   startUrl:nullable,formUrl:nullable,printUrl:nullable,annexes:list(object({title:string,url:string,format:string,
     stage:string,later:boolean},['title','url','format']))}
+const option={...link,official:boolean,period:string,deadlineStatus,summary:nullable,reviewedOn:nullable}
 const guide=object({...details,...route,kind:{...string,enum:['clarify','procedure','shortcut','archived','calendar','explore','not_found']},
-  view:string,days,type,events:{...list(object({...link,date:string,time:nullable,type,unconfirmed:boolean},
+  view:string,route:{...string,enum:['vivenda','nacemento','desemprego','dependencia']},
+  days,type,events:{...list(object({...link,date:string,time:nullable,type,unconfirmed:boolean},
     [...Object.keys(link),'date','time','type'])),maxItems:10},
   question:string,total:integer,status:string,year:string,pub:string,
-  items:{...list(object({...link,official:boolean,period:string,deadlineStatus,summary:nullable,reviewedOn:nullable})),minItems:1,maxItems:6}},
+  items:{...list(object({...option,archived:boolean},Object.keys(option))),minItems:1,maxItems:6}},
   [...Object.keys(common),'kind'])
 // Keep kind at the root for clients that only inspect the top-level schema.
 // Schema-aware clients can also verify each reply, including the hand-off.
@@ -129,7 +131,7 @@ function changes(history,args,lang){
   }
   const edition=r=>({
     id:r.id,title:r[lang].title,url:fichaArquivo(r,lang).url,year:r.year,pub:r.pub,
-    start:r.start,startTime:r.startTime,end:r.end,endTime:r.endTime,timeUnconfirmed:r.timeUnconfirmed,
+    start:r.start,end:r.end,...(r.timeUnconfirmed?{timeUnconfirmed:true}:{startTime:r.startTime,endTime:r.endTime}),
     direct:r.direct,audience:r[lang].audience,topics:r[lang].topics
   })
   return {since:history.since,partial:!!filtered.partial,...page(rows,args,({at,type,r,before,changes})=>({
